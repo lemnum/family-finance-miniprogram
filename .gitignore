@@ -1,0 +1,22 @@
+# 微信开发者工具
+project.private.config.json
+.idea/
+.vscode/
+
+# 本机/线上配置（含 AppID / 域名 / openid），不进仓库
+config/local.js
+config/prod.js
+
+# 依赖与构建产物
+node_modules/
+miniprogram_npm/
+dist/
+miniprogram_dist/
+
+# 过程文件
+ai_agents/
+.workbuddy/
+
+# 系统
+.DS_Store
+Thumbs.db

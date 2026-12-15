@@ -1,0 +1,17 @@
+{
+  "description": "家庭记账小程序（请在使用时填入真实 appid）",
+  "packOptions": { "ignore": [] },
+  "setting": {
+    "urlCheck": true,
+    "es6": true,
+    "enhance": true,
+    "postcss": true,
+    "minified": true
+  },
+  "compileType": "miniprogram",
+  "libVersion": "3.0.0",
+  "appid": "touristappid",
+  "projectname": "family-finance-miniprogram",
+  "simulatorType": "wechat",
+  "simulatorPluginLibVersion": {}
+}

@@ -1,0 +1,24 @@
+# AGENTS.md — family-finance 小程序仓库
+
+## 0. 硬约束
+
+- 开始工作前先读工作区 `../ai_agents/README.md`（本机环境事实与构建口径，不进库）。
+- 提交身份 `lemnum <lemnum@outlook.com>`，SSH 签名，SHA-256 仓库，remote 别名 `github-lemnum`。
+- 不得用 `--no-gpg-sign` / `--no-verify` 绕过签名与钩子。
+- AppID / AppSecret / 域名 / openid / 手机号等敏感信息永不入库，只放本地配置。
+
+## 1. 职责
+
+本仓库只放原生小程序前端代码：页面、请求封装、登录态、静态资源。
+不放入后端代码（那属于 `../family-finance/`）。
+
+## 2. 目录
+
+- `pages/` —— 页面
+- `utils/` —— 请求封装与公共工具
+- `docs/` —— 随仓库分发的前端说明
+- 其余顶层目录需先在此登记再创建
+
+## 3. 与后端交互
+
+只通过 HTTP API 调用 `family-finance/`；不在前端写死后端内部实现或数据库结构。
