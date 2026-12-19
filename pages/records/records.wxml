@@ -1,0 +1,45 @@
+<view class="page">
+  <view class="card">
+    <view class="seg">
+      <view class="seg-item {{scope === 'effective' ? 'active' : ''}}" data-scope="effective" bindtap="switchScope">当前有效</view>
+      <view class="seg-item {{scope === 'all' ? 'active' : ''}}" data-scope="all" bindtap="switchScope">全部物理记录（审计）</view>
+    </view>
+    <view class="chips">
+      <view wx:for="{{typeOptions}}" wx:key="value" class="chip {{typeFilter === item.value ? 'active' : ''}}" data-type="{{item.value}}" bindtap="switchType">{{item.label}}</view>
+    </view>
+    <view class="btn ghost" bindtap="goCreate">记一笔</view>
+  </view>
+
+  <view class="card" wx:if="{{error}}">
+    <view class="error">{{error}}</view>
+  </view>
+  <view class="card" wx:if="{{items.length === 0 && !loading}}">
+    <view class="muted">暂无流水，点击上方「记一笔」开始吧</view>
+  </view>
+
+  <view class="card" wx:for="{{items}}" wx:key="key" data-logical="{{item.logicalRecordId}}" bindtap="onItemTap">
+    <view class="row">
+      <view>
+        <view style="font-weight: 600;">
+          {{item.categoryText}} · {{item.typeLabel}}
+          <text wx:if="{{item.roleLabel !== '正常'}}" class="tag-pill" style="margin-left: 8rpx;">{{item.roleLabel}}</text>
+          <text wx:if="{{item.flagText}}" class="tag-pill" style="margin-left: 8rpx; background: #fff0f0; color: #e5484d;">{{item.flagText}}</text>
+        </view>
+        <view class="muted" style="margin-top: 6rpx;">
+          {{item.businessDate}}{{item.accountText ? ' · ' + item.accountText : ''}}{{item.ownerName ? ' · ' + item.ownerName : ''}}
+          <text wx:if="{{scope === 'all'}}"> · seq {{item.seq}}</text>
+        </view>
+      </view>
+      <view class="amount-sm {{item.businessType === 'income' ? 'ok-text' : ''}}">{{item.amountText}}</view>
+    </view>
+    <view class="muted" style="margin-top: 10rpx;" wx:if="{{item.remark}}">{{item.remark}}</view>
+    <view style="margin-top: 8rpx;" wx:if="{{item.tagText}}">
+      <text class="muted">{{item.tagText}}</text>
+    </view>
+    <view class="muted" style="margin-top: 6rpx;" wx:if="{{item.principalText || item.interestText}}">
+      本金 {{item.principalText || '0.00'}} · 利息 {{item.interestText || '0.00'}}
+    </view>
+  </view>
+
+  <view class="btn ghost" wx:if="{{hasMore}}" bindtap="loadMore" disabled="{{loading}}">{{loading ? '加载中…' : '加载更多'}}</view>
+</view>

@@ -1,0 +1,156 @@
+<view class="page">
+  <view class="banner" wx:if="{{archived}}">账本已归档，不可写入。</view>
+  <view class="banner" wx:if="{{editing}}">修改会生成「冲红 + 更正」两条记录；金额/类别等改动不会改变日期，除非你显式修改业务日期。</view>
+
+  <view class="card">
+    <view class="chips" wx:if="{{!editing}}">
+      <view wx:for="{{typeTabs}}" wx:key="value" class="chip {{type === item.value ? 'active' : ''}}" data-type="{{item.value}}" bindtap="switchType">{{item.label}}</view>
+    </view>
+    <view wx:else>
+      <view class="section-title">修改流水（类型不可变）</view>
+      <view class="muted" style="margin-top: 6rpx;">要换业务类型请删除后重新记录</view>
+    </view>
+
+    <view class="field" style="margin-top: 24rpx;">
+      <view class="label">金额（元）</view>
+      <input class="input" type="digit" placeholder="0.00" value="{{amountYuan}}" bindinput="onAmountInput" />
+    </view>
+
+    <view class="field" wx:if="{{type === 'expense' || type === 'income'}}">
+      <view class="label">{{type === 'expense' ? '支出类别' : '收入类别'}}</view>
+      <picker mode="selector" range="{{categoryLabels}}" value="{{categoryIndex}}" bindchange="onCategoryChange">
+        <view class="picker">{{categoryLabels[categoryIndex]}}</view>
+      </picker>
+    </view>
+
+    <block wx:if="{{type === 'refund'}}">
+      <view class="field" wx:if="{{!editing}}">
+        <view class="label">原支出（必须是支出类流水）</view>
+        <picker mode="selector" range="{{expenseLabels}}" value="{{refundOfIndex}}" bindchange="onRefundOfChange">
+          <view class="picker">{{expenseLabels[refundOfIndex]}}</view>
+        </picker>
+      </view>
+      <view class="field" wx:if="{{editing}}">
+        <view class="label">原支出</view>
+        <view class="muted">{{originalRefundText || '保持原关联'}}</view>
+      </view>
+      <view class="muted" style="margin-bottom: 18rpx;">退款类别固定继承原支出；不选退款账户时默认退回原支出付款账户；归属人/标签默认继承。</view>
+    </block>
+
+    <block wx:if="{{type === 'expense'}}">
+      <view class="field">
+        <view class="label">付款账户（可选，信用卡消费选信用卡）</view>
+        <picker mode="selector" range="{{accountLabels}}" value="{{fromIndex}}" bindchange="onFromChange">
+          <view class="picker">{{accountLabels[fromIndex]}}</view>
+        </picker>
+      </view>
+      <view class="field">
+        <view class="label">关联负债（还款时选；整笔支出=不记负债）</view>
+        <picker mode="selector" range="{{liabilityLabels}}" value="{{liabilityIndex}}" bindchange="onLiabilityChange">
+          <view class="picker">{{liabilityLabels[liabilityIndex]}}</view>
+        </picker>
+      </view>
+      <view class="row" wx:if="{{liabilityIndex > 0}}">
+        <view class="field" style="flex: 1; margin-right: 12rpx;">
+          <view class="label">本金部分（元，可空）</view>
+          <input class="input" type="digit" placeholder="留空整笔按支出" value="{{principalYuan}}" bindinput="onPrincipalInput" />
+        </view>
+        <view class="field" style="flex: 1;">
+          <view class="label">利息部分（元，可空）</view>
+          <input class="input" type="digit" placeholder="留空按差额推导" value="{{interestYuan}}" bindinput="onInterestInput" />
+        </view>
+      </view>
+      <view class="muted" wx:if="{{liabilityIndex > 0}}" style="margin-bottom: 18rpx;">
+        关联负债时本金/利息至少填一项（只填一项时另一项按差额推导）：损益只认利息、预算认全额、净资产扣本金；整笔按支出请选「不涉及负债」。
+      </view>
+    </block>
+
+    <view class="field" wx:if="{{type === 'income'}}">
+      <view class="label">收款账户（可选）</view>
+      <picker mode="selector" range="{{accountLabels}}" value="{{toIndex}}" bindchange="onToChange">
+        <view class="picker">{{accountLabels[toIndex]}}</view>
+      </picker>
+    </view>
+
+    <view class="field" wx:if="{{type === 'refund'}}">
+      <view class="label">退款入账账户（可选，默认原支出账户）</view>
+      <picker mode="selector" range="{{accountLabels}}" value="{{toIndex}}" bindchange="onToChange">
+        <view class="picker">{{accountLabels[toIndex]}}</view>
+      </picker>
+    </view>
+
+    <block wx:if="{{type === 'transfer'}}">
+      <view class="field">
+        <view class="label">调拨类型</view>
+        <picker mode="selector" range="{{transferKindLabels}}" value="{{transferKindIndex}}" bindchange="onTransferKindChange">
+          <view class="picker">{{transferKindLabels[transferKindIndex]}}</view>
+        </picker>
+      </view>
+      <view class="field" wx:if="{{transferKindIndex === 0}}">
+        <view class="label">转出账户</view>
+        <picker mode="selector" range="{{accountLabels}}" value="{{fromIndex}}" bindchange="onFromChange">
+          <view class="picker">{{accountLabels[fromIndex]}}</view>
+        </picker>
+      </view>
+      <view class="field">
+        <view class="label">{{transferKindIndex === 0 ? '转入账户' : '转入（收款）账户'}}</view>
+        <picker mode="selector" range="{{accountLabels}}" value="{{toIndex}}" bindchange="onToChange">
+          <view class="picker">{{accountLabels[toIndex]}}</view>
+        </picker>
+      </view>
+      <view class="field" wx:if="{{transferKindIndex === 1}}">
+        <view class="label">关联负债（借入可选）</view>
+        <picker mode="selector" range="{{liabilityLabels}}" value="{{liabilityIndex}}" bindchange="onLiabilityChange">
+          <view class="picker">{{liabilityLabels[liabilityIndex]}}</view>
+        </picker>
+      </view>
+      <view class="muted" style="margin-bottom: 18rpx;">不关联负债时按用户自选只增账户资产；信用卡取现/还款用账户间调拨（信用卡余额变负）。</view>
+    </block>
+
+    <block wx:if="{{type === 'opening' || type === 'adjustment'}}">
+      <view class="field">
+        <view class="label">{{type === 'opening' ? '期初方向' : '调整方向'}}</view>
+        <view class="seg" style="margin-bottom: 0;">
+          <view class="seg-item {{openingDir === 'in' ? 'active' : ''}}" data-dir="in" bindtap="setOpeningDir">{{type === 'opening' ? '余额为正（转入）' : '调增余额'}}</view>
+          <view class="seg-item {{openingDir === 'out' ? 'active' : ''}}" data-dir="out" bindtap="setOpeningDir">{{type === 'opening' ? '余额为负（转出）' : '调减余额'}}</view>
+        </view>
+      </view>
+      <view class="field">
+        <view class="label">账户（期初需该账户尚无有效期初；调整可多次）</view>
+        <picker mode="selector" range="{{accountLabels}}" value="{{singleIndex}}" bindchange="onSingleChange">
+          <view class="picker">{{accountLabels[singleIndex]}}</view>
+        </picker>
+      </view>
+    </block>
+
+    <view class="field" wx:if="{{type !== 'refund' || editing}}">
+      <view class="label">归属人</view>
+      <picker mode="selector" range="{{ownerLabels}}" value="{{ownerIndex}}" bindchange="onOwnerChange">
+        <view class="picker">{{ownerLabels[ownerIndex]}}</view>
+      </picker>
+    </view>
+
+    <view class="field" wx:if="{{type !== 'refund'}}">
+      <view class="label">标签（最多 10 个）</view>
+      <view class="chips">
+        <view wx:for="{{tags}}" wx:key="id" class="chip {{item.checked ? 'active' : ''}}" data-id="{{item.id}}" bindtap="toggleTag">{{item.name}}</view>
+      </view>
+      <view class="muted" wx:if="{{tags.length === 0}}">暂无标签，可在「类别与标签」页创建</view>
+    </view>
+
+    <view class="field">
+      <view class="label">业务日期</view>
+      <picker mode="date" value="{{businessDate}}" bindchange="onDateChange">
+        <view class="picker">{{businessDate}}</view>
+      </picker>
+    </view>
+
+    <view class="field">
+      <view class="label">{{type === 'adjustment' ? '调整原因（必填）' : '备注（可选）'}}</view>
+      <textarea class="input" maxlength="200" auto-height placeholder="{{type === 'adjustment' ? '例如：银行结息、账实不符' : '例如：午饭'}}" value="{{remark}}" bindinput="onRemarkInput" />
+    </view>
+
+    <view class="btn" bindtap="submit" disabled="{{submitted}}">{{submitted ? '保存中…' : (editing ? '保存修改（冲红 + 更正）' : '保存')}}</view>
+    <view class="error" wx:if="{{error}}">{{error}}</view>
+  </view>
+</view>

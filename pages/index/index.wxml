@@ -1,4 +1,138 @@
-<view class="container">
-  <view class="title">家庭记账</view>
-  <view class="hint">项目骨架已就绪，账目功能开发中。</view>
+<view class="page">
+  <view class="card" wx:if="{{!hasLedger && !loading}}">
+    <view class="title">还没有账本</view>
+    <view class="muted" style="margin: 12rpx 0 24rpx;">创建一个家庭账本开始记账，或到「我的」查看收到的账本邀请</view>
+    <view class="btn" bindtap="goCreate">创建账本</view>
+    <view class="btn ghost" bindtap="goMe">我的 / 收到的邀请</view>
+  </view>
+
+  <block wx:if="{{hasLedger}}">
+    <view class="card">
+      <view class="row">
+        <view>
+          <view class="title">{{ledgerName}}</view>
+          <view class="muted" style="margin-top: 6rpx;">{{month}} · {{meName}}{{isOwner ? ' · 创建者' : ''}}</view>
+        </view>
+        <view class="chips" style="margin: 0;">
+          <view class="chip" bindtap="goMe">我的</view>
+          <view class="chip" bindtap="logout">退出</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="banner" wx:if="{{archived}}">账本已归档：只读不可写，仍可查看与链校验。</view>
+
+    <view class="card">
+      <view class="row">
+        <view>
+          <view class="muted">{{month}} 收入</view>
+          <view class="amount-sm ok-text">{{incomeText}}</view>
+        </view>
+        <view>
+          <view class="muted">{{month}} 支出</view>
+          <view class="amount-sm">{{expenseText}}</view>
+        </view>
+        <view>
+          <view class="muted">本月净额</view>
+          <view class="amount-sm">{{netText}}</view>
+        </view>
+      </view>
+      <view class="divider"></view>
+      <view class="row">
+        <view class="muted">活动账户 {{activeTotalText}}</view>
+        <view class="muted">负债 {{liabilityTotalText}}</view>
+        <view class="muted">净资产 {{netWorthText}}</view>
+      </view>
+    </view>
+
+    <view class="grid" style="margin-bottom: 24rpx;" wx:if="{{!archived}}" >
+      <view class="btn" style="margin-top: 0;" data-type="expense" bindtap="goEdit">记一笔支出</view>
+      <view class="btn ghost" style="margin-top: 0;" data-type="income" bindtap="goEdit">记一笔收入</view>
+      <view class="btn ghost" style="margin-top: 0;" data-type="transfer" bindtap="goEdit">调拨 / 还款</view>
+    </view>
+
+    <view class="card">
+      <view class="section-title">功能入口</view>
+      <view class="nav-grid" style="margin-top: 16rpx;">
+        <view class="nav-item" bindtap="goStats">统计</view>
+        <view class="nav-item" bindtap="goAccounts">账户</view>
+        <view class="nav-item" bindtap="goAssets">资产</view>
+        <view class="nav-item" bindtap="goLiabilities">负债</view>
+        <view class="nav-item" bindtap="goPlans">长期计划</view>
+        <view class="nav-item" bindtap="goBudgets">预算</view>
+        <view class="nav-item" bindtap="goRecords">流水明细</view>
+        <view class="nav-item" bindtap="goCategories">类别标签</view>
+        <view class="nav-item" bindtap="goAudit">审计</view>
+        <view class="nav-item" bindtap="goMembers">成员权限</view>
+        <view class="nav-item" bindtap="goMe">我的账本</view>
+        <view class="nav-item" bindtap="goCreate">建账/切换</view>
+        <view class="nav-item" wx:if="{{isAdmin}}" bindtap="goAdmin">管理端</view>
+      </view>
+    </view>
+
+    <view class="card" wx:if="{{pendings.length > 0}}">
+      <view class="row">
+        <view class="section-title">待办（{{pendingCount}}）</view>
+        <view class="muted" bindtap="goPlans">管理计划 ›</view>
+      </view>
+      <view wx:for="{{pendings}}" wx:key="id" class="list-item">
+        <view class="row">
+          <view>
+            <view>{{item.planName}} · {{item.categoryName}} {{item.periodText}}</view>
+            <view class="muted">{{item.businessDate}} · {{item.directionText}} {{item.amountText}}</view>
+          </view>
+          <view class="chips" style="margin: 0;" wx:if="{{!archived}}">
+            <view class="chip" data-id="{{item.id}}" bindtap="confirmPending">确认</view>
+            <view class="chip" data-id="{{item.id}}" bindtap="skipPending">跳过</view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="card" wx:if="{{budgetAlerts.length > 0}}">
+      <view class="row">
+        <view class="section-title">本月预算超支</view>
+        <view class="muted" bindtap="goBudgets">查看预算 ›</view>
+      </view>
+      <view wx:for="{{budgetAlerts}}" wx:key="categoryName" class="list-item">
+        <view class="row">
+          <view>{{item.categoryName}}</view>
+          <view class="danger-text">实际 {{item.actualText}} / 预算 {{item.budgetText}}</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="card" wx:if="{{recentRecords.length > 0}}">
+      <view class="row">
+        <view class="section-title">最近流水</view>
+        <view class="muted" bindtap="goRecords">全部 ›</view>
+      </view>
+      <view wx:for="{{recentRecords}}" wx:key="id" class="list-item" data-id="{{item.logicalRecordId}}" bindtap="goDetail">
+        <view class="row">
+          <view>
+            <view>{{item.title}}</view>
+            <view class="muted">{{item.sub}}</view>
+          </view>
+          <view class="{{item.income ? 'ok-text' : ''}}">{{item.amountText}}</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="card" wx:if="{{invites.length > 0}}">
+      <view class="section-title">账本邀请</view>
+      <view class="list-item" wx:for="{{invites}}" wx:key="id">
+        <view class="row">
+          <view>
+            <view>{{item.ledgerName}}</view>
+            <view class="muted">来自 {{item.inviterName}} · 角色 {{item.presetRoleName}}</view>
+          </view>
+          <view class="btn sm" data-id="{{item.id}}" bindtap="acceptInvite">接受</view>
+        </view>
+      </view>
+    </view>
+  </block>
+
+  <view class="card" wx:if="{{error}}">
+    <view class="error">{{error}}</view>
+  </view>
 </view>

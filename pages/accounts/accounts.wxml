@@ -1,0 +1,126 @@
+<view class="page">
+  <view class="banner" wx:if="{{archived}}">账本已归档，仅可查看。</view>
+
+  <view class="card" wx:if="{{canWrite && !archived}}">
+    <view class="row">
+      <view class="section-title">支付账户</view>
+      <view class="btn sm ghost" bindtap="toggleCreate">{{showCreate ? '收起' : '新增账户'}}</view>
+    </view>
+
+    <view style="margin-top: 20rpx;" wx:if="{{showCreate}}">
+      <view class="field">
+        <view class="label">账户名称（≤32 字）</view>
+        <input class="input" maxlength="32" placeholder="例如：招行储蓄卡" value="{{form.name}}" data-key="name" bindinput="onFormInput" />
+      </view>
+      <view class="field">
+        <view class="label">类型</view>
+        <picker mode="selector" range="{{typeLabels}}" value="{{typeIndex}}" bindchange="onTypeChange">
+          <view class="picker">{{typeLabels[typeIndex]}}</view>
+        </picker>
+      </view>
+      <view class="field">
+        <view class="label">尾号（4 位数字，可选）</view>
+        <input class="input" maxlength="4" placeholder="1234" value="{{form.tailNo}}" data-key="tailNo" bindinput="onFormInput" />
+      </view>
+      <view class="field" wx:if="{{typeIndex === 1}}">
+        <view class="label">信用额度（元，信用卡可填）</view>
+        <input class="input" type="digit" placeholder="例如：50000" value="{{form.creditLimit}}" bindinput="onFormInput" data-key="creditLimit" />
+      </view>
+      <view class="field">
+        <view class="label">期初余额（元，可为负表示信用卡欠款，留空不录期初）</view>
+        <input class="input" type="digit" placeholder="例如：1000 或 -500" value="{{form.openingAmount}}" bindinput="onOpeningAmount" />
+      </view>
+      <view class="field">
+        <view class="label">期初日期（可选，默认今天）</view>
+        <picker mode="date" value="{{form.openingDate || today}}" bindchange="onOpeningDate">
+          <view class="picker">{{form.openingDate || '今天'}}</view>
+        </picker>
+      </view>
+      <view class="field">
+        <view class="label">备注（可选）</view>
+        <input class="input" maxlength="200" value="{{form.remark}}" bindinput="onRemark" />
+      </view>
+      <view class="btn" bindtap="submitCreate" disabled="{{busy}}">{{busy ? '创建中…' : '创建账户'}}</view>
+    </view>
+    <view class="error" wx:if="{{error}}">{{error}}</view>
+  </view>
+
+  <view class="card" wx:if="{{opening.accountId}}">
+    <view class="section-title">补录期初 · {{opening.accountName}}</view>
+    <view class="muted" style="margin-top: 8rpx;">正数为余额，负数为欠款（信用卡）；每个账户只能录一次有效 opening。</view>
+    <view class="field" style="margin-top: 16rpx;">
+      <view class="label">期初金额（元，可为负）</view>
+      <input class="input" type="digit" placeholder="例如：5000 或 -2000" value="{{opening.amount}}" bindinput="onOpeningValue" />
+    </view>
+    <view class="field">
+      <view class="label">业务日期</view>
+      <picker mode="date" value="{{opening.businessDate}}" bindchange="onOpeningBizDate">
+        <view class="picker">{{opening.businessDate}}</view>
+      </picker>
+    </view>
+    <view class="grid">
+      <view class="btn" style="margin-top: 0;" bindtap="submitOpening">保存</view>
+      <view class="btn ghost" style="margin-top: 0;" bindtap="cancelOpening">取消</view>
+    </view>
+  </view>
+
+  <view class="card" wx:if="{{editing.accountId}}">
+    <view class="section-title">编辑账户</view>
+    <view class="muted" style="margin-top: 8rpx;">类型与币种创建后不可修改；尾号/备注/额度留空保存即清除。</view>
+    <view class="field" style="margin-top: 16rpx;">
+      <view class="label">账户名称（≤32 字）</view>
+      <input class="input" maxlength="32" value="{{editing.name}}" data-key="name" bindinput="onEditInput" />
+    </view>
+    <view class="field">
+      <view class="label">尾号（4 位数字，可留空）</view>
+      <input class="input" maxlength="4" value="{{editing.tailNo}}" data-key="tailNo" bindinput="onEditInput" />
+    </view>
+    <view class="field" wx:if="{{editing.isCredit}}">
+      <view class="label">信用额度（元，留空=不设）</view>
+      <input class="input" type="digit" value="{{editing.creditLimit}}" data-key="creditLimit" bindinput="onEditInput" />
+    </view>
+    <view class="field">
+      <view class="label">备注（≤200 字，可留空）</view>
+      <input class="input" maxlength="200" value="{{editing.remark}}" data-key="remark" bindinput="onEditInput" />
+    </view>
+    <view class="grid">
+      <view class="btn" style="margin-top: 0;" bindtap="saveEdit" disabled="{{busy}}">{{busy ? '保存中…' : '保存修改'}}</view>
+      <view class="btn ghost" style="margin-top: 0;" bindtap="cancelEdit">取消</view>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="row" style="margin-bottom: 10rpx;">
+      <view class="section-title">账户列表</view>
+      <view class="chips" style="margin: 0;">
+        <view class="chip" wx:if="{{canWrite && !archived}}" bindtap="goAdjust">余额调整</view>
+        <view class="chip" wx:if="{{canWrite && !archived}}" bindtap="goOpening">记一笔期初</view>
+      </view>
+    </view>
+    <view class="muted" wx:if="{{accounts.length === 0}}">暂无账户，请先新增账户</view>
+    <view wx:for="{{accounts}}" wx:key="id" class="list-item">
+      <view class="row">
+        <view>
+          <view>
+            <text style="font-weight: 600;">{{item.name}}</text>
+            <text class="tag-pill" style="margin-left: 10rpx;">{{item.typeText}}{{item.tailNo ? ' · ' + item.tailNo : ''}}</text>
+          </view>
+          <view class="muted" style="margin-top: 8rpx;">
+            余额 {{item.balanceText}}
+            <text wx:if="{{item.creditLimitText}}"> · 额度 {{item.creditLimitText}}</text>
+            <text> · {{item.statusText}}</text>
+            <text wx:if="{{!item.hasOpening && item.status !== 'deleted'}}"> · 未录期初</text>
+          </view>
+          <view class="muted" wx:if="{{item.remark}}">{{item.remark}}</view>
+        </view>
+        <view class="amount-sm {{item.negative ? 'danger-text' : ''}}">{{item.balanceText}}</view>
+      </view>
+      <view class="chips" wx:if="{{canWrite && !archived && item.status !== 'deleted'}}">
+        <view class="chip" wx:if="{{!item.hasOpening}}" data-id="{{item.id}}" data-name="{{item.name}}" bindtap="startOpening">补录期初</view>
+        <view class="chip" data-id="{{item.id}}" bindtap="startEdit">编辑</view>
+        <view class="chip" data-id="{{item.id}}" data-status="{{item.status}}" bindtap="toggleStatus">{{item.status === 'active' ? '禁用' : '恢复'}}</view>
+        <view class="chip danger-text" data-id="{{item.id}}" data-name="{{item.name}}" bindtap="removeAccount">删除</view>
+      </view>
+    </view>
+  </view>
+</view>

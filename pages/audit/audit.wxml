@@ -1,0 +1,46 @@
+<view class="page">
+  <view class="banner" wx:if="{{archived}}">账本已归档：仍可查看配置事件与链完整性校验。</view>
+
+  <view class="card">
+    <view class="section-title">完整性校验（逐条重算 hash 链）</view>
+    <view class="muted" style="margin-top: 6rpx;">
+      从链头 seq=1 开始重算每条记录的规范内容与 hash，核对 prev_hash 与链尾 head。大账本可能较慢。
+    </view>
+    <view class="row" style="margin-top: 16rpx;">
+      <view style="flex: 1; margin-right: 12rpx;">
+        <view class="label">起始 seq（fromSeq）</view>
+        <input class="input" type="number" value="{{fromSeq}}" bindinput="onFromSeq" />
+      </view>
+      <view class="btn" style="margin-top: 0; padding: 20rpx 28rpx;" bindtap="verifyChain" disabled="{{busy}}">{{busy ? '校验中…' : '开始校验'}}</view>
+    </view>
+    <view class="error" wx:if="{{error}}">{{error}}</view>
+    <view wx:if="{{verify}}" style="margin-top: 16rpx; padding: 16rpx; border-radius: 12rpx; background: {{verify.ok ? '#f0fff4' : '#fff0f0'}};">
+      <view class="{{verify.ok ? 'ok-text' : 'danger-text'}}" style="font-weight: 600;">{{verify.okText}}</view>
+      <view class="muted" style="margin-top: 6rpx;">检查范围：{{verify.checkedText}} · 记录数 {{verify.totalRecords}}</view>
+      <view class="muted">链尾 seq {{verify.headSeq}} · hash {{verify.headHash}}</view>
+      <view class="muted" wx:if="{{verify.firstBrokenSeq}}">首个异常 seq：{{verify.firstBrokenSeq}}</view>
+      <view class="muted" wx:if="{{verify.message}}">{{verify.message}}</view>
+      <view class="muted">校验时间 {{verify.verifiedText}}</view>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="row">
+      <view class="section-title">配置事件时间线（{{total}}）</view>
+      <view class="chip" bindtap="goAllRecords">查看全部物理流水</view>
+    </view>
+    <view class="muted" style="margin-top: 6rpx;">
+      只含配置层（成员/角色权限/类别/标签/账户/资产/负债/账本设置等）与用户改名；计划、按期预设、待办、预算变更不写事件、不在此展示。
+    </view>
+    <view class="list-item" wx:for="{{events}}" wx:key="id">
+      <view class="row">
+        <view style="font-weight: 600;">{{item.action}}</view>
+        <view class="muted">{{item.createdText}}</view>
+      </view>
+      <view class="muted" style="margin-top: 4rpx;">操作人 {{item.actorName}} · 目标 {{item.targetText}}</view>
+      <view class="muted" wx:if="{{item.beforeText}}">变更前 {{item.beforeText}}</view>
+      <view class="muted" wx:if="{{item.afterText}}">变更后 {{item.afterText}}</view>
+    </view>
+    <view class="muted" wx:if="{{events.length === 0}}">暂无配置事件</view>
+  </view>
+</view>

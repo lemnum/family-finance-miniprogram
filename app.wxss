@@ -1,3 +1,299 @@
 page {
   font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+  background: #f5f6fa;
+  color: #222;
+  font-size: 28rpx;
+}
+
+.page {
+  padding: 24rpx;
+  padding-bottom: 60rpx;
+}
+
+.card {
+  background: #fff;
+  border-radius: 20rpx;
+  padding: 28rpx;
+  margin-bottom: 24rpx;
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.04);
+}
+
+.title {
+  font-size: 36rpx;
+  font-weight: 600;
+}
+
+.section-title {
+  font-size: 30rpx;
+  font-weight: 600;
+}
+
+.muted {
+  color: #888;
+  font-size: 24rpx;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.row-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+  align-items: center;
+}
+
+.field {
+  margin-bottom: 22rpx;
+}
+
+.label {
+  color: #666;
+  margin-bottom: 10rpx;
+  font-size: 26rpx;
+}
+
+.input, .picker {
+  background: #f5f6fa;
+  border-radius: 12rpx;
+  padding: 18rpx 20rpx;
+  font-size: 28rpx;
+}
+
+textarea.input {
+  width: auto;
+  min-height: 100rpx;
+}
+
+.btn {
+  background: #3366ff;
+  color: #fff;
+  border-radius: 14rpx;
+  padding: 22rpx;
+  text-align: center;
+  font-size: 30rpx;
+  margin-top: 12rpx;
+}
+
+.btn.ghost {
+  background: #eef2ff;
+  color: #3366ff;
+}
+
+.btn.danger {
+  background: #fff0f0;
+  color: #e5484d;
+}
+
+.btn.sm {
+  padding: 10rpx 18rpx;
+  font-size: 24rpx;
+  border-radius: 10rpx;
+  margin-top: 0;
+}
+
+.btn[disabled] {
+  opacity: 0.5;
+}
+
+.error {
+  color: #e5484d;
+  font-size: 24rpx;
+  margin-top: 12rpx;
+}
+
+.ok-text {
+  color: #12a150;
+}
+
+.danger-text {
+  color: #e5484d;
+}
+
+.warn-text {
+  color: #d97706;
+}
+
+.amount {
+  font-size: 44rpx;
+  font-weight: 700;
+}
+
+.amount-sm {
+  font-size: 32rpx;
+  font-weight: 600;
+}
+
+.grid {
+  display: flex;
+  gap: 20rpx;
+}
+
+.grid .card {
+  flex: 1;
+  margin-bottom: 0;
+}
+
+.nav-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16rpx;
+}
+
+.nav-item {
+  width: calc(25% - 12rpx);
+  background: #f5f7ff;
+  border-radius: 14rpx;
+  padding: 20rpx 0;
+  text-align: center;
+  font-size: 26rpx;
+  color: #3366ff;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+  margin: 12rpx 0;
+}
+
+.chip {
+  padding: 10rpx 20rpx;
+  border-radius: 999rpx;
+  background: #f0f2f7;
+  color: #555;
+  font-size: 24rpx;
+}
+
+.chip.active {
+  background: #3366ff;
+  color: #fff;
+}
+
+.list-item {
+  padding: 18rpx 0;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.list-item:last-child {
+  border-bottom: none;
+}
+
+.kv {
+  display: flex;
+  justify-content: space-between;
+  padding: 10rpx 0;
+  font-size: 26rpx;
+}
+
+.kv .k {
+  color: #888;
+}
+
+.kv .v {
+  color: #222;
+  text-align: right;
+  max-width: 65%;
+  word-break: break-all;
+}
+
+.seg {
+  display: flex;
+  background: #f0f2f7;
+  border-radius: 12rpx;
+  padding: 6rpx;
+  margin-bottom: 20rpx;
+}
+
+.seg-item {
+  flex: 1;
+  text-align: center;
+  padding: 14rpx 0;
+  border-radius: 10rpx;
+  font-size: 26rpx;
+  color: #666;
+}
+
+.seg-item.active {
+  background: #fff;
+  color: #3366ff;
+  font-weight: 600;
+}
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+  margin-bottom: 20rpx;
+}
+
+.tag-pill {
+  display: inline-block;
+  padding: 4rpx 14rpx;
+  border-radius: 999rpx;
+  background: #eef2ff;
+  color: #3366ff;
+  font-size: 22rpx;
+  margin-right: 8rpx;
+}
+
+.banner {
+  background: #fff8e6;
+  color: #8a5a00;
+  border-radius: 12rpx;
+  padding: 16rpx 20rpx;
+  font-size: 24rpx;
+  margin-bottom: 20rpx;
+}
+
+.check-line {
+  display: flex;
+  align-items: center;
+  padding: 10rpx 0;
+  gap: 12rpx;
+}
+
+.switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12rpx 0;
+}
+
+.inline-input {
+  width: 180rpx;
+  background: #f5f6fa;
+  border-radius: 10rpx;
+  padding: 10rpx 14rpx;
+  font-size: 26rpx;
+}
+
+.bar-track {
+  height: 12rpx;
+  background: #eef0f5;
+  border-radius: 999rpx;
+  overflow: hidden;
+  margin-top: 8rpx;
+}
+
+.bar-fill {
+  height: 12rpx;
+  background: #3366ff;
+}
+
+.bar-fill.warn {
+  background: #f59e0b;
+}
+
+.bar-fill.danger {
+  background: #e5484d;
+}
+
+.divider {
+  height: 1rpx;
+  background: #f0f0f0;
+  margin: 20rpx 0;
 }

@@ -1,0 +1,123 @@
+<view class="page">
+  <view class="card">
+    <view class="section-title">筛选</view>
+    <view class="row" style="margin-top: 16rpx;">
+      <view style="flex: 1; margin-right: 12rpx;">
+        <view class="label">开始日期</view>
+        <picker mode="date" value="{{dateFrom}}" bindchange="onDateFrom">
+          <view class="picker">{{dateFrom || '不限'}}</view>
+        </picker>
+      </view>
+      <view style="flex: 1;">
+        <view class="label">结束日期</view>
+        <picker mode="date" value="{{dateTo}}" bindchange="onDateTo">
+          <view class="picker">{{dateTo || '不限'}}</view>
+        </picker>
+      </view>
+    </view>
+    <view class="label" style="margin-top: 18rpx;">支出统计口径</view>
+    <view class="chips">
+      <view class="chip {{expenseBasis === 'cash' ? 'active' : ''}}" data-basis="cash" bindtap="switchBasis">现金流全额（默认）</view>
+      <view class="chip {{expenseBasis === 'accounting' ? 'active' : ''}}" data-basis="accounting" bindtap="switchBasis">会计口径（还款仅利息）</view>
+    </view>
+    <view class="error" wx:if="{{error}}">{{error}}</view>
+  </view>
+
+  <view class="card" wx:if="{{summary}}">
+    <view class="section-title">汇总</view>
+    <view class="row" style="margin-top: 20rpx;">
+      <view>
+        <view class="muted">收入</view>
+        <view class="amount-sm">{{summary.incomeText}}</view>
+      </view>
+      <view>
+        <view class="muted">支出</view>
+        <view class="amount-sm">{{summary.expenseText}}</view>
+      </view>
+      <view>
+        <view class="muted">净额</view>
+        <view class="amount-sm">{{summary.netText}}</view>
+      </view>
+    </view>
+    <view class="divider"></view>
+    <view class="kv"><view class="k">支出（现金流全额）</view><view class="v">{{summary.cashText}}</view></view>
+    <view class="kv"><view class="k">支出（会计口径，仅利息）</view><view class="v">{{summary.accountingText}}</view></view>
+    <view class="kv"><view class="k">退款抵减合计</view><view class="v">{{summary.refundText}}</view></view>
+    <view class="kv"><view class="k">还款本金部分</view><view class="v">{{summary.principalText}}</view></view>
+    <view class="kv"><view class="k">还款利息部分</view><view class="v">{{summary.interestText}}</view></view>
+    <view class="kv"><view class="k">其中：投资亏损</view><view class="v">{{summary.lossText}}</view></view>
+    <view class="kv"><view class="k">有效流水 / 补记</view><view class="v">{{summary.recordCount}} / {{summary.backfillCount}}</view></view>
+  </view>
+
+  <view class="card">
+    <view class="row">
+      <view class="section-title">按类别</view>
+      <view class="chips" style="margin: 0;">
+        <view class="chip {{direction === 'expense' ? 'active' : ''}}" data-direction="expense" bindtap="switchDirection">支出</view>
+        <view class="chip {{direction === 'income' ? 'active' : ''}}" data-direction="income" bindtap="switchDirection">收入</view>
+      </view>
+    </view>
+    <view class="muted" style="margin-top: 8rpx;">合计 {{categoryTotalText}}</view>
+    <view wx:for="{{categoryItems}}" wx:key="categoryId" class="list-item">
+      <view class="row">
+        <view>{{item.name}} <text class="muted">{{item.path}}</text></view>
+        <view>{{item.netText}} <text class="muted">({{item.ratioText}})</text></view>
+      </view>
+      <view class="bar-track"><view class="bar-fill" style="width: {{item.ratioPct}}%;"></view></view>
+      <view class="muted" style="margin-top: 6rpx;">
+        {{item.recordCount}} 笔 · 原额 {{item.amountText}} · 退款 {{item.refundText}}
+      </view>
+    </view>
+    <view class="muted" wx:if="{{categoryItems.length === 0}}">暂无数据</view>
+  </view>
+
+  <view class="card">
+    <view class="row">
+      <view class="section-title">趋势</view>
+      <view class="chips" style="margin: 0;">
+        <view class="chip {{granularity === 'month' ? 'active' : ''}}" data-granularity="month" bindtap="switchGranularity">按月</view>
+        <view class="chip {{granularity === 'day' ? 'active' : ''}}" data-granularity="day" bindtap="switchGranularity">按日</view>
+      </view>
+    </view>
+    <view class="list-item" wx:for="{{trendPoints}}" wx:key="key">
+      <view class="row">
+        <view>{{item.key}}</view>
+        <view class="muted">收 {{item.incomeText}} · 支 {{item.expenseText}} · 净 {{item.netText}}</view>
+      </view>
+    </view>
+    <view class="muted" wx:if="{{trendPoints.length === 0}}">暂无数据</view>
+  </view>
+
+  <view class="card">
+    <view class="section-title">按人员</view>
+    <view class="list-item" wx:for="{{ownerItems}}" wx:key="ownerUserId">
+      <view class="row">
+        <view>{{item.ownerName}}</view>
+        <view class="muted">收 {{item.incomeText}} · 支 {{item.expenseText}} · 净 {{item.netText}}</view>
+      </view>
+    </view>
+    <view class="muted" wx:if="{{ownerItems.length === 0}}">暂无数据</view>
+  </view>
+
+  <view class="card" wx:if="{{property}}">
+    <view class="section-title">财产视图（完整口径，不排除任何资产）</view>
+    <view class="kv"><view class="k">活动账户合计</view><view class="v">{{property.activeTotalText}}</view></view>
+    <view class="kv"><view class="k">不可动资产合计</view><view class="v">{{property.illiquidTotalText}}</view></view>
+    <view class="kv"><view class="k">剩余负债合计</view><view class="v">{{property.liabilityTotalText}}</view></view>
+    <view class="kv"><view class="k">净资产</view><view class="v">{{property.netWorthText}}</view></view>
+    <view class="muted" style="margin-top: 10rpx;" wx:for="{{property.accounts}}" wx:key="id">
+      {{item.name}}（{{item.typeText}}）：{{item.balanceText}}
+    </view>
+    <view class="muted" style="margin-top: 10rpx;" wx:for="{{property.assets}}" wx:key="id">
+      {{item.name}}（{{item.typeText}}）：{{item.unitsText}} 份 · 成本 {{item.costText}}{{item.excluded ? ' · 已排除首页' : ''}}
+    </view>
+    <view class="muted" style="margin-top: 10rpx;" wx:for="{{property.liabilities}}" wx:key="id">
+      {{item.name}}（{{item.typeText}}）：剩余本金 {{item.principalText}}
+    </view>
+  </view>
+
+  <view class="grid" style="margin-bottom: 24rpx;">
+    <view class="btn ghost" style="margin-top: 0;" bindtap="goBudgets">预算 vs 实际</view>
+    <view class="btn ghost" style="margin-top: 0;" bindtap="goRecords">流水明细</view>
+  </view>
+</view>

@@ -1,11 +1,28 @@
 {
   "pages": [
-    "pages/index/index"
+    "pages/login/login",
+    "pages/index/index",
+    "pages/ledger-create/ledger-create",
+    "pages/records/records",
+    "pages/record-edit/record-edit",
+    "pages/record-detail/record-detail",
+    "pages/stats/stats",
+    "pages/accounts/accounts",
+    "pages/assets/assets",
+    "pages/liabilities/liabilities",
+    "pages/plans/plans",
+    "pages/budgets/budgets",
+    "pages/categories/categories",
+    "pages/audit/audit",
+    "pages/members/members",
+    "pages/me/me",
+    "pages/admin/admin"
   ],
   "window": {
     "navigationBarTitleText": "家庭记账",
     "navigationBarBackgroundColor": "#ffffff",
-    "navigationBarTextStyle": "black"
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#f5f6fa"
   },
   "style": "v2",
   "sitemapLocation": "sitemap.json"

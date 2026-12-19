@@ -1,0 +1,72 @@
+<view class="page">
+  <view class="card" wx:if="{{error}}">
+    <view class="error">{{error}}</view>
+  </view>
+
+  <block wx:if="{{loaded && !error}}">
+    <view class="card">
+      <view class="row">
+        <view class="section-title">当前有效态</view>
+        <view class="chips" style="margin: 0;" wx:if="{{canWrite && !archived && effectiveExists}}">
+          <view class="chip" bindtap="goEdit">修改</view>
+          <view class="chip" wx:if="{{canRefund}}" bindtap="doRefund">退款</view>
+          <view class="chip danger-text" bindtap="doDelete">删除</view>
+        </view>
+      </view>
+
+      <block wx:if="{{effectiveExists}}">
+        <view class="kv"><view class="k">类型 / 角色</view><view class="v">{{effective.typeLabel}} · {{effective.roleLabel}}</view></view>
+        <view class="kv"><view class="k">金额</view><view class="v">{{effective.amountText}}</view></view>
+        <view class="kv"><view class="k">业务日期</view><view class="v">{{effective.businessDate}}</view></view>
+        <view class="kv" wx:if="{{effective.categoryText}}"><view class="k">类别</view><view class="v">{{effective.categoryText}}</view></view>
+        <view class="kv" wx:if="{{effective.accountText}}"><view class="k">账户</view><view class="v">{{effective.accountText}}</view></view>
+        <view class="kv"><view class="k">归属人</view><view class="v">{{effective.ownerText}}</view></view>
+        <view class="kv" wx:if="{{effective.tagText}}"><view class="k">标签</view><view class="v">{{effective.tagText}}</view></view>
+        <view class="kv" wx:if="{{effective.principalText || effective.interestText}}">
+          <view class="k">本金 / 利息</view><view class="v">{{effective.principalText || '0.00'}} / {{effective.interestText || '0.00'}}</view>
+        </view>
+        <view class="kv" wx:if="{{effective.remark}}"><view class="k">备注</view><view class="v">{{effective.remark}}</view></view>
+        <view class="kv" wx:if="{{effective.planName || effective.planId}}"><view class="k">长期计划</view><view class="v">{{effective.planId || ''}} {{effective.periodNo ? '第' + effective.periodNo + '期' : ''}}</view></view>
+        <view class="kv"><view class="k">记账人 / 操作时间</view><view class="v">{{effective.actorName}} · {{effective.createdText}}</view></view>
+        <view class="kv"><view class="k">链上序号 seq</view><view class="v">{{effective.seq}}</view></view>
+        <view class="kv"><view class="k">逻辑单号</view><view class="v">{{effective.logicalRecordId}}</view></view>
+        <view class="kv" wx:if="{{effective.businessType === 'expense'}}">
+          <view class="k">已退款 / 可退余额</view>
+          <view class="v">{{refundedText}}{{refundableText !== '' ? ' / ' + refundableText : ''}}</view>
+        </view>
+      </block>
+      <view class="muted" wx:if="{{!effectiveExists}}">该逻辑单当前无有效记录（已冲红删除），仅保留历史链。</view>
+    </view>
+
+    <view class="card" wx:if="{{refunds.length > 0}}">
+      <view class="section-title">有效退款</view>
+      <view class="list-item" wx:for="{{refunds}}" wx:key="id">
+        <view class="row">
+          <view>{{item.businessDate}} · {{item.categoryText}}</view>
+          <view>{{item.amountText}}</view>
+        </view>
+        <view class="muted">{{item.remark || ''}}</view>
+      </view>
+    </view>
+
+    <view class="card">
+      <view class="section-title">冲红 / 更正链（按 operation_id 分组，最新在前）</view>
+      <view class="muted" style="margin-top: 8rpx;">当前有效态看 logical_record_id 归组；逐次还原看下面的批次记录。</view>
+      <view class="list-item" wx:for="{{history}}" wx:key="operationId">
+        <view class="row">
+          <view>
+            <view style="font-weight: 600;">{{item.actorName}} · {{item.createdAtText}}</view>
+            <view class="muted">operationId {{item.operationId}}</view>
+          </view>
+          <view class="tag-pill" wx:if="{{item.periodShifted}}">跨期改期</view>
+        </view>
+        <view class="muted" style="margin-top: 8rpx;" wx:if="{{item.reversal}}">
+          冲红：{{item.reversal.amountText}} · {{item.reversal.businessDate}}
+        </view>
+        <view class="muted" style="margin-top: 4rpx;" wx:if="{{item.correction}}">
+          {{item.reversal ? '更正' : '创建'}}：{{item.correction.amountText}} · {{item.correction.businessDate}} · {{item.correction.categoryText}}
+        </view>
+      </view>
+    </view>
+  </block>
+</view>

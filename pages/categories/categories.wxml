@@ -1,0 +1,138 @@
+<view class="page">
+  <view class="banner" wx:if="{{archived}}">账本已归档，仅可查看。</view>
+
+  <view class="card">
+    <view class="seg">
+      <view class="seg-item {{direction === 'expense' ? 'active' : ''}}" data-direction="expense" bindtap="switchDirection">支出类别</view>
+      <view class="seg-item {{direction === 'income' ? 'active' : ''}}" data-direction="income" bindtap="switchDirection">收入类别</view>
+    </view>
+    <view class="section-title">类别树（最多 3 级，末级可记账）</view>
+    <view class="list-item" wx:for="{{catRows}}" wx:key="id">
+      <view class="row">
+        <view style="padding-left: {{item.indent}};">
+          <text wx:if="{{item.color}}" style="display: inline-block; width: 16rpx; height: 16rpx; border-radius: 50%; margin-right: 8rpx; vertical-align: middle; background: {{item.color}};"></text>
+          {{item.name}}
+          <text class="muted" style="margin-left: 8rpx;">排序 {{item.sortOrder}}</text>
+          <text class="tag-pill" wx:if="{{item.status === 'disabled'}}" style="margin-left: 8rpx; background: #f0f0f0; color: #999;">已停用</text>
+        </view>
+        <view class="chips" style="margin: 0;" wx:if="{{canCat && !archived}}">
+          <view class="chip" data-id="{{item.id}}" data-name="{{item.name}}" bindtap="renameCategory">改名</view>
+          <view class="chip" data-id="{{item.id}}" bindtap="startEditCat">编辑</view>
+          <view class="chip" data-id="{{item.id}}" data-status="{{item.status}}" bindtap="toggleCategory">{{item.status === 'disabled' ? '启用' : '停用'}}</view>
+        </view>
+      </view>
+    </view>
+    <view class="muted" wx:if="{{catRows.length === 0}}">暂无类别</view>
+  </view>
+
+  <view class="card" wx:if="{{editCat.id && canCat && !archived}}">
+    <view class="section-title">编辑类别</view>
+    <view class="muted" style="margin-top: 8rpx;">方向与父级不可改；改名/改色只影响之后的展示，历史流水保留快照。</view>
+    <view class="field" style="margin-top: 16rpx;">
+      <view class="label">名称（≤32 字）</view>
+      <input class="input" maxlength="32" value="{{editCat.name}}" data-key="name" bindinput="onEditCatInput" />
+    </view>
+    <view class="row">
+      <view class="field" style="flex: 1; margin-right: 12rpx;">
+        <view class="label">颜色（如 #FF8800，可留空清除）</view>
+        <input class="input" maxlength="20" value="{{editCat.color}}" data-key="color" bindinput="onEditCatInput" />
+      </view>
+      <view class="field" style="flex: 1;">
+        <view class="label">排序（整数）</view>
+        <input class="input" type="number" value="{{editCat.sortOrder}}" data-key="sortOrder" bindinput="onEditCatInput" />
+      </view>
+    </view>
+    <view class="grid">
+      <view class="btn" style="margin-top: 0;" bindtap="saveEditCat">保存修改</view>
+      <view class="btn ghost" style="margin-top: 0;" bindtap="cancelEditCat">取消</view>
+    </view>
+    <view class="error" wx:if="{{error}}">{{error}}</view>
+  </view>
+
+  <view class="card" wx:if="{{canCat && !archived}}">
+    <view class="section-title">新增{{direction === 'expense' ? '支出' : '收入'}}类别</view>
+    <view class="field" style="margin-top: 16rpx;">
+      <view class="label">父级（不选则为一级类别；记账请选末级）</view>
+      <picker mode="selector" range="{{parentLabels}}" value="{{parentIndex}}" bindchange="onParentChange">
+        <view class="picker">{{parentLabels[parentIndex]}}</view>
+      </picker>
+    </view>
+    <view class="field">
+      <view class="label">名称（≤32 字）</view>
+      <input class="input" maxlength="32" value="{{newCat.name}}" data-key="name" bindinput="onNewCatInput" />
+    </view>
+    <view class="row">
+      <view class="field" style="flex: 1; margin-right: 12rpx;">
+        <view class="label">颜色（可选，如 #FF8800）</view>
+        <input class="input" maxlength="20" value="{{newCat.color}}" data-key="color" bindinput="onNewCatInput" />
+      </view>
+      <view class="field" style="flex: 1;">
+        <view class="label">排序（可选）</view>
+        <input class="input" type="number" value="{{newCat.sortOrder}}" data-key="sortOrder" bindinput="onNewCatInput" />
+      </view>
+    </view>
+    <view class="btn" bindtap="addCategory">添加类别</view>
+  </view>
+
+  <view class="card" wx:if="{{canCat && !archived}}">
+    <view class="section-title">套用预设类别模板</view>
+    <view class="muted" style="margin-top: 8rpx;">按名称与父路径查重，已存在的类别跳过，可重复执行。</view>
+    <view class="field" style="margin-top: 16rpx;">
+      <picker mode="selector" range="{{templateLabels}}" value="{{templateIndex}}" bindchange="onTemplateChange">
+        <view class="picker">{{templateLabels[templateIndex]}}</view>
+      </picker>
+    </view>
+    <view wx:if="{{templatePreview}}" style="background: #f8f9fc; border-radius: 12rpx; padding: 16rpx; margin-bottom: 16rpx;">
+      <view style="font-weight: 600;">{{templatePreview.name}}（收入 {{templatePreview.incomeCount}} / 支出 {{templatePreview.expenseCount}}）</view>
+      <view class="muted" style="margin-top: 6rpx;">收入：{{templatePreview.incomeText}}</view>
+      <view class="muted" style="margin-top: 4rpx;">支出：{{templatePreview.expenseText}}</view>
+    </view>
+    <view class="btn ghost" bindtap="applyTemplate">套用模板</view>
+  </view>
+
+  <view class="card">
+    <view class="section-title">标签</view>
+    <view class="list-item" wx:for="{{tags}}" wx:key="id">
+      <view class="row">
+        <view>
+          <text class="tag-pill">{{item.name}}</text>
+          <text class="muted" wx:if="{{item.color}}" style="margin-left: 8rpx;">{{item.color}}</text>
+        </view>
+        <view class="chips" style="margin: 0;" wx:if="{{canTag && !archived}}">
+          <view class="chip" data-id="{{item.id}}" data-name="{{item.name}}" bindtap="renameTag">改名</view>
+          <view class="chip" data-id="{{item.id}}" bindtap="startEditTag">编辑</view>
+          <view class="chip danger-text" data-id="{{item.id}}" data-name="{{item.name}}" bindtap="deleteTag">删除</view>
+        </view>
+      </view>
+    </view>
+    <view class="muted" wx:if="{{tags.length === 0}}">暂无标签</view>
+    <view wx:if="{{editTag.id && canTag && !archived}}" style="background: #f8f9fc; border-radius: 12rpx; padding: 16rpx; margin-top: 14rpx;">
+      <view style="font-weight: 600; margin-bottom: 10rpx;">编辑标签</view>
+      <view class="field">
+        <view class="label">名称（≤24 字）</view>
+        <input class="input" maxlength="24" value="{{editTag.name}}" data-key="name" bindinput="onEditTagInput" />
+      </view>
+      <view class="field">
+        <view class="label">颜色（留空清除）</view>
+        <input class="input" maxlength="20" value="{{editTag.color}}" data-key="color" bindinput="onEditTagInput" />
+      </view>
+      <view class="grid">
+        <view class="btn" style="margin-top: 0;" bindtap="saveEditTag">保存</view>
+        <view class="btn ghost" style="margin-top: 0;" bindtap="cancelEditTag">取消</view>
+      </view>
+    </view>
+    <block wx:if="{{canTag && !archived}}">
+      <view class="field" style="margin-top: 18rpx;">
+        <view class="label">新标签名称（≤24 字）</view>
+        <input class="input" maxlength="24" value="{{newTag.name}}" data-key="name" bindinput="onNewTagInput" />
+      </view>
+      <view class="field">
+        <view class="label">颜色（可选）</view>
+        <input class="input" maxlength="20" value="{{newTag.color}}" data-key="color" bindinput="onNewTagInput" />
+      </view>
+      <view class="btn ghost" bindtap="addTag">添加标签</view>
+    </block>
+  </view>
+
+  <view class="error" wx:if="{{error}}" style="padding: 0 12rpx;">{{error}}</view>
+</view>
