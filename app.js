@@ -1,14 +1,17 @@
-// 全局状态：基地址来自本地存储/本地配置，不写死在仓库里
+// 全局状态：服务端地址固定为线上域名，所有环境共用
+const API_BASE = 'https://finance.super6.top'
+
 App({
   globalData: {
-    apiBase: '',
+    apiBase: API_BASE,
     token: '',
     me: null,
     ledgerId: '',
     ledger: null
   },
   onLaunch() {
-    this.globalData.apiBase = wx.getStorageSync('apiBase') || ''
+    // 清掉旧版本可能残留的自定义服务地址，统一走线上域名
+    wx.removeStorageSync('apiBase')
     this.globalData.token = wx.getStorageSync('token') || ''
     this.globalData.me = wx.getStorageSync('me') || null
     this.globalData.ledgerId = wx.getStorageSync('currentLedgerId') || ''

@@ -2,7 +2,6 @@ const api = require('../../utils/api')
 
 Page({
   data: {
-    apiBase: '',
     mode: 'password',
     username: '',
     password: '',
@@ -18,24 +17,12 @@ Page({
   },
   onLoad() {
     const app = getApp()
-    const base = app.globalData.apiBase || wx.getStorageSync('apiBase') || ''
-    this.setData({ apiBase: base })
     if (app.globalData.token) {
       api.me().then((me) => {
         app.setLogin(app.globalData.token, me)
         wx.reLaunch({ url: '/pages/index/index' })
       }).catch(() => {})
     }
-  },
-  onBaseInput(e) {
-    this.setData({ apiBase: e.detail.value })
-  },
-  saveBase() {
-    const app = getApp()
-    const base = (this.data.apiBase || '').trim().replace(/\/+$/, '')
-    app.globalData.apiBase = base
-    wx.setStorageSync('apiBase', base)
-    wx.showToast({ title: base ? '服务地址已保存' : '已清空服务地址', icon: 'none' })
   },
   switchMode(e) {
     const mode = e.currentTarget.dataset.mode

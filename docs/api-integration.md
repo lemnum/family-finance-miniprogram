@@ -6,7 +6,7 @@
 
 ## 1. 基地址与请求封装
 
-- 基地址只来自本地配置（`getApp().globalData.apiBase`），不写进仓库；真机调试需在开发者工具勾选「不校验合法域名」或配置本地代理。
+- 基地址固定为 `https://finance.super6.top`（`app.js` 中的 `API_BASE`），所有环境共用；需在微信公众平台把该域名加入 request 合法域名，无需本地配置。
 - `utils/request.js` 在此之上补齐三件事：
   1. 统一拼 `Authorization: Bearer <token>`（无 token 或白名单接口不带）；
   2. 拆响应壳 `{ code, message, data }`：`code === 0` 时 `resolve(data)`，否则 `reject({ code, message, httpStatus })`；

@@ -35,7 +35,7 @@ function request(options) {
         reject({ code, message, httpStatus: res.statusCode })
       },
       fail(err) {
-        reject({ code: 9001, message: '网络异常，请检查服务地址', httpStatus: 0, raw: err })
+        reject({ code: 9001, message: '网络异常，请检查网络连接', httpStatus: 0, raw: err })
       }
     })
   })

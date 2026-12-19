@@ -11,14 +11,14 @@
 
 ## 配置
 
-- `project.config.json` —— 项目配置（不含真实 AppID）
-- 真机/线上配置（含域名、AppID、openid 等）只放本地，不入库
+- `project.config.json` —— 项目配置，真实 AppID 只放本地，不提交
+- 服务端地址固定为 `https://finance.super6.top`，所有环境共用；openid 等运行时数据只放本地
 
 ## 页面（V1，17 页，纯原生 WXML / WXSS / JS）
 
 | 页面 | 路径 | 说明 |
 |---|---|---|
-| 登录 | `pages/login/login` | 本地服务地址配置；密码登录 / 短信验证码登录（图形验证码）/ 邀请码开通 / 微信静默登录 |
+| 登录 | `pages/login/login` | 密码登录 / 短信验证码登录（图形验证码）/ 邀请码开通 / 微信静默登录 |
 | 首页 | `pages/index/index` | 账本月度汇总与净资产、待办（确认/跳过）、预算超支提醒、最近流水、功能入口、账本邀请接受 |
 | 创建账本 | `pages/ledger-create/ledger-create` | 名称 + 可选类别模板 |
 | 记一笔 / 修改 | `pages/record-edit/record-edit` | 六类业务：收入/支出/退款/调拨（含借入）/期初/余额调整；还款本息三口径、标签、归属人、补记；修改=冲红+更正 |
