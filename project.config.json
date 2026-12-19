@@ -1,7 +1,16 @@
 {
   "description": "家庭记账小程序",
   "packOptions": {
-    "ignore": [],
+    "ignore": [
+      {
+        "value": "ai_agents",
+        "type": "folder"
+      },
+      {
+        "value": ".workbuddy",
+        "type": "folder"
+      }
+    ],
     "include": []
   },
   "setting": {
