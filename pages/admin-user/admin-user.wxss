@@ -1,0 +1,83 @@
+@import "../../styles/admin.wxss";
+
+/* 角色勾选项 */
+.role {
+  display: flex;
+  align-items: center;
+  margin-top: 20rpx;
+  padding: 24rpx 26rpx;
+  border-radius: 20rpx;
+  border: 2rpx solid transparent;
+  background: #f7f7f7;
+}
+
+.role.checked {
+  border-color: #3366ff;
+  background: #eef2ff;
+}
+
+.role.locked {
+  opacity: 0.6;
+}
+
+.role-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.role-name {
+  display: block;
+  font-size: 28rpx;
+  color: #333333;
+}
+
+.role-hint {
+  display: block;
+  margin-top: 6rpx;
+  font-size: 22rpx;
+  line-height: 1.5;
+  color: #999999;
+}
+
+.checkbox {
+  margin-left: 20rpx;
+  width: 44rpx;
+  height: 44rpx;
+  border-radius: 50%;
+  border: 2rpx solid #cccccc;
+  color: #ffffff;
+  font-size: 24rpx;
+  line-height: 44rpx;
+  text-align: center;
+}
+
+.checkbox.on {
+  border-color: #3366ff;
+  background: #3366ff;
+}
+
+/* 登录身份 */
+.identity {
+  padding: 18rpx 0;
+}
+
+.identity-main {
+  display: flex;
+  flex-direction: column;
+}
+
+.identity-name {
+  font-size: 26rpx;
+  color: #333333;
+}
+
+.identity-meta {
+  margin-top: 6rpx;
+  font-size: 22rpx;
+  color: #999999;
+}
+
+.link {
+  font-size: 24rpx;
+  color: #3366ff;
+}

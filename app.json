@@ -19,7 +19,13 @@
     "pages/categories/categories",
     "pages/audit/audit",
     "pages/members/members",
-    "pages/admin/admin"
+    "pages/admin/admin",
+    "pages/admin-users/admin-users",
+    "pages/admin-user/admin-user",
+    "pages/admin-config/admin-config",
+    "pages/admin-invites/admin-invites",
+    "pages/admin-audit/admin-audit",
+    "pages/admin-role-templates/admin-role-templates"
   ],
   "window": {
     "navigationBarTitleText": "家庭记账",

@@ -1,0 +1,56 @@
+<view class="page">
+  <view wx:if="{{state === 'loading'}}" class="state-box">
+    <text class="state-title">正在读取角色模板</text>
+  </view>
+
+  <view wx:elif="{{state === 'forbidden'}}" class="state-box">
+    <text class="state-title">没有管理员权限</text>
+    <text class="state-sub">维护角色模板需要系统权限 ledger.role.template。</text>
+    <view class="state-button" bindtap="onBack">返回</view>
+  </view>
+
+  <view wx:elif="{{state === 'error'}}" class="state-box">
+    <text class="state-title">{{errorText}}</text>
+    <view class="state-button" bindtap="onRetry">重试</view>
+  </view>
+
+  <block wx:else>
+    <!-- 这句话不能省：管理员最自然的误解就是"我在改现有账本" -->
+    <view class="notice">
+      <text class="notice-title">只影响此后新建的账本</text>
+      <text class="notice-line">已经建好的账本用的是建账本那一刻的副本，改这里不会追溯过去。真要修正老账本，只能逐个账本去改。</text>
+    </view>
+
+    <view class="tabs">
+      <view
+        wx:for="{{roles}}"
+        wx:key="roleCode"
+        class="tab {{item.roleCode === activeRole ? 'active' : ''}}"
+        data-role="{{item.roleCode}}"
+        bindtap="onSwitchRole"
+      >{{item.roleName}}</view>
+    </view>
+
+    <view class="card">
+      <view wx:if="{{readonly}}" class="readonly-note">审计者只读：不能授予任何写权限，服务端会直接拒绝。</view>
+      <view wx:for="{{rows}}" wx:key="permCode" class="perm-row">
+        <view class="perm-main">
+          <text class="perm-title">{{item.title}}</text>
+          <text wx:if="{{item.hint}}" class="perm-hint">{{item.hint}}</text>
+        </view>
+        <switch
+          checked="{{item.allow}}"
+          disabled="{{readonly || savingPerm !== ''}}"
+          color="#3366ff"
+          data-perm="{{item.permCode}}"
+          bindchange="onToggle"
+        />
+      </view>
+    </view>
+
+    <view class="footer-note">
+      <text class="footer-line">改动点一下开关就立即生效，并留下一条操作记录；只影响此后新建的账本。</text>
+      <text class="footer-line">账本创建者仍可在「成员管理 → 角色权限」里按需调整自己账本的开关。</text>
+    </view>
+  </block>
+</view>

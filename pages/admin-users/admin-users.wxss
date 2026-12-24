@@ -1,0 +1,64 @@
+@import "../../styles/admin.wxss";
+
+.user-row {
+  display: flex;
+  align-items: center;
+  padding: 24rpx 28rpx;
+}
+
+.avatar {
+  width: 76rpx;
+  height: 76rpx;
+  border-radius: 50%;
+  background: #eef2ff;
+  color: #3366ff;
+  font-size: 30rpx;
+  font-weight: 600;
+  line-height: 76rpx;
+  text-align: center;
+}
+
+.user-main {
+  flex: 1;
+  min-width: 0;
+  margin-left: 22rpx;
+}
+
+.user-line {
+  display: flex;
+  align-items: center;
+}
+
+.user-name {
+  max-width: 320rpx;
+  overflow: hidden;
+  font-size: 29rpx;
+  color: #333333;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.self-tag {
+  margin-left: 12rpx;
+  padding: 0 12rpx;
+  height: 32rpx;
+  border-radius: 16rpx;
+  background: #eef2ff;
+  color: #3366ff;
+  font-size: 20rpx;
+  line-height: 32rpx;
+}
+
+.user-line .status {
+  margin-left: 14rpx;
+}
+
+.user-meta {
+  display: block;
+  margin-top: 8rpx;
+  overflow: hidden;
+  font-size: 22rpx;
+  color: #999999;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

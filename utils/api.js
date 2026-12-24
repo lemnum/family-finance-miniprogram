@@ -9,8 +9,13 @@ module.exports = {
   smsSend: (data) => http.request({ url: '/api/auth/sms/send', method: 'POST', data, auth: false }),
   loginSilent: (code) => http.request({ url: '/api/auth/login/silent', method: 'POST', data: { code }, auth: false }),
   loginSms: (data) => http.request({ url: '/api/auth/login/sms', method: 'POST', data, auth: false }),
-  loginPassword: (username, password) =>
-    http.request({ url: '/api/auth/login/password', method: 'POST', data: { username, password }, auth: false }),
+  loginPassword: (username, password, ticket) =>
+    http.request({
+      url: '/api/auth/login/password',
+      method: 'POST',
+      data: ticket ? { username, password, ticket } : { username, password },
+      auth: false
+    }),
   redeemInvite: (code, ticket) =>
     http.request({ url: '/api/auth/invite/redeem', method: 'POST', data: { code, ticket }, auth: false }),
   me: () => http.get('/api/me'),
@@ -100,7 +105,8 @@ module.exports = {
   events: (ledgerId, params) => http.get(L(ledgerId) + '/events', params),
   verifyChain: (ledgerId, fromSeq) => http.post(L(ledgerId) + '/audit/verify', { fromSeq }),
 
-  // ---------- admin（13） ----------
+  // ---------- admin（14） ----------
+  adminOverview: () => http.get('/api/admin/overview'),
   adminUsers: (params) => http.get('/api/admin/users', params),
   adminUser: (userId) => http.get('/api/admin/users/' + userId),
   patchUserStatus: (userId, status) => http.patch('/api/admin/users/' + userId + '/status', { status }),

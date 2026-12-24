@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "账本角色模板",
+  "navigationBarBackgroundColor": "#f7f7f7",
+  "backgroundColor": "#f7f7f7",
+  "enablePullDownRefresh": true,
+  "backgroundTextStyle": "dark"
+}

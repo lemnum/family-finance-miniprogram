@@ -1,0 +1,94 @@
+<view class="page">
+  <view wx:if="{{state === 'loading'}}" class="state-box">
+    <text class="state-title">正在加载</text>
+  </view>
+
+  <view wx:elif="{{state === 'forbidden'}}" class="state-box">
+    <text class="state-title">没有管理员权限</text>
+    <text class="state-sub">查看系统配置需要系统权限 config.read。</text>
+    <view class="state-button" bindtap="onBack">返回</view>
+  </view>
+
+  <view wx:elif="{{state === 'error'}}" class="state-box">
+    <text class="state-title">{{errorText}}</text>
+    <view class="state-button" bindtap="onRetry">重试</view>
+  </view>
+
+  <block wx:else>
+    <view class="notice">
+      <text class="notice-title">改动立即生效，不需要重启</text>
+      <text class="notice-line">保存后下一次使用就按新设置来；改注册开关与邀请方式只影响之后的新用户，不会踢掉已有账号。</text>
+    </view>
+
+    <view class="group">
+      <block wx:for="{{items}}" wx:key="key">
+        <view wx:if="{{index > 0}}" class="divider" />
+        <view class="row {{item.editable ? '' : 'readonly'}}" data-index="{{index}}" bindtap="onOpenEdit">
+          <view class="row-main">
+            <text class="row-label">{{item.label}}</text>
+            <text class="row-hint">{{item.hint}}</text>
+            <text class="row-meta">{{item.updatedText}}</text>
+          </view>
+          <text class="row-value">{{item.valueText}}</text>
+          <text wx:if="{{item.editable}}" class="chev">›</text>
+        </view>
+      </block>
+    </view>
+
+    <view class="footer-note">
+      <text class="footer-line">这里只列出可以在线修改的设置。数字超出范围会被拦下，不会悄悄按别的值保存。</text>
+      <text class="footer-line">「注册邀请方式」决定管理端能生成哪种邀请：同时勾选邀请码和手机号，手机号邀请才可用。</text>
+    </view>
+  </block>
+
+  <!-- 编辑弹层：catchtap 必须是有名字的处理器，写 catchtap="" 挡不住冒泡 -->
+  <view wx:if="{{editing}}" class="mask" bindtap="onCloseEdit">
+    <view class="sheet" catchtap="noop">
+      <text class="sheet-title">{{editing.label}}</text>
+      <text class="sheet-hint">{{editing.hint}}</text>
+
+      <!-- bool：二选一 -->
+      <block wx:if="{{editing.kind === 'bool'}}">
+        <view class="opt {{editValue === 'true' ? 'on' : ''}}" data-value="true" bindtap="onPickBool">
+          <text class="opt-label">开</text>
+          <text class="opt-desc">允许</text>
+        </view>
+        <view class="opt {{editValue === 'false' ? 'on' : ''}}" data-value="false" bindtap="onPickBool">
+          <text class="opt-label">关</text>
+          <text class="opt-desc">不允许</text>
+        </view>
+      </block>
+
+      <!-- 邀请方式多选：选中态由 JS 算进 channelOptions，模板里不做 indexOf -->
+      <block wx:elif="{{editing.kind === 'channels'}}">
+        <view
+          wx:for="{{channelOptions}}"
+          wx:key="code"
+          class="opt {{item.selected ? 'on' : ''}}"
+          data-value="{{item.code}}"
+          bindtap="onToggleChannel"
+        >
+          <text class="opt-label">{{item.label}}</text>
+          <text class="opt-desc">{{item.selected ? '已选' : '未选'}}</text>
+        </view>
+      </block>
+
+      <!-- int / text：输入 -->
+      <block wx:else>
+        <input
+          class="sheet-input"
+          type="{{editing.kind === 'int' ? 'number' : 'text'}}"
+          value="{{editValue}}"
+          bindinput="onEditInput"
+          placeholder="{{editing.kind === 'int' ? '输入数字' : '输入内容'}}"
+          placeholder-class="sheet-placeholder"
+        />
+      </block>
+
+      <view class="sheet-save {{saving ? 'disabled' : ''}}" bindtap="onSave">
+        {{saving ? '保存中…' : '保存'}}
+      </view>
+      <view class="sheet-cancel" bindtap="onCloseEdit">取消</view>
+    </view>
+  </view>
+</view>

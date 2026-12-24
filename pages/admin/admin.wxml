@@ -1,167 +1,85 @@
 <view class="page">
-  <view class="card">
-    <view class="tabs">
-      <view wx:for="{{tabs}}" wx:key="key" class="chip {{tab === item.key ? 'active' : ''}}" data-tab="{{item.key}}" bindtap="switchTab">{{item.label}}</view>
-    </view>
-    <view class="muted">平台管理端接口按系统维度权限（scope=system）鉴权；管理员不会因此获得任何账本内权限。</view>
-    <view class="error" wx:if="{{error}}">{{error}}</view>
+  <view wx:if="{{state === 'loading'}}" class="state-box">
+    <text class="state-title">正在加载</text>
   </view>
 
-  <!-- 用户 -->
-  <block wx:if="{{tab === 'users'}}">
-    <view class="card" wx:if="{{userDetail}}">
-      <view class="row">
-        <view class="section-title">用户详情 · {{userDetail.username}}</view>
-        <view class="btn sm ghost" bindtap="closeUserDetail">关闭</view>
+  <view wx:elif="{{state === 'forbidden'}}" class="state-box">
+    <text class="state-title">没有管理员权限</text>
+    <text class="state-sub">管理端按系统维度权限鉴权；平台管理员不会因此获得任何账本内权限。</text>
+    <view class="state-button" bindtap="onBack">返回</view>
+  </view>
+
+  <view wx:elif="{{state === 'error'}}" class="state-box">
+    <text class="state-title">{{errorText}}</text>
+    <view class="state-button" bindtap="onRetry">重试</view>
+  </view>
+
+  <block wx:else>
+    <!-- 概览：运营关心的是「有多少人在用」，不是「库里有多少行」 -->
+    <view class="overview">
+      <view class="metric">
+        <text class="metric-value">{{overview.activeUserCount}}</text>
+        <text class="metric-label">活跃用户</text>
+        <text class="metric-sub">共 {{overview.userCount}} 个账号</text>
       </view>
-      <view class="muted" style="margin-top: 8rpx;">
-        {{userDetail.nickname ? '昵称 ' + userDetail.nickname + ' · ' : ''}}{{userDetail.statusText}} · 来源 {{userDetail.registerSource}}
-        <text wx:if="{{userDetail.isSelf}}"> · 当前操作者</text>
-        <text wx:if="{{userDetail.isLastActiveAdmin}}"> · 唯一管理员（不可停用/降级）</text>
+      <view class="metric">
+        <text class="metric-value">{{overview.ledgerCount}}</text>
+        <text class="metric-label">账本</text>
+        <text class="metric-sub">{{overview.ledgerMemberCount}} 位在册成员</text>
       </view>
-      <view class="muted" style="margin-top: 6rpx;">系统角色：{{userDetail.rolesText}}</view>
-      <view class="muted" style="margin-top: 6rpx;">登录凭证：{{userDetail.identitiesText}}</view>
-      <view class="muted" style="margin-top: 6rpx;">能力覆盖：{{userDetail.capabilitiesText}}</view>
-      <view class="muted" style="margin-top: 6rpx;">
-        注册 {{userDetail.registeredAt}}{{userDetail.activatedAt ? ' · 激活 ' + userDetail.activatedAt : ''}}{{userDetail.lastLoginAt ? ' · 最近登录 ' + userDetail.lastLoginAt : ''}}
+      <view class="metric">
+        <text class="metric-value">{{overview.todaySmsCount}}</text>
+        <text class="metric-label">今日短信</text>
+        <text class="metric-sub">发送成功</text>
+      </view>
+      <view class="metric">
+        <text class="metric-value">{{overview.usableInviteCount}}</text>
+        <text class="metric-label">可用邀请</text>
+        <text class="metric-sub">未过期未用完</text>
       </view>
     </view>
 
-    <view class="card" wx:if="{{capEdit.userId}}">
-      <view class="section-title">能力覆盖 · {{capEdit.username}}</view>
-      <view class="muted" style="margin-top: 8rpx;">仅支持 max_ledgers（可创建账本上限，-1 表示不限）；V1 仅记录结构、不做配额拦截。</view>
-      <view class="field" style="margin-top: 16rpx;">
-        <view class="label">max_ledgers（整数）</view>
-        <input class="input" type="number" placeholder="-1 表示不限" value="{{capEdit.value}}" bindinput="onCapValue" />
-      </view>
-      <view class="grid">
-        <view class="btn" style="margin-top: 0;" bindtap="saveCapEdit">保存能力</view>
-        <view class="btn ghost" style="margin-top: 0;" bindtap="cancelCapEdit">取消</view>
-      </view>
-      <view class="error" wx:if="{{error}}">{{error}}</view>
+    <view class="dayline">
+      <text class="dayline-item">今日新增 {{overview.todayNewUsers}}</text>
+      <text class="dayline-dot">·</text>
+      <text class="dayline-item">停用 {{overview.disabledUserCount}}</text>
     </view>
 
-    <view class="card">
-      <view class="field">
-        <view class="label">搜索用户名 / 昵称</view>
-        <view class="row">
-          <input class="input" style="flex: 1;" value="{{keyword}}" bindinput="onKeyword" />
-          <view class="btn sm ghost" style="margin-left: 12rpx;" bindtap="searchUsers">查询</view>
-        </view>
+    <view class="admin-group group">
+      <view class="row" bindtap="onOpenUsers">
+        <text class="row-main row-label">用户管理</text>
+        <text class="row-value">{{overview.userCount}} 人</text>
+        <text class="chev">›</text>
       </view>
-      <view class="muted" wx:if="{{users.length === 0}}">暂无用户或无权限查看</view>
-      <view wx:for="{{users}}" wx:key="id" class="list-item">
-        <view class="row">
-          <view>
-            <view>
-              <text style="font-weight: 600;">{{item.username}}</text>
-              <text class="muted" wx:if="{{item.nickname}}">（{{item.nickname}}）</text>
-              <text class="tag-pill" style="margin-left: 8rpx;">{{item.statusText}}</text>
-            </view>
-            <view class="muted" style="margin-top: 4rpx;">角色：{{item.rolesText}} · 来源：{{item.registerText}}</view>
-            <view class="muted" wx:if="{{item.lastLoginText}}">最近登录 {{item.lastLoginText}}</view>
-          </view>
-        </view>
-        <view class="chips">
-          <view class="chip" data-id="{{item.id}}" bindtap="openUserDetail">详情</view>
-          <view class="chip" data-id="{{item.id}}" data-username="{{item.username}}" bindtap="startCapEdit">能力</view>
-          <view class="chip" wx:if="{{item.canToggle}}" data-id="{{item.id}}" data-next="{{item.nextStatus}}" bindtap="toggleUserStatus">{{item.status === 'active' ? '禁用' : '启用'}}</view>
-          <view class="chip" data-id="{{item.id}}" data-admin="{{item.isAdmin}}" data-roles="{{item.rolesText}}" bindtap="toggleUserAdmin">{{item.isAdmin ? '取消管理员角色' : '设为管理员'}}</view>
-        </view>
+      <view class="divider" />
+      <view class="row" bindtap="onOpenConfig">
+        <text class="row-main row-label">系统配置</text>
+        <text class="row-value">注册 · 邀请 · 短信</text>
+        <text class="chev">›</text>
+      </view>
+      <view class="divider" />
+      <view class="row" bindtap="onOpenInvites">
+        <text class="row-main row-label">注册邀请</text>
+        <text class="row-value">邀请码 · 手机号</text>
+        <text class="chev">›</text>
+      </view>
+      <view class="divider" />
+      <view class="row" bindtap="onOpenAudits">
+        <text class="row-main row-label">操作记录</text>
+        <text class="row-value">谁改了什么</text>
+        <text class="chev">›</text>
+      </view>
+      <view class="divider" />
+      <view class="row" bindtap="onOpenRoleTemplates">
+        <text class="row-main row-label">账本角色模板</text>
+        <text class="row-value">新建账本的默认权限</text>
+        <text class="chev">›</text>
       </view>
     </view>
-  </block>
 
-  <!-- 系统配置 -->
-  <block wx:if="{{tab === 'config'}}">
-    <view class="card">
-      <view class="section-title">系统配置</view>
-      <view class="muted" wx:if="{{configs.length === 0}}">暂无配置或无权限查看</view>
-      <view wx:for="{{configs}}" wx:key="key" class="list-item">
-        <view style="font-weight: 600;">{{item.key}}</view>
-        <view class="muted" style="margin-top: 4rpx;">{{item.remark}} · 类型 {{item.valueType}}</view>
-        <view class="row" style="margin-top: 10rpx;">
-          <input class="input" style="flex: 1;" value="{{item.editValue}}" data-index="{{index}}" bindinput="onConfigInput" />
-          <view class="btn sm" style="margin-left: 12rpx;" data-index="{{index}}" bindtap="saveConfig">保存</view>
-        </view>
-        <view class="muted" style="margin-top: 4rpx;">可修改权限：{{item.editableBy || '无'}}</view>
-      </view>
-    </view>
-  </block>
-
-  <!-- 注册邀请 -->
-  <block wx:if="{{tab === 'invites'}}">
-    <view class="card">
-      <view class="section-title">生成注册邀请</view>
-      <view class="field" style="margin-top: 16rpx;">
-        <view class="label">渠道</view>
-        <picker mode="selector" range="{{channelLabels}}" value="{{channelIndex}}" bindchange="onChannel">
-          <view class="picker">{{channelLabels[channelIndex]}}</view>
-        </picker>
-      </view>
-      <view class="field" wx:if="{{channelIndex === 1}}">
-        <view class="label">目标手机号（11 位）</view>
-        <input class="input" maxlength="11" value="{{inviteTarget}}" bindinput="onInviteTarget" />
-      </view>
-      <view class="row">
-        <view class="field" style="flex: 1; margin-right: 12rpx;">
-          <view class="label">有效小时（1–720，可空）</view>
-          <input class="input" type="number" value="{{inviteTtl}}" bindinput="onInviteTtl" />
-        </view>
-        <view class="field" style="flex: 1;">
-          <view class="label">可用次数（1–50，可空）</view>
-          <input class="input" type="number" value="{{inviteMaxUses}}" bindinput="onInviteMaxUses" />
-        </view>
-      </view>
-      <view class="btn" bindtap="createInvite">生成邀请</view>
-    </view>
-    <view class="card">
-      <view class="section-title">注册邀请列表</view>
-      <view class="muted" wx:if="{{invites.length === 0}}">暂无邀请</view>
-      <view wx:for="{{invites}}" wx:key="id" class="list-item">
-        <view class="row">
-          <view>
-            <view style="font-weight: 600;">{{item.code}} <text class="tag-pill" style="margin-left: 8rpx;">{{item.channelText}}</text></view>
-            <view class="muted" style="margin-top: 4rpx;">{{item.targetValue ? '目标 ' + item.targetValue + ' · ' : ''}}已用 {{item.usesText}} · {{item.statusText}}</view>
-            <view class="muted">有效期至 {{item.expireText}}</view>
-          </view>
-          <view class="chip danger-text" wx:if="{{item.canRevoke}}" data-id="{{item.id}}" bindtap="revokeInvite">撤销</view>
-        </view>
-      </view>
-    </view>
-  </block>
-
-  <!-- 系统审计日志 -->
-  <block wx:if="{{tab === 'logs'}}">
-    <view class="card">
-      <view class="section-title">系统审计日志（平台侧动作）</view>
-      <view class="muted" wx:if="{{logs.length === 0}}">暂无日志或无权限查看</view>
-      <view wx:for="{{logs}}" wx:key="id" class="list-item">
-        <view style="font-weight: 600;">{{item.action}}</view>
-        <view class="muted">{{item.createdText}} · 目标 {{item.targetText}}</view>
-        <view class="muted" wx:if="{{item.beforeText}}">变更前 {{item.beforeText}}</view>
-        <view class="muted" wx:if="{{item.afterText}}">变更后 {{item.afterText}}</view>
-      </view>
-    </view>
-  </block>
-
-  <!-- 账本角色模板 -->
-  <block wx:if="{{tab === 'templates'}}">
-    <view class="card">
-      <view class="section-title">账本角色模板（只影响之后新建的账本）</view>
-      <view class="muted" wx:if="{{templates.length === 0}}">暂无模板或无权限查看</view>
-      <view wx:for="{{templates}}" wx:key="roleCode" class="list-item">
-        <view style="font-weight: 600; margin-bottom: 8rpx;">{{item.roleName}}（{{item.roleCode}}）</view>
-        <view class="chips" style="margin: 0;">
-          <view wx:for="{{item.permissions}}" wx:for-item="p" wx:key="permCode"
-                class="chip {{p.allow ? 'active' : ''}}"
-                data-role="{{item.roleCode}}" data-perm="{{p.permCode}}" data-allow="{{p.allow}}"
-                bindtap="toggleTemplatePerm">
-            {{p.permLabel}}{{p.allow ? ' ✓' : ''}}
-          </view>
-        </view>
-        <view class="muted" style="margin-top: 8rpx;" wx:if="{{item.roleCode === 'auditor'}}">审计者模板只读，恒不可授予写权限</view>
-      </view>
+    <view class="footer-note">
+      <text class="footer-line">管理端的每一次启停、改角色、改配置都会留下操作记录。</text>
+      <text class="footer-line">注册邀请只管「能不能成为用户」，进哪个账本还要账本创建者再邀请一次。</text>
     </view>
   </block>
 </view>

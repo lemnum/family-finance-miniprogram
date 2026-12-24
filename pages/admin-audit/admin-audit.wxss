@@ -1,0 +1,38 @@
+@import "../../styles/admin.wxss";
+
+.log {
+  padding: 24rpx 28rpx;
+}
+
+.log-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.log-action {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #333333;
+}
+
+.log-time {
+  font-size: 22rpx;
+  color: #aaaaaa;
+}
+
+.log-change {
+  display: block;
+  margin-top: 10rpx;
+  font-size: 25rpx;
+  line-height: 1.6;
+  color: #444444;
+  word-break: break-all;
+}
+
+.log-meta {
+  display: block;
+  margin-top: 8rpx;
+  font-size: 21rpx;
+  color: #aaaaaa;
+}

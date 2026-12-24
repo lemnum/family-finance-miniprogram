@@ -1,1 +1,57 @@
-/* 管理端页共用 app.wxss 样式 */
+@import "../../styles/admin.wxss";
+
+/* 概览：四个数字两列网格，方便一眼读出 */
+.overview {
+  display: flex;
+  flex-wrap: wrap;
+  margin-bottom: 8rpx;
+  padding: 28rpx 12rpx;
+  border-radius: 24rpx;
+  background: #ffffff;
+}
+
+.metric {
+  width: 50%;
+  padding: 14rpx 20rpx;
+  box-sizing: border-box;
+}
+
+.metric-value {
+  display: block;
+  font-size: 52rpx;
+  font-weight: 600;
+  line-height: 1.1;
+  color: #333333;
+}
+
+.metric-label {
+  display: block;
+  margin-top: 8rpx;
+  font-size: 26rpx;
+  color: #666666;
+}
+
+.metric-sub {
+  display: block;
+  margin-top: 4rpx;
+  font-size: 22rpx;
+  color: #aaaaaa;
+}
+
+.dayline {
+  margin: 0 12rpx 24rpx;
+}
+
+.dayline-item {
+  font-size: 23rpx;
+  color: #999999;
+}
+
+.dayline-dot {
+  margin: 0 10rpx;
+  color: #cccccc;
+}
+
+.admin-group {
+  margin-bottom: 24rpx;
+}

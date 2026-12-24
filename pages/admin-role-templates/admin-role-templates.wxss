@@ -1,0 +1,40 @@
+@import "../../styles/admin.wxss";
+
+.perm-row {
+  display: flex;
+  align-items: center;
+  padding: 22rpx 0;
+}
+
+.perm-row + .perm-row {
+  border-top: 1rpx solid #f2f2f2;
+}
+
+.perm-main {
+  flex: 1;
+  min-width: 0;
+  margin-right: 20rpx;
+}
+
+.perm-title {
+  display: block;
+  font-size: 28rpx;
+  color: #333333;
+}
+
+.perm-hint {
+  display: block;
+  margin-top: 6rpx;
+  font-size: 22rpx;
+  color: #aaaaaa;
+}
+
+.readonly-note {
+  margin-bottom: 16rpx;
+  padding: 18rpx 22rpx;
+  border-radius: 16rpx;
+  background: #f7f7f7;
+  font-size: 22rpx;
+  line-height: 1.6;
+  color: #999999;
+}

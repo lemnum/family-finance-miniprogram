@@ -16,6 +16,7 @@
 -	allow-root-mini-config	allow	^(app\.(js|json|wxss)|sitemap\.json|project\.config\.json)$	小程序必需配置，合法
 -	allow-dev-scripts	allow	^scripts/	本仓库自带的小工具脚本
 -	allow-assets		allow	^assets/	tabBar 图标等静态资源
+-	allow-styles		allow	^styles/	跨页共享 WXSS（管理端二级页 @import，样式必须落实体文件）
 
 # ---------- 不该进本仓库：Kuikly / 后端（在 ../family-finance）----------
 block	kuikly-kotlin		deny	\.(kt|kts)$	Kuikly / 跨端 Kotlin 代码在 ../family-finance

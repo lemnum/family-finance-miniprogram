@@ -1,0 +1,133 @@
+<view class="page">
+  <view wx:if="{{state === 'loading'}}" class="state-box">
+    <text class="state-title">正在加载</text>
+  </view>
+
+  <view wx:elif="{{state === 'forbidden'}}" class="state-box">
+    <text class="state-title">没有管理员权限</text>
+    <text class="state-sub">查看用户详情需要系统权限 user.view。</text>
+    <view class="state-button" bindtap="onBack">返回</view>
+  </view>
+
+  <view wx:elif="{{state === 'error'}}" class="state-box">
+    <text class="state-title">{{errorText}}</text>
+    <view class="state-button" bindtap="onRetry">重试</view>
+  </view>
+
+  <block wx:else>
+    <!-- 基本信息 -->
+    <view class="card">
+      <view class="card-head">
+        <text class="card-title">{{user.nickname || user.username}}</text>
+        <text class="status {{user.statusClass}}">{{user.statusText}}</text>
+      </view>
+      <text class="card-meta">{{user.username}}{{user.sourceText ? ' · ' + user.sourceText : ''}}</text>
+
+      <view class="kv-list">
+        <view class="kv">
+          <text class="kv-key">注册于</text>
+          <text class="kv-value">{{user.registeredText}}</text>
+        </view>
+        <view class="kv">
+          <text class="kv-key">激活于</text>
+          <text class="kv-value">{{user.activatedText}}</text>
+        </view>
+        <view class="kv">
+          <text class="kv-key">最后登录</text>
+          <text class="kv-value">{{user.loginText}}</text>
+        </view>
+        <view class="kv">
+          <text class="kv-key">角色</text>
+          <text class="kv-value">{{user.roleText}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 账号状态 -->
+    <view class="card">
+      <text class="card-title">账号状态</text>
+      <text class="card-note">{{user.status === 'disabled' ? '现在被停用：任何请求都会被拒。' : (user.status === 'pending' ? '现在待激活：还没有完成首次登录。' : '现在正常：可以登录，也可以收短信。')}}</text>
+      <view
+        class="action {{user.statusAction.danger ? 'danger' : ''}} {{user.statusAction.blocked || togglingStatus ? 'disabled' : ''}}"
+        bindtap="onToggleStatus"
+      >{{togglingStatus ? '处理中…' : user.statusAction.label}}</view>
+      <text wx:if="{{user.statusAction.blocked}}" class="blocked">{{user.statusAction.blockedReason}}</text>
+      <text wx:else class="hint">停用后他会立刻退出登录；恢复后需要重新登录。</text>
+    </view>
+
+    <!-- 角色 -->
+    <view class="card">
+      <text class="card-title">角色</text>
+      <text class="card-note">角色决定他能做什么。请一次勾选好，保存后按这里的选择生效。</text>
+
+      <view
+        wx:for="{{roles}}"
+        wx:key="code"
+        class="role {{item.checked ? 'checked' : ''}} {{user.rolesLocked ? 'locked' : ''}}"
+        data-index="{{index}}"
+        bindtap="onToggleRole"
+      >
+        <view class="role-main">
+          <text class="role-name">{{item.label}}</text>
+          <text class="role-hint">{{item.hint}}</text>
+        </view>
+        <view class="checkbox {{item.checked ? 'on' : ''}}">{{item.checked ? '✓' : ''}}</view>
+      </view>
+
+      <view wx:if="{{user.rolesLocked}}" class="blocked">{{user.rolesLockedNote}}</view>
+
+      <view class="action {{savingRoles || user.rolesLocked || !rolesDirty ? 'disabled' : ''}}" bindtap="onSaveRoles">
+        {{savingRoles ? '保存中…' : '保存角色'}}
+      </view>
+    </view>
+
+    <!-- 登录身份 -->
+    <view class="card">
+      <view class="card-head">
+        <text class="card-title">登录身份</text>
+        <text class="card-count">{{identities.length}} 个</text>
+      </view>
+      <view wx:if="{{identities.length === 0}}" class="card-note">还没有绑定任何登录身份。</view>
+      <view wx:for="{{identities}}" wx:key="provider" class="identity">
+        <view class="identity-main">
+          <text class="identity-name">{{item.providerText}}</text>
+          <text class="identity-meta">{{item.verifiedText}} · {{item.loginText}} · {{item.lastLoginText}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 能力额度 -->
+    <view class="card">
+      <view class="card-head">
+        <text class="card-title">能力额度</text>
+        <text class="link" bindtap="onOpenCapEdit">调整</text>
+      </view>
+      <text class="card-note">这里的覆盖值优先于角色默认配额；只对「可创建账本数」开放。</text>
+      <view wx:for="{{capabilities}}" wx:key="capCode" class="kv">
+        <text class="kv-key">{{item.label}}</text>
+        <text class="kv-value">{{item.valueText}}</text>
+      </view>
+    </view>
+
+    <view class="footer-note">这个账号的所有变更都会记进「操作记录」。</view>
+  </block>
+
+  <!-- 能力额度弹层：catchtap 必须是有名字的处理器，写 catchtap="" 挡不住冒泡 -->
+  <view wx:if="{{capOpen}}" class="mask" bindtap="onCloseCapEdit">
+    <view class="sheet" catchtap="noop">
+      <text class="sheet-title">可创建账本数</text>
+      <text class="sheet-hint">覆盖这个账号能创建多少个账本。留空或 0 表示不额外放开，按角色默认来。</text>
+      <input
+        class="sheet-input"
+        type="number"
+        maxlength="4"
+        placeholder="输入数字"
+        placeholder-class="sheet-placeholder"
+        value="{{capValue}}"
+        bindinput="onCapInput"
+      />
+      <view class="sheet-save {{savingCaps ? 'disabled' : ''}}" bindtap="onSaveCap">{{savingCaps ? '保存中…' : '保存'}}</view>
+      <view class="sheet-cancel" bindtap="onCloseCapEdit">取消</view>
+    </view>
+  </view>
+</view>
