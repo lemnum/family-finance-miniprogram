@@ -168,7 +168,7 @@ Page({
     Promise.all([
       api.accounts(id).catch(() => []),
       api.assets(id, {}).catch(() => []),
-      api.liabilities(id, 'all').catch(() => [])
+      api.liabilities(id).catch(() => [])
     ]).then(([accs, asts, liabs]) => {
       const accTotal = (accs || []).filter((a) => a.status === 'active').reduce((s, a) => s + Number(a.balance || 0), 0)
       const astTotal = (asts || [])
@@ -840,7 +840,7 @@ Page({
   // ================================================================== 负债
 
   loadLiabilities() {
-    api.liabilities(this.data.ledgerId, 'all').then((list) => {
+    api.liabilities(this.data.ledgerId).then((list) => {
       const rows = (list || []).map((l) => {
         const initial = Number(l.initialPrincipal || 0)
         const remaining = Number(l.remainingPrincipal || 0)

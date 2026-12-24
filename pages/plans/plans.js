@@ -109,7 +109,7 @@ Page({
   },
   loadOptions() {
     const id = this.data.ledgerId
-    Promise.all([api.categories(id), api.accounts(id), api.members(id, 'active'), api.liabilities(id, 'all')]).then(([cats, accounts, members, liabs]) => {
+    Promise.all([api.categories(id), api.accounts(id), api.members(id, 'active'), api.liabilities(id)]).then(([cats, accounts, members, liabs]) => {
       const categories = cats || { income: [], expense: [] }
       const activeAccounts = (accounts || []).filter((a) => a.status === 'active')
       const memberList = members || []

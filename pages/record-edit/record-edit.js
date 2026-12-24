@@ -228,7 +228,7 @@ Page({
       api.accounts(id),
       api.tags(id),
       api.members(id, 'active'),
-      api.liabilities(id, 'all'),
+      api.liabilities(id),
       api.records(id, { businessType: 'expense', page: 1, size: 100, scope: 'effective' })
     ]).then(([cats, accounts, tags, members, liabs, exp]) => {
       const categories = cats || { income: [], expense: [] }
