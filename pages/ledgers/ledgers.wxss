@@ -1,36 +1,82 @@
-/* 账本切换页共用全局样式 */
-.ledger-name {
-  font-size: 30rpx;
-  font-weight: 600;
-  color: #333333;
+/* 账本切换 / 管理页（V2 卡片） */
+
+.ledger-card {
+  padding: 26rpx 24rpx 22rpx;
 }
 
-.chip-primary {
+.ledger-head {
+  display: flex;
+  align-items: center;
+}
+
+.ledger-avatar {
+  flex: none;
+  width: 84rpx;
+  height: 84rpx;
+  border-radius: 24rpx;
   background: #eef2ff;
   color: #3366ff;
-}
-
-.empty-ledger {
-  padding: 32rpx 0 8rpx;
+  font-size: 36rpx;
+  font-weight: 700;
+  line-height: 84rpx;
   text-align: center;
 }
 
-.link-card {
-  padding: 0 28rpx;
+.ledger-avatar.gray {
+  background: #f0f2f7;
+  color: #7c8491;
 }
 
-.link-card .row {
-  height: 100rpx;
-}
-
-.link-label {
+.ledger-main {
   flex: 1;
-  font-size: 29rpx;
-  color: #333333;
+  min-width: 0;
+  margin-left: 20rpx;
 }
 
-.chev {
-  margin-left: 16rpx;
-  font-size: 32rpx;
-  color: #cccccc;
+.ledger-title-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10rpx;
+}
+
+.ledger-name {
+  font-size: 31rpx;
+  font-weight: 600;
+  color: #1f2329;
+  max-width: 320rpx;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.ledger-meta {
+  display: block;
+  margin-top: 8rpx;
+  font-size: 24rpx;
+  color: #8a8f99;
+}
+
+.ledger-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+  margin-top: 22rpx;
+  padding-top: 20rpx;
+  border-top: 1rpx solid #f3f4f8;
+}
+
+.empty-wrap {
+  padding: 0;
+}
+
+.invite-entry {
+  padding: 0 4rpx;
+}
+
+.entry-sub {
+  display: block;
+  margin-top: 4rpx;
+  font-size: 23rpx;
+  color: #98a1ad;
 }

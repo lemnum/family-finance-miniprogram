@@ -1,5 +1,6 @@
 {
   "navigationBarTitleText": "用户详情",
-  "navigationBarBackgroundColor": "#f7f7f7",
-  "backgroundColor": "#f7f7f7"
+  "usingComponents": {
+    "sheet": "/components/sheet/sheet"
+  }
 }

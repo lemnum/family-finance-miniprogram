@@ -1,3 +1,6 @@
 {
-  "navigationBarTitleText": "类别与标签"
+  "navigationBarTitleText": "类别与标签",
+  "usingComponents": {
+    "empty-state": "/components/empty-state/empty-state"
+  }
 }

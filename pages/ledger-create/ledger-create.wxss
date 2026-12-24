@@ -1,1 +1,6 @@
-/* 建账页样式复用 app.wxss */
+/* 建账页私有样式（基础样式见 app.wxss） */
+
+.create-hint {
+  margin-top: 8rpx;
+  margin-bottom: 22rpx;
+}

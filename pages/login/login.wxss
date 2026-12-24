@@ -1,4 +1,4 @@
-/* 登录页样式：对齐 baby-growth 登录页结构，主色沿用家庭记账蓝 #3366ff */
+/* 登录页样式：对齐 baby-growth 登录页结构，主色与色阶沿用 app.wxss V2 令牌 */
 .login-page {
   min-height: 100vh;
   background: #ffffff;
@@ -14,15 +14,15 @@
   display: block;
   font-size: 44rpx;
   font-weight: 600;
-  color: #333333;
+  color: #1f2329;
 }
 
 .lg-hero-sub {
   display: block;
   margin-top: 16rpx;
   font-size: 24rpx;
-  line-height: 1.5;
-  color: #999999;
+  line-height: 1.6;
+  color: #8a8f99;
 }
 
 .lg-form {
@@ -37,7 +37,7 @@
   display: block;
   margin-bottom: 16rpx;
   font-size: 26rpx;
-  color: #666666;
+  color: #555c66;
 }
 
 .lg-input {
@@ -47,12 +47,12 @@
   border-radius: 16rpx;
   background: #f5f6fa;
   font-size: 30rpx;
-  color: #333333;
+  color: #1f2329;
   box-sizing: border-box;
 }
 
 .lg-placeholder {
-  color: #bbbbbb;
+  color: #98a1ad;
 }
 
 .lg-captcha-row {
@@ -92,17 +92,18 @@
 }
 
 .lg-code-button.disabled {
-  background: #f2f2f2;
-  color: #bbbbbb;
+  background: #f0f2f7;
+  color: #98a1ad;
 }
 
 .lg-submit {
   margin-top: 24rpx;
   height: 96rpx;
-  border-radius: 48rpx;
+  border-radius: 999rpx;
   background: #3366ff;
   color: #ffffff;
   font-size: 32rpx;
+  font-weight: 600;
   line-height: 96rpx;
   text-align: center;
   box-shadow: 0 8rpx 24rpx rgba(51, 102, 255, 0.25);
@@ -118,25 +119,25 @@
   display: flex;
   margin: 8rpx 48rpx 8rpx;
   padding: 6rpx;
-  border-radius: 16rpx;
-  background: #f5f6fa;
+  border-radius: 999rpx;
+  background: #e9edf5;
 }
 
 .lg-tab {
   flex: 1;
   height: 68rpx;
-  border-radius: 12rpx;
+  border-radius: 999rpx;
   font-size: 27rpx;
   line-height: 68rpx;
   text-align: center;
-  color: #888888;
+  color: #6b7280;
 }
 
 .lg-tab.active {
   background: #ffffff;
-  color: #333333;
+  color: #3366ff;
   font-weight: 600;
-  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.06);
+  box-shadow: 0 2rpx 8rpx rgba(17, 24, 39, 0.06);
 }
 
 /* 邀请码是 8 位字母数字，字距拉开一点更好抄 */
@@ -160,7 +161,7 @@
   height: 36rpx;
   margin-top: 4rpx;
   margin-right: 16rpx;
-  border: 2rpx solid #d8d8d8;
+  border: 2rpx solid #d5dae3;
   border-radius: 8rpx;
   background: #ffffff;
   font-size: 24rpx;
@@ -184,18 +185,19 @@
 .lg-check-title {
   font-size: 27rpx;
   line-height: 1.4;
-  color: #333333;
+  color: #1f2329;
 }
 
 .lg-check-sub {
   margin-top: 4rpx;
   font-size: 22rpx;
   line-height: 1.5;
-  color: #aaaaaa;
+  color: #8a8f99;
 }
 
 .lg-alt-entry {
   margin-top: 32rpx;
+  padding: 8rpx 0;
   font-size: 26rpx;
   color: #3366ff;
   text-align: center;
@@ -205,14 +207,14 @@
   margin-top: 40rpx;
   font-size: 22rpx;
   line-height: 1.6;
-  color: #bbbbbb;
+  color: #98a1ad;
   text-align: center;
 }
 
 .lg-error {
   margin: 12rpx 48rpx 0;
   padding: 16rpx 20rpx;
-  border-radius: 12rpx;
+  border-radius: 16rpx;
   background: #fff0f0;
   color: #e5484d;
   font-size: 24rpx;

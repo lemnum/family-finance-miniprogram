@@ -1,7 +1,9 @@
-/* 账号资料页共用全局样式 */
-.form-hint {
-  margin-top: 16rpx;
-  font-size: 22rpx;
-  line-height: 1.6;
-  color: #999999;
+/* 账号资料页私有布局（基础样式见 app.wxss） */
+
+.card-kv {
+  margin-top: 8rpx;
+}
+
+.form-top {
+  margin-top: 20rpx;
 }

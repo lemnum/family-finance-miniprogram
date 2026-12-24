@@ -17,6 +17,7 @@ Page({
     canWrite: false,
     month: fmt.currentMonth(),
     monthText: fmt.monthLabel(fmt.currentMonth()),
+    periodLabel: '本月',
     loading: false,
     loadingMore: false,
     hasMore: false,
@@ -313,7 +314,11 @@ Page({
   },
   changeMonth(month) {
     const m = month > fmt.currentMonth() ? fmt.currentMonth() : month
-    this.setData({ month: m, monthText: fmt.monthLabel(m) })
+    this.setData({
+      month: m,
+      monthText: fmt.monthLabel(m),
+      periodLabel: m === fmt.currentMonth() ? '本月' : fmt.monthLabel(m)
+    })
     this.reload()
   },
 

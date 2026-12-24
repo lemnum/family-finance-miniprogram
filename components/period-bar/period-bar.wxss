@@ -17,25 +17,27 @@
 }
 
 .pb-arrow {
-  width: 44rpx;
-  height: 56rpx;
-  line-height: 52rpx;
+  width: 64rpx;
+  height: 64rpx;
+  line-height: 60rpx;
   text-align: center;
-  font-size: 38rpx;
-  color: #98a1ad;
+  font-size: 40rpx;
+  color: #8a8f99;
 }
 
 .pb-label {
+  min-height: 64rpx;
+  line-height: 64rpx;
   font-size: 30rpx;
   font-weight: 600;
   color: #1f2329;
-  padding: 6rpx 8rpx;
+  padding: 0 8rpx;
   white-space: nowrap;
 }
 
 .pb-caret {
   font-size: 20rpx;
-  color: #9aa1ad;
+  color: #98a1ad;
   margin-left: 2rpx;
 }
 

@@ -1,1 +1,200 @@
-/* 成员与权限页共用 app.wxss 样式 */
+/* 成员与权限页（V2 卡片 + baby-growth 家庭管理交互） */
+
+.head-note {
+  font-size: 24rpx;
+  color: #8a8f99;
+  max-width: 50%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  padding: 12rpx 6rpx;
+}
+
+.member-card {
+  padding: 6rpx 24rpx;
+}
+
+.member-divider {
+  height: 1rpx;
+  background: #f3f4f8;
+}
+
+.member-row {
+  display: flex;
+  align-items: center;
+  padding: 24rpx 0;
+}
+
+.member-main {
+  flex: 1;
+  min-width: 0;
+  margin-left: 20rpx;
+}
+
+.member-name-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10rpx;
+}
+
+.member-name {
+  font-size: 29rpx;
+  font-weight: 600;
+  color: #1f2329;
+  max-width: 300rpx;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.member-meta {
+  display: block;
+  margin-top: 6rpx;
+  font-size: 23rpx;
+  color: #8a8f99;
+}
+
+.member-remark {
+  display: block;
+  margin-top: 6rpx;
+  font-size: 23rpx;
+  color: #d97706;
+  line-height: 1.5;
+}
+
+.member-ops {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10rpx;
+  margin-left: 16rpx;
+  flex: none;
+}
+
+.member-ops .action-pill {
+  min-height: 60rpx;
+  padding: 0 22rpx;
+  font-size: 24rpx;
+}
+
+/* 邀请记录 */
+.invite-card {
+  padding: 8rpx 24rpx;
+}
+
+.invite-row {
+  display: flex;
+  align-items: center;
+  padding: 22rpx 0;
+  border-bottom: 1rpx solid #f3f4f8;
+}
+
+.invite-row:last-child {
+  border-bottom: none;
+}
+
+.invite-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.invite-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10rpx;
+}
+
+.invite-target {
+  font-size: 27rpx;
+  font-weight: 600;
+  color: #1f2329;
+  word-break: break-all;
+}
+
+.invite-meta {
+  display: block;
+  margin-top: 6rpx;
+  font-size: 23rpx;
+  color: #8a8f99;
+}
+
+.soft-tip {
+  font-size: 23rpx;
+  color: #8a8f99;
+  line-height: 1.7;
+}
+
+/* 转让创建者 */
+.transfer-row {
+  display: flex;
+  align-items: center;
+  padding: 22rpx 0;
+  border-top: 1rpx solid #f3f4f8;
+}
+
+.transfer-row:first-of-type {
+  margin-top: 16rpx;
+}
+
+.transfer-main {
+  flex: 1;
+  min-width: 0;
+  margin-left: 18rpx;
+}
+
+.entry-card {
+  padding: 0 4rpx;
+}
+
+.entry-sub {
+  display: block;
+  margin-top: 4rpx;
+  font-size: 23rpx;
+  color: #98a1ad;
+}
+
+/* 角色权限矩阵 */
+.role-block {
+  padding: 8rpx 0 16rpx;
+}
+
+.role-block + .role-block {
+  border-top: 1rpx solid #f3f4f8;
+  padding-top: 22rpx;
+}
+
+.role-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8rpx;
+}
+
+.role-name {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #1f2329;
+}
+
+.perm-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 84rpx;
+}
+
+.perm-label {
+  font-size: 27rpx;
+  color: #555c66;
+}
+
+/* 邀请弹层 */
+.invite-type {
+  margin-bottom: 22rpx;
+}
+
+.leave-btn {
+  margin-top: 20rpx;
+}

@@ -1,7 +1,7 @@
 .pl-note {
   margin-top: 8rpx;
   font-size: 22rpx;
-  color: #8a94a6;
+  color: #8a8f99;
   line-height: 1.6;
 }
 
@@ -40,21 +40,21 @@
 
 .pl-chev {
   font-size: 34rpx;
-  color: #c2c8d2;
+  color: #98a1ad;
   margin-left: 12rpx;
 }
 
 .pl-cursor {
   margin-top: 10rpx;
   font-size: 22rpx;
-  color: #8a94a6;
+  color: #8a8f99;
 }
 
 .pl-pending {
   margin-top: 20rpx;
   padding: 22rpx;
   border-radius: 20rpx;
-  background: #f7f8fc;
+  background: #f5f6fa;
 }
 
 .pl-pending-head {
@@ -92,7 +92,7 @@
 .pl-pending-sub {
   margin-top: 8rpx;
   font-size: 23rpx;
-  color: #64748b;
+  color: #8a8f99;
   line-height: 1.5;
   word-break: break-all;
 }
@@ -109,10 +109,10 @@
   padding: 16rpx 0;
   border-radius: 999rpx;
   background: #ffffff;
-  border: 1rpx solid #e6e9f0;
+  border: 1rpx solid #eef0f5;
   font-size: 25rpx;
   font-weight: 500;
-  color: #3f4854;
+  color: #1f2329;
 }
 
 .pl-btn.primary {
@@ -125,7 +125,7 @@
 .pl-pending-tip {
   margin-top: 14rpx;
   font-size: 22rpx;
-  color: #8a94a6;
+  color: #8a8f99;
   line-height: 1.5;
 }
 
@@ -155,7 +155,7 @@
 
 .pl-history-row {
   padding: 22rpx 0;
-  border-bottom: 1rpx solid #f2f3f7;
+  border-bottom: 1rpx solid #f3f4f8;
 }
 
 .pl-history-row:last-child {
@@ -178,7 +178,7 @@
 .pl-history-sub {
   margin-top: 6rpx;
   font-size: 22rpx;
-  color: #8a94a6;
+  color: #8a8f99;
   line-height: 1.5;
   word-break: break-all;
 }
@@ -192,7 +192,7 @@
 }
 
 .pl-detail-info {
-  background: #f7f8fc;
+  background: #f5f6fa;
   border-radius: 20rpx;
   padding: 6rpx 22rpx;
   margin-bottom: 16rpx;
@@ -212,7 +212,7 @@
 }
 
 .pl-info-row .k {
-  color: #8a94a6;
+  color: #8a8f99;
   flex-shrink: 0;
 }
 
@@ -223,7 +223,7 @@
 }
 
 .pl-detail-pending {
-  background: #f7f8fc;
+  background: #f5f6fa;
   border-radius: 20rpx;
   padding: 22rpx;
   margin-bottom: 16rpx;
@@ -235,7 +235,7 @@
   align-items: center;
   justify-content: space-between;
   padding: 20rpx 0;
-  border-bottom: 1rpx solid #f2f3f7;
+  border-bottom: 1rpx solid #f3f4f8;
 }
 
 .pl-preset-main {
@@ -254,7 +254,7 @@
 .pl-preset-sub {
   margin-top: 6rpx;
   font-size: 22rpx;
-  color: #8a94a6;
+  color: #8a8f99;
   word-break: break-all;
 }
 
@@ -274,7 +274,7 @@
 }
 
 .pl-preset-edit {
-  background: #f7f8fc;
+  background: #f5f6fa;
   border-radius: 20rpx;
   padding: 20rpx 22rpx;
   margin-top: 16rpx;
@@ -290,7 +290,7 @@
 /* sheet 通用（与首页/账户页保持一致的局部样式） */
 .ac-hint {
   font-size: 22rpx;
-  color: #8a94a6;
+  color: #8a8f99;
   line-height: 1.6;
   margin: 0 4rpx 18rpx;
 }
@@ -305,7 +305,7 @@
   padding: 24rpx 16rpx;
   border-radius: 18rpx;
   margin-bottom: 6rpx;
-  background: #f7f8fc;
+  background: #f5f6fa;
 }
 
 .sh-item:active {
@@ -325,7 +325,7 @@
 .sh-item-sub {
   margin-top: 6rpx;
   font-size: 22rpx;
-  color: #8a94a6;
+  color: #8a8f99;
   line-height: 1.5;
 }
 
@@ -333,7 +333,7 @@
   margin-top: 16rpx;
   text-align: center;
   font-size: 28rpx;
-  color: #64748b;
+  color: #8a8f99;
   padding: 20rpx 0 6rpx;
 }
 

@@ -9,7 +9,7 @@
   border-radius: 50%;
   margin: 0 auto 28rpx;
   background: #eef2ff;
-  box-shadow: inset 0 0 0 14rpx #f7f9ff, inset 0 0 0 22rpx #dbe4ff;
+  box-shadow: inset 0 0 0 14rpx #eef2ff, inset 0 0 0 22rpx #dbe4ff;
 }
 
 .title {
@@ -23,7 +23,7 @@
   display: block;
   margin-top: 14rpx;
   font-size: 24rpx;
-  color: #a7aeb9;
+  color: #98a1ad;
   line-height: 1.6;
 }
 

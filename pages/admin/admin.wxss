@@ -4,10 +4,11 @@
 .overview {
   display: flex;
   flex-wrap: wrap;
-  margin-bottom: 8rpx;
+  margin-bottom: 16rpx;
   padding: 28rpx 12rpx;
   border-radius: 24rpx;
   background: #ffffff;
+  box-shadow: 0 8rpx 24rpx rgba(17, 24, 39, 0.05);
 }
 
 .metric {
@@ -21,21 +22,21 @@
   font-size: 52rpx;
   font-weight: 600;
   line-height: 1.1;
-  color: #333333;
+  color: #1f2329;
 }
 
 .metric-label {
   display: block;
   margin-top: 8rpx;
   font-size: 26rpx;
-  color: #666666;
+  color: #555c66;
 }
 
 .metric-sub {
   display: block;
   margin-top: 4rpx;
   font-size: 22rpx;
-  color: #aaaaaa;
+  color: #98a1ad;
 }
 
 .dayline {
@@ -44,12 +45,12 @@
 
 .dayline-item {
   font-size: 23rpx;
-  color: #999999;
+  color: #8a8f99;
 }
 
 .dayline-dot {
   margin: 0 10rpx;
-  color: #cccccc;
+  color: #d5dae3;
 }
 
 .admin-group {

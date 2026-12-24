@@ -28,10 +28,10 @@
       <text class="latest-label">{{latest.isPhone ? '已邀请这个手机号' : '新邀请码'}}</text>
       <text class="latest-code {{latest.isPhone ? 'phone' : ''}}">{{latest.isPhone ? latest.targetValue : latest.code}}</text>
       <text class="latest-meta">{{latest.isPhone ? '让对方用自己的号在登录页收短信进入' : latest.expireText + ' 前有效 · 可用 ' + latest.usageText + ' 次'}}</text>
-      <view wx:if="{{!latest.isPhone}}" class="latest-copy" bindtap="onCopy">复制</view>
+      <view wx:if="{{!latest.isPhone}}" class="action-pill primary latest-copy" bindtap="onCopy">复制</view>
     </view>
 
-    <view class="cta {{creating ? 'disabled' : ''}}" bindtap="onOpenSheet">{{creating ? '生成中…' : '发邀请'}}</view>
+    <view class="btn cta {{creating ? 'disabled' : ''}}" bindtap="onOpenSheet">{{creating ? '生成中…' : '发邀请'}}</view>
 
     <view class="tabs">
       <view
@@ -62,7 +62,7 @@
           </view>
           <view
             wx:if="{{item.usable}}"
-            class="item-revoke {{revokingId === item.id ? 'disabled' : ''}}"
+            class="action-pill danger item-revoke {{revokingId === item.id ? 'disabled' : ''}}"
             data-id="{{item.id}}"
             data-display="{{item.display}}"
             bindtap="onRevoke"
@@ -80,43 +80,49 @@
     </view>
   </block>
 
-  <!-- 生成选项：catchtap 必须是**有名字的处理器**，写 catchtap="" 挡不住冒泡 -->
-  <view wx:if="{{sheetOpen}}" class="mask" bindtap="onCloseSheet">
-    <view class="sheet" catchtap="noop">
-      <text class="sheet-title">发一条邀请</text>
-
-      <view class="channel-tabs">
-        <view class="channel-tab {{channel === 'code' ? 'active' : ''}}" data-channel="code" bindtap="onSelectChannel">邀请码</view>
-        <view class="channel-tab {{channel === 'phone' ? 'active' : ''}}" data-channel="phone" bindtap="onSelectChannel">手机号</view>
-      </view>
-      <text class="channel-hint">{{channel === 'phone' ? '填对方号码，他用这个号收短信就能进来' : '生成 8 位码，念给对方或截图发过去'}}</text>
-
-      <input
-        wx:if="{{channel === 'phone'}}"
-        class="phone-input"
-        type="number"
-        maxlength="11"
-        placeholder="对方的 11 位手机号"
-        placeholder-class="placeholder"
-        value="{{targetPhone}}"
-        bindinput="onPhoneInput"
-      />
-
-      <text class="preset-title">有效期</text>
-      <view class="preset" data-index="0" bindtap="onCreate">
-        <text class="preset-label">24 小时 · 1 次</text>
-        <text class="preset-desc">最常用：给一个人发</text>
-      </view>
-      <!-- 5 次这一档只对邀请码有意义：一个手机号只能建一个账号，多次名额永远用不完 -->
-      <view wx:if="{{channel === 'code'}}" class="preset" data-index="1" bindtap="onCreate">
-        <text class="preset-label">24 小时 · 5 次</text>
-        <text class="preset-desc">给一家人发，一天内用完</text>
-      </view>
-      <view class="preset" data-index="2" bindtap="onCreate">
-        <text class="preset-label">3 天 · 1 次</text>
-        <text class="preset-desc">对方不方便马上注册时</text>
-      </view>
-      <view class="sheet-cancel" bindtap="onCloseSheet">取消</view>
+  <!-- 生成选项：公共 sheet 组件 -->
+  <sheet show="{{sheetOpen}}" title="发一条邀请" bind:close="onCloseSheet">
+    <view class="seg sheet-seg">
+      <view class="seg-item {{channel === 'code' ? 'active' : ''}}" data-channel="code" bindtap="onSelectChannel">邀请码</view>
+      <view class="seg-item {{channel === 'phone' ? 'active' : ''}}" data-channel="phone" bindtap="onSelectChannel">手机号</view>
     </view>
-  </view>
+    <view class="muted channel-hint">{{channel === 'phone' ? '填对方号码，他用这个号收短信就能进来' : '生成 8 位码，念给对方或截图发过去'}}</view>
+
+    <input
+      wx:if="{{channel === 'phone'}}"
+      class="form-input sheet-gap"
+      type="number"
+      maxlength="11"
+      placeholder="对方的 11 位手机号"
+      placeholder-class="sheet-placeholder"
+      value="{{targetPhone}}"
+      bindinput="onPhoneInput"
+    />
+
+    <view class="preset-title">有效期</view>
+    <view class="opt" data-index="0" bindtap="onCreate">
+      <view class="opt-main">
+        <text class="opt-label">24 小时 · 1 次</text>
+        <text class="opt-desc">最常用：给一个人发</text>
+      </view>
+      <text class="chev">›</text>
+    </view>
+    <!-- 5 次这一档只对邀请码有意义：一个手机号只能建一个账号，多次名额永远用不完 -->
+    <view wx:if="{{channel === 'code'}}" class="opt" data-index="1" bindtap="onCreate">
+      <view class="opt-main">
+        <text class="opt-label">24 小时 · 5 次</text>
+        <text class="opt-desc">给一家人发，一天内用完</text>
+      </view>
+      <text class="chev">›</text>
+    </view>
+    <view class="opt" data-index="2" bindtap="onCreate">
+      <view class="opt-main">
+        <text class="opt-label">3 天 · 1 次</text>
+        <text class="opt-desc">对方不方便马上注册时</text>
+      </view>
+      <text class="chev">›</text>
+    </view>
+
+    <view class="btn ghost sheet-cancel-btn" bindtap="onCloseSheet">取消</view>
+  </sheet>
 </view>

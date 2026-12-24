@@ -1,10 +1,10 @@
-// 接口调用集合：路径与 family-finance/docs/api/ 保持一致（共 94 个接口）
+// 接口调用集合：路径与 family-finance/docs/api/ 保持一致（共 98 个接口）
 const http = require('./request')
 
 const L = (ledgerId) => '/api/ledgers/' + ledgerId
 
 module.exports = {
-  // ---------- auth（10） ----------
+  // ---------- auth（12） ----------
   captcha: () => http.request({ url: '/api/auth/captcha', method: 'GET', auth: false }),
   smsSend: (data) => http.request({ url: '/api/auth/sms/send', method: 'POST', data, auth: false }),
   loginSilent: (code) => http.request({ url: '/api/auth/login/silent', method: 'POST', data: { code }, auth: false }),
@@ -25,15 +25,19 @@ module.exports = {
   ledgerInvites: () => http.get('/api/me/ledger-invites'),
   acceptLedgerInvite: (id) => http.post('/api/me/ledger-invites/' + id + '/accept'),
 
-  // ---------- ledger（15） ----------
+  // ---------- ledger（16） ----------
   ledgers: () => http.get('/api/ledgers'),
   createLedger: (data) => http.post('/api/ledgers', data),
   ledger: (id) => http.get('/api/ledgers/' + id),
   patchLedger: (id, data) => http.patch('/api/ledgers/' + id, data),
   archiveLedger: (id) => http.post('/api/ledgers/' + id + '/archive'),
+  leaveLedger: (id) => http.post('/api/ledgers/' + id + '/leave'),
+  transferOwner: (id, targetMemberId) => http.post('/api/ledgers/' + id + '/transfer-owner', { targetMemberId }),
   members: (id, status) => http.get('/api/ledgers/' + id + '/members', { status }),
   patchMember: (id, memberId, data) => http.patch('/api/ledgers/' + id + '/members/' + memberId, data),
   removeMember: (id, memberId) => http.del('/api/ledgers/' + id + '/members/' + memberId),
+  putMemberRemark: (id, memberId, remark) =>
+    http.put('/api/ledgers/' + id + '/members/' + memberId + '/remark', { remark }),
   roles: (id) => http.get('/api/ledgers/' + id + '/roles'),
   putRolePermission: (id, roleCode, permCode, allow) =>
     http.put('/api/ledgers/' + id + '/roles/' + roleCode + '/permissions/' + permCode, { allow: allow ? 1 : 0 }),

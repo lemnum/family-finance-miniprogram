@@ -11,7 +11,7 @@
   border-radius: 999rpx;
   background: #ffffff;
   font-size: 24rpx;
-  color: #4b5563;
+  color: #555c66;
   box-shadow: 0 4rpx 12rpx rgba(17, 24, 39, 0.05);
 }
 
@@ -123,7 +123,7 @@
 
 .chart-tip {
   font-size: 21rpx;
-  color: #a7aeb9;
+  color: #98a1ad;
   text-align: center;
   margin-top: 12rpx;
 }
@@ -177,7 +177,7 @@
 }
 
 .legend-row.active {
-  background: #f7f9ff;
+  background: #eef2ff;
 }
 
 .legend-dot {
@@ -254,7 +254,7 @@
 }
 
 .bar-col.on {
-  background: #f5f7ff;
+  background: #eef2ff;
 }
 
 .bar-stack {
@@ -274,7 +274,7 @@
 .bar.zero {
   width: 14rpx;
   height: 4rpx;
-  background: #e2e6ee;
+  background: #eef0f5;
   border-radius: 4rpx;
 }
 
@@ -295,9 +295,9 @@
   margin-top: 14rpx;
   padding: 16rpx 18rpx;
   border-radius: 16rpx;
-  background: #f7f9ff;
+  background: #eef2ff;
   font-size: 23rpx;
-  color: #4b5563;
+  color: #555c66;
 }
 
 .trend-detail-title {
@@ -345,7 +345,7 @@
 
 .rank-value {
   font-size: 24rpx;
-  color: #4b5563;
+  color: #555c66;
 }
 
 .rank-bar {
@@ -370,11 +370,11 @@
 /* 财产 */
 .net-card {
   background: linear-gradient(135deg, #3366ff, #5b8cff);
-  border-radius: 28rpx;
+  border-radius: 32rpx;
   padding: 28rpx 28rpx 24rpx;
-  margin-bottom: 20rpx;
+  margin-bottom: 22rpx;
   color: #ffffff;
-  box-shadow: 0 16rpx 36rpx rgba(51, 102, 255, 0.24);
+  box-shadow: 0 12rpx 28rpx rgba(51, 102, 255, 0.22);
 }
 
 .net-label {
@@ -501,7 +501,7 @@
 
 .basis-row.on {
   border-color: #3366ff;
-  background: #f7f9ff;
+  background: #eef2ff;
 }
 
 .basis-main {

@@ -62,6 +62,59 @@ const PLAN_STATUS_LABEL = { active: '进行中', paused: '已暂停', ended: '�
 
 const PENDING_STATUS_LABEL = { pending: '待确认', frozen: '已冻结', confirmed: '已确认', skipped: '已跳过' }
 
+// 配置事件（审计页）动作名 → 中文
+const ACTION_LABEL = {
+  'member.invite': '邀请成员',
+  'member.invite.revoke': '撤销成员邀请',
+  'member.join': '成员加入',
+  'member.leave': '退出账本',
+  'member.remove': '移除成员',
+  'member.role.write': '调整成员角色',
+  'member.transfer_owner': '转让创建者',
+  'role.permission.write': '调整角色权限',
+  'ledger.settings.write': '修改账本设置',
+  'category.create': '新增类别',
+  'category.rename': '重命名类别',
+  'category.enable': '启用类别',
+  'category.disable': '停用类别',
+  'tag.create': '新增标签',
+  'tag.rename': '重命名标签',
+  'tag.delete': '删除标签',
+  'account.create': '新增账户',
+  'account.update': '修改账户',
+  'account.status': '调整账户状态',
+  'account.credit_limit': '修改信用额度',
+  'asset.create': '新增资产',
+  'asset.update': '修改资产',
+  'liability.create': '登记负债',
+  'liability.update': '修改负债',
+  'liability.settle': '结清负债',
+  'user.rename': '修改用户名'
+}
+
+const TARGET_TYPE_LABEL = {
+  ledger: '账本',
+  ledger_member: '成员',
+  ledger_invite: '账本邀请',
+  ledger_role_permission: '角色权限',
+  category: '类别',
+  tag: '标签',
+  account: '账户',
+  asset: '资产',
+  liability: '负债',
+  user: '用户'
+}
+
+function actionLabel(action) {
+  if (!action) return ''
+  return ACTION_LABEL[action] || action
+}
+
+function targetTypeLabel(type) {
+  if (!type) return ''
+  return TARGET_TYPE_LABEL[type] || type
+}
+
 function pad2(n) {
   return String(n).padStart(2, '0')
 }
@@ -352,6 +405,10 @@ module.exports = {
   LIABILITY_TYPE_LABEL,
   PLAN_STATUS_LABEL,
   PENDING_STATUS_LABEL,
+  ACTION_LABEL,
+  TARGET_TYPE_LABEL,
+  actionLabel,
+  targetTypeLabel,
   PALETTE,
   pad2,
   fenToYuan,

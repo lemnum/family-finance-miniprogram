@@ -1,38 +1,37 @@
-/* 「我的」页（参考 baby-growth 入口页，主色蓝色 #3366ff） */
+/* 「我的」页（V2 卡片体系） */
 
-/* ------------------------------------------------------------------ 账号卡 */
-
+/* 账号卡 */
 .user-card {
   display: flex;
   align-items: center;
-  margin-bottom: 24rpx;
-  padding: 32rpx 28rpx;
-  border-radius: 24rpx;
-  background: #ffffff;
+  padding: 30rpx 28rpx;
+  margin-bottom: 20rpx;
 }
 
-.avatar {
+.user-avatar {
+  flex: none;
   width: 96rpx;
   height: 96rpx;
-  border-radius: 48rpx;
+  border-radius: 50%;
   background: #eef2ff;
   color: #3366ff;
   font-size: 40rpx;
+  font-weight: 600;
   line-height: 96rpx;
   text-align: center;
 }
 
 .user-main {
   flex: 1;
+  min-width: 0;
   margin-left: 24rpx;
-  overflow: hidden;
 }
 
 .user-name {
   display: block;
   font-size: 32rpx;
   font-weight: 600;
-  color: #333333;
+  color: #1f2329;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -42,89 +41,86 @@
   display: block;
   margin-top: 6rpx;
   font-size: 24rpx;
-  color: #999999;
+  color: #8a8f99;
 }
 
-.chev {
-  margin-left: 16rpx;
-  font-size: 32rpx;
-  color: #cccccc;
-}
-
-/* ------------------------------------------------------------------ 账本卡 */
-
-.ledger-card {
-  margin-bottom: 24rpx;
-}
-
-.card-head {
+/* 当前账本卡 */
+.ledger-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 16rpx;
 }
 
-.card-title {
+.ledger-title-line {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10rpx;
+}
+
+.ledger-name {
   font-size: 32rpx;
   font-weight: 600;
-  color: #333333;
+  color: #1f2329;
+  max-width: 320rpx;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
-.card-action {
-  flex: none;
-  margin-left: 16rpx;
-  padding: 8rpx 20rpx;
-  border-radius: 24rpx;
-  background: #eef2ff;
-  font-size: 24rpx;
-  color: #3366ff;
-}
-
-.card-meta {
+.ledger-meta {
   display: block;
-  margin-top: 12rpx;
+  margin-top: 10rpx;
   font-size: 24rpx;
-  color: #999999;
+  color: #8a8f99;
   line-height: 1.6;
 }
 
-.card-cta {
-  margin-top: 24rpx;
-  height: 76rpx;
-  border-radius: 38rpx;
-  background: #3366ff;
-  color: #ffffff;
-  font-size: 28rpx;
-  line-height: 76rpx;
-  text-align: center;
-}
-
-.card-sub-link {
-  margin-top: 20rpx;
-  font-size: 26rpx;
-  color: #999999;
-  text-align: center;
-}
-
-.family-divider {
-  margin: 24rpx 0 8rpx;
+.quick-title {
+  display: block;
+  margin-bottom: 4rpx;
+  font-size: 23rpx;
+  color: #98a1ad;
 }
 
 .ledger-row {
   display: flex;
   align-items: center;
-  min-height: 96rpx;
+  min-height: 104rpx;
   padding: 12rpx 0;
+}
+
+.ledger-avatar {
+  flex: none;
+  width: 68rpx;
+  height: 68rpx;
+  border-radius: 20rpx;
+  background: #eef2ff;
+  color: #3366ff;
+  font-size: 30rpx;
+  font-weight: 600;
+  line-height: 68rpx;
+  text-align: center;
+}
+
+.ledger-avatar.gray {
+  background: #f0f2f7;
+  color: #7c8491;
 }
 
 .ledger-row-main {
   flex: 1;
-  overflow: hidden;
+  min-width: 0;
+  margin-left: 18rpx;
 }
 
 .ledger-row-name {
   display: block;
   font-size: 29rpx;
-  color: #333333;
+  color: #1f2329;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -132,39 +128,41 @@
 
 .ledger-row-meta {
   display: block;
-  margin-top: 6rpx;
+  margin-top: 4rpx;
   font-size: 23rpx;
-  color: #999999;
+  color: #8a8f99;
 }
 
-.current-tag {
-  margin-left: 16rpx;
-  padding: 4rpx 16rpx;
-  border-radius: 20rpx;
-  background: #eef2ff;
-  font-size: 22rpx;
+.empty-title {
+  font-size: 31rpx;
+  font-weight: 600;
+  color: #1f2329;
+}
+
+.link-row {
+  margin-top: 22rpx;
+  padding: 8rpx 0;
+  font-size: 26rpx;
   color: #3366ff;
+  text-align: center;
 }
 
-/* ------------------------------------------------------------------ 分组行 */
-
-.group {
-  margin-bottom: 24rpx;
+/* 分组卡片 */
+.group-card {
   padding: 0 28rpx;
-  border-radius: 24rpx;
-  background: #ffffff;
+  overflow: hidden;
 }
 
 .group-row {
   display: flex;
   align-items: center;
-  height: 100rpx;
+  min-height: 100rpx;
 }
 
 .row-label {
   flex: 1;
   font-size: 29rpx;
-  color: #333333;
+  color: #1f2329;
 }
 
 .row-label.danger {
@@ -173,7 +171,7 @@
 
 .row-value {
   font-size: 25rpx;
-  color: #999999;
+  color: #8a8f99;
   max-width: 45%;
   overflow: hidden;
   white-space: nowrap;
@@ -185,19 +183,20 @@
   padding: 0 12rpx;
   height: 40rpx;
   border-radius: 20rpx;
-  background: #ff5a5a;
+  background: #e5484d;
   color: #ffffff;
   font-size: 22rpx;
   line-height: 40rpx;
   text-align: center;
 }
 
-.group .divider {
+.group-card .divider {
   margin: 0;
 }
 
-/* 与 group-row 视觉一致：重置 button 默认边框、背景与内边距 */
+/* 分享按钮：重置 button 默认边框、背景与内边距 */
 .share-button {
+  width: 100%;
   padding: 0;
   margin: 0;
   border: 0;
@@ -212,39 +211,38 @@
   border: 0;
 }
 
-/* ------------------------------------------------------------------ 管理员入口 */
-
+/* 管理员入口 */
 .admin-entry {
   display: flex;
   align-items: center;
   gap: 16rpx;
-  margin: 0 0 24rpx;
-  padding: 28rpx 24rpx;
-  border-radius: 20rpx;
-  background: #eef4ff;
+  margin-bottom: 20rpx;
+  padding: 28rpx 26rpx;
+  border-radius: 24rpx;
+  background: #eef2ff;
   border: 2rpx solid #3366ff;
 }
 
 .admin-entry-label {
   flex: 1;
-  color: #2452cc;
+  color: #2b4fbf;
   font-size: 30rpx;
   font-weight: 600;
 }
 
 .admin-entry-value {
-  color: #2452cc;
+  color: #2b4fbf;
   font-size: 24rpx;
 }
 
 .admin-entry-chev {
-  color: #2452cc;
+  color: #2b4fbf;
   font-size: 36rpx;
 }
 
 .footer-note {
-  margin-top: 40rpx;
+  margin-top: 32rpx;
   font-size: 22rpx;
-  color: #bbbbbb;
+  color: #98a1ad;
   text-align: center;
 }

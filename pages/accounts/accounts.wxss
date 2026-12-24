@@ -1,10 +1,10 @@
 /* 顶部净资产总览 */
 .ov-card {
   background: linear-gradient(135deg, #3366ff, #5b8cff);
-  border-radius: 28rpx;
+  border-radius: 32rpx;
   padding: 30rpx 30rpx 24rpx;
   color: #ffffff;
-  margin-bottom: 24rpx;
+  margin-bottom: 22rpx;
   box-shadow: 0 12rpx 28rpx rgba(51, 102, 255, 0.22);
 }
 
@@ -22,7 +22,7 @@
 }
 
 .ov-num.neg {
-  color: #ffe1e1;
+  color: #fff0f0;
 }
 
 .ov-grid {
@@ -58,7 +58,7 @@
 .ac-summary {
   margin-top: 6rpx;
   font-size: 22rpx;
-  color: #8a94a6;
+  color: #8a8f99;
 }
 
 .ac-head-actions {
@@ -73,7 +73,7 @@
 
 .ac-hint {
   font-size: 22rpx;
-  color: #8a94a6;
+  color: #8a8f99;
   line-height: 1.6;
   margin: 0 4rpx 18rpx;
 }
@@ -91,12 +91,12 @@
   align-items: center;
   justify-content: space-between;
   padding: 20rpx 0 12rpx;
-  border-bottom: 1rpx solid #f2f3f7;
+  border-bottom: 1rpx solid #f3f4f8;
 }
 
 .group-name {
   font-size: 24rpx;
-  color: #8a94a6;
+  color: #8a8f99;
 }
 
 .group-total {
@@ -111,7 +111,7 @@
   align-items: center;
   justify-content: space-between;
   padding: 24rpx 0;
-  border-bottom: 1rpx solid #f2f3f7;
+  border-bottom: 1rpx solid #f3f4f8;
 }
 
 .ac-row:last-child {
@@ -144,7 +144,7 @@
 .ac-row-sub {
   margin-top: 8rpx;
   font-size: 22rpx;
-  color: #8a94a6;
+  color: #8a8f99;
   line-height: 1.5;
   word-break: break-all;
 }
@@ -178,7 +178,7 @@
 .ac-chev {
   margin-top: 6rpx;
   font-size: 30rpx;
-  color: #c2c8d2;
+  color: #98a1ad;
   line-height: 1;
 }
 
@@ -197,7 +197,7 @@
 
 .liab-pct {
   font-size: 20rpx;
-  color: #8a94a6;
+  color: #8a8f99;
   white-space: nowrap;
 }
 
@@ -212,7 +212,7 @@
   padding: 24rpx 16rpx;
   border-radius: 18rpx;
   margin-bottom: 6rpx;
-  background: #f7f8fc;
+  background: #f5f6fa;
 }
 
 .sh-item:active {
@@ -232,7 +232,7 @@
 .sh-item-sub {
   margin-top: 6rpx;
   font-size: 22rpx;
-  color: #8a94a6;
+  color: #8a8f99;
   line-height: 1.5;
 }
 
@@ -240,13 +240,13 @@
   margin-top: 16rpx;
   text-align: center;
   font-size: 28rpx;
-  color: #64748b;
+  color: #8a8f99;
   padding: 20rpx 0 6rpx;
 }
 
 /* 负债 sheet 信息区 */
 .liab-sheet-info {
-  background: #f7f8fc;
+  background: #f5f6fa;
   border-radius: 20rpx;
   padding: 8rpx 22rpx;
   margin-bottom: 16rpx;
@@ -265,7 +265,7 @@
 }
 
 .liab-sheet-row .k {
-  color: #8a94a6;
+  color: #8a8f99;
 }
 
 .liab-sheet-row .v {

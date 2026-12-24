@@ -10,9 +10,9 @@
 
   <block wx:else>
     <!-- 账号信息（只读） -->
-    <view class="card">
+    <view class="soft-card">
       <view class="section-title">账号信息</view>
-      <view class="kv" style="margin-top: 12rpx;">
+      <view class="kv card-kv">
         <text class="k">用户名</text>
         <text class="v">{{me.username}}</text>
       </view>
@@ -35,31 +35,31 @@
     </view>
 
     <!-- 修改资料 -->
-    <view class="card">
+    <view class="soft-card">
       <view class="section-title">个人资料</view>
-      <view class="field" style="margin-top: 20rpx;">
-        <view class="label">昵称（≤20 字）</view>
-        <input class="input" maxlength="20" placeholder="家人看到的名字" value="{{editNickname}}" bindinput="onNickname" />
+      <view class="form-field form-top">
+        <view class="form-label">昵称（≤20 字）</view>
+        <input class="form-input" maxlength="20" placeholder="家人看到的名字" value="{{editNickname}}" bindinput="onNickname" />
       </view>
-      <view class="field">
-        <view class="label">用户名（4–20 位小写字母/数字/下划线，字母开头；自助只能改 1 次）</view>
-        <input class="input" maxlength="20" value="{{editUsername}}" bindinput="onUsername" />
+      <view class="form-field">
+        <view class="form-label">用户名（4–20 位小写字母/数字/下划线，字母开头；自助只能改 1 次）</view>
+        <input class="form-input" maxlength="20" value="{{editUsername}}" bindinput="onUsername" />
       </view>
-      <view class="btn" bindtap="saveProfile" disabled="{{savingProfile}}">{{savingProfile ? '保存中…' : '保存资料'}}</view>
+      <view class="btn {{savingProfile ? 'disabled' : ''}}" bindtap="saveProfile">{{savingProfile ? '保存中…' : '保存资料'}}</view>
     </view>
 
     <!-- 修改 / 设置密码 -->
-    <view class="card">
+    <view class="soft-card">
       <view class="section-title">修改 / 设置密码</view>
-      <view class="field" style="margin-top: 20rpx;" wx:if="{{me.hasPass}}">
-        <view class="label">原密码</view>
-        <input class="input" password placeholder="请输入原密码" value="{{oldPassword}}" bindinput="onOldPwd" />
+      <view class="form-field form-top" wx:if="{{me.hasPass}}">
+        <view class="form-label">原密码</view>
+        <input class="form-input" password placeholder="请输入原密码" value="{{oldPassword}}" bindinput="onOldPwd" />
       </view>
-      <view class="field">
-        <view class="label">新密码（8–64 位，含字母与数字）</view>
-        <input class="input" password placeholder="请输入新密码" value="{{newPassword}}" bindinput="onNewPwd" />
+      <view class="form-field">
+        <view class="form-label">新密码（8–64 位，含字母与数字）</view>
+        <input class="form-input" password placeholder="请输入新密码" value="{{newPassword}}" bindinput="onNewPwd" />
       </view>
-      <view class="btn ghost" bindtap="submitPass" disabled="{{savingPass}}">{{savingPass ? '提交中…' : (me.hasPass ? '修改密码' : '设置密码')}}</view>
+      <view class="btn ghost {{savingPass ? 'disabled' : ''}}" bindtap="submitPass">{{savingPass ? '提交中…' : (me.hasPass ? '修改密码' : '设置密码')}}</view>
       <view class="form-hint">修改密码不会使其他设备已登录的会话失效。</view>
     </view>
   </block>

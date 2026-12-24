@@ -8,7 +8,7 @@
   padding: 24rpx 26rpx;
   border-radius: 20rpx;
   border: 2rpx solid transparent;
-  background: #f7f7f7;
+  background: #f5f6fa;
 }
 
 .role.checked {
@@ -28,7 +28,7 @@
 .role-name {
   display: block;
   font-size: 28rpx;
-  color: #333333;
+  color: #1f2329;
 }
 
 .role-hint {
@@ -36,7 +36,7 @@
   margin-top: 6rpx;
   font-size: 22rpx;
   line-height: 1.5;
-  color: #999999;
+  color: #8a8f99;
 }
 
 .checkbox {
@@ -44,7 +44,7 @@
   width: 44rpx;
   height: 44rpx;
   border-radius: 50%;
-  border: 2rpx solid #cccccc;
+  border: 2rpx solid #d5dae3;
   color: #ffffff;
   font-size: 24rpx;
   line-height: 44rpx;
@@ -68,13 +68,13 @@
 
 .identity-name {
   font-size: 26rpx;
-  color: #333333;
+  color: #1f2329;
 }
 
 .identity-meta {
   margin-top: 6rpx;
   font-size: 22rpx;
-  color: #999999;
+  color: #8a8f99;
 }
 
 .link {

@@ -162,12 +162,17 @@
 
   <!-- 账本切换 -->
   <sheet show="{{showLedgerSheet}}" title="切换账本" bind:close="closeLedgerSheet">
-    <view class="ledger-opt {{item.id === ledgerId ? 'on' : ''}}" wx:for="{{ledgerOptions}}" wx:key="id" data-id="{{item.id}}" bindtap="switchLedger">
+    <view class="ledger-opt {{item.current ? 'on' : ''}}" wx:for="{{ledgerOptions}}" wx:key="id" data-id="{{item.id}}" bindtap="switchLedger">
+      <view class="ledger-opt-avatar {{item.current ? '' : 'gray'}}">{{item.initial}}</view>
       <view class="ledger-opt-main">
-        <text class="ledger-opt-name">{{item.name}}</text>
-        <text class="ledger-opt-sub">{{item.memberCount}} 名成员 · {{item.roleText}}{{item.status === 'archived' ? ' · 已归档' : ''}}</text>
+        <view class="ledger-opt-title">
+          <text class="ledger-opt-name">{{item.name}}</text>
+          <text class="pill {{item.isOwner ? '' : 'gray'}}">{{item.roleText}}</text>
+          <text class="pill warn" wx:if="{{item.archived}}">已归档</text>
+        </view>
+        <text class="ledger-opt-sub">{{item.memberCount}} 名成员 · {{item.statusText}}</text>
       </view>
-      <text class="ledger-opt-tag" wx:if="{{item.id === ledgerId}}">当前</text>
+      <text class="ledger-opt-tag" wx:if="{{item.current}}">当前</text>
       <text class="ledger-opt-arrow" wx:else>›</text>
     </view>
     <view class="sheet-actions">

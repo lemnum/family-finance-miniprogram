@@ -1,7 +1,5 @@
 {
   "navigationBarTitleText": "管理员专区",
-  "navigationBarBackgroundColor": "#f7f7f7",
-  "backgroundColor": "#f7f7f7",
   "enablePullDownRefresh": true,
   "backgroundTextStyle": "dark"
 }

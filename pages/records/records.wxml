@@ -1,6 +1,6 @@
 <view class="page page-tab records-page">
   <period-bar label="{{monthText}}" pickerValue="{{month}}" bind:prev="prevMonth" bind:next="nextMonth" bind:pick="onMonthPick">
-    <view class="tb-btn" bindtap="toggleSearch">🔍</view>
+    <view class="tb-btn" bindtap="toggleSearch">搜索</view>
     <view class="tb-btn {{filterCount > 0 ? 'on' : ''}}" bindtap="openFilter">筛选<text wx:if="{{filterCount > 0}}"> {{filterCount}}</text></view>
   </period-bar>
 
@@ -14,11 +14,11 @@
   <!-- 汇总条 -->
   <view class="sum-card">
     <view class="sum-col">
-      <text class="sum-label">本月收入</text>
+      <text class="sum-label">{{periodLabel}}收入</text>
       <text class="sum-value in num">{{summary.incomeYuan}}</text>
     </view>
     <view class="sum-col">
-      <text class="sum-label">本月支出</text>
+      <text class="sum-label">{{periodLabel}}支出</text>
       <text class="sum-value num">{{summary.expenseYuan}}</text>
     </view>
     <view class="sum-col">

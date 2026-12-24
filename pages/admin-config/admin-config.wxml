@@ -41,54 +41,51 @@
     </view>
   </block>
 
-  <!-- 编辑弹层：catchtap 必须是有名字的处理器，写 catchtap="" 挡不住冒泡 -->
-  <view wx:if="{{editing}}" class="mask" bindtap="onCloseEdit">
-    <view class="sheet" catchtap="noop">
-      <text class="sheet-title">{{editing.label}}</text>
-      <text class="sheet-hint">{{editing.hint}}</text>
+  <!-- 编辑弹层：公共 sheet 组件（点遮罩 / 右上角 × 关闭） -->
+  <sheet show="{{!!editing}}" title="{{editing.label}}" bind:close="onCloseEdit">
+    <view class="muted sheet-tip">{{editing.hint}}</view>
 
-      <!-- bool：二选一 -->
-      <block wx:if="{{editing.kind === 'bool'}}">
-        <view class="opt {{editValue === 'true' ? 'on' : ''}}" data-value="true" bindtap="onPickBool">
-          <text class="opt-label">开</text>
-          <text class="opt-desc">允许</text>
-        </view>
-        <view class="opt {{editValue === 'false' ? 'on' : ''}}" data-value="false" bindtap="onPickBool">
-          <text class="opt-label">关</text>
-          <text class="opt-desc">不允许</text>
-        </view>
-      </block>
-
-      <!-- 邀请方式多选：选中态由 JS 算进 channelOptions，模板里不做 indexOf -->
-      <block wx:elif="{{editing.kind === 'channels'}}">
-        <view
-          wx:for="{{channelOptions}}"
-          wx:key="code"
-          class="opt {{item.selected ? 'on' : ''}}"
-          data-value="{{item.code}}"
-          bindtap="onToggleChannel"
-        >
-          <text class="opt-label">{{item.label}}</text>
-          <text class="opt-desc">{{item.selected ? '已选' : '未选'}}</text>
-        </view>
-      </block>
-
-      <!-- int / text：输入 -->
-      <block wx:else>
-        <input
-          class="sheet-input"
-          type="{{editing.kind === 'int' ? 'number' : 'text'}}"
-          value="{{editValue}}"
-          bindinput="onEditInput"
-          placeholder="{{editing.kind === 'int' ? '输入数字' : '输入内容'}}"
-          placeholder-class="sheet-placeholder"
-        />
-      </block>
-
-      <view class="sheet-save {{saving ? 'disabled' : ''}}" bindtap="onSave">
-        {{saving ? '保存中…' : '保存'}}
+    <!-- bool：二选一 -->
+    <block wx:if="{{editing.kind === 'bool'}}">
+      <view class="opt {{editValue === 'true' ? 'on' : ''}}" data-value="true" bindtap="onPickBool">
+        <text class="opt-label">开</text>
+        <text class="opt-desc">允许</text>
       </view>
-      <view class="sheet-cancel" bindtap="onCloseEdit">取消</view>
+      <view class="opt {{editValue === 'false' ? 'on' : ''}}" data-value="false" bindtap="onPickBool">
+        <text class="opt-label">关</text>
+        <text class="opt-desc">不允许</text>
+      </view>
+    </block>
+
+    <!-- 邀请方式多选：选中态由 JS 算进 channelOptions，模板里不做 indexOf -->
+    <block wx:elif="{{editing.kind === 'channels'}}">
+      <view
+        wx:for="{{channelOptions}}"
+        wx:key="code"
+        class="opt {{item.selected ? 'on' : ''}}"
+        data-value="{{item.code}}"
+        bindtap="onToggleChannel"
+      >
+        <text class="opt-label">{{item.label}}</text>
+        <text class="opt-desc">{{item.selected ? '已选' : '未选'}}</text>
+      </view>
+    </block>
+
+    <!-- int / text：输入 -->
+    <block wx:else>
+      <input
+        class="form-input sheet-gap"
+        type="{{editing.kind === 'int' ? 'number' : 'text'}}"
+        value="{{editValue}}"
+        bindinput="onEditInput"
+        placeholder="{{editing.kind === 'int' ? '输入数字' : '输入内容'}}"
+        placeholder-class="sheet-placeholder"
+      />
+    </block>
+
+    <view class="sheet-actions">
+      <view class="btn ghost" bindtap="onCloseEdit">取消</view>
+      <view class="btn {{saving ? 'disabled' : ''}}" bindtap="onSave">{{saving ? '保存中…' : '保存'}}</view>
     </view>
-  </view>
+  </sheet>
 </view>

@@ -1,21 +1,20 @@
 const api = require('../../utils/api')
-const fmt = require('../../utils/format')
 const share = require('../../utils/share')
+const ledgerUtil = require('../../utils/ledger')
 
 function firstChar(text) {
   const s = String(text || '').trim()
   return s ? s.charAt(0) : '我'
 }
 
-function roleLabel(ledger) {
-  if (ledger.isOwner) return '创建者'
-  return ledger.myRoleCode === 'auditor' ? '审计者' : '维护者'
+function isAuthError(err) {
+  return !!(err && (err.code === 2001 || err.code === 2002 || err.code === 2003 || err.httpStatus === 401))
 }
 
 /**
- * 「我的」Tab（参考 baby-growth 的入口页）：
- * 顶部账号卡 → 当前账本卡+账本快切 → 账本组 → 互动/设置组 → 协议组 → 管理员专区 → 退出登录。
- * 这一页只做入口集散，表单类操作放到 pages/profile、pages/settings 等独立页。
+ * 「我的」Tab（入口集散页）：
+ * 账号卡 → 当前账本卡（含账本快切）→ 账本内入口组 → 互动/设置组 → 协议组 → 管理员专区。
+ * 退出登录统一收在「设置」页；账本切换口径与首页账本 sheet、账本管理页一致（utils/ledger.js）。
  */
 Page({
   data: {
@@ -66,36 +65,27 @@ Page({
     ]).then(([me, list, invites]) => {
       app.setLogin(app.globalData.token, me)
 
-      const rows = (list || []).map((l) => ({
-        id: l.id,
-        name: l.name,
-        status: l.status,
-        statusText: l.status === 'archived' ? '已归档（只读）' : '正常',
-        isOwner: !!l.isOwner,
-        roleText: roleLabel(l),
-        memberCount: l.memberCount || 0
-      }))
+      const rawList = list || []
+      this.rawById = {}
+      rawList.forEach((l) => { this.rawById[l.id] = l })
 
-      let currentRow = rows.find((r) => r.id === app.globalData.ledgerId) || rows[0] || null
-      const raw = (list || []).find((l) => currentRow && l.id === currentRow.id) || null
-      if (raw) {
-        app.setLedger(raw)
-        currentRow = Object.assign({}, currentRow, { current: true })
-      } else {
-        app.setLedger(null)
-        currentRow = null
-      }
+      const rawCurrent = rawList.find((l) => l.id === app.globalData.ledgerId) || rawList[0] || null
+      if (rawCurrent) app.setLedger(rawCurrent)
+      else app.setLedger(null)
+
+      const currentId = rawCurrent ? rawCurrent.id : ''
+      const rows = rawList.map((l) => ledgerUtil.row(l, currentId))
 
       this.setData({
         state: 'ready',
         me,
         initial: firstChar(me.nickname || me.username || '我'),
         ledgers: rows,
-        current: currentRow,
+        current: rawCurrent ? ledgerUtil.row(rawCurrent, currentId) : null,
         pendingCount: (invites || []).length
       })
     }).catch((err) => {
-      if (err && (err.code === 2001 || err.code === 2002 || err.code === 2003 || err.httpStatus === 401)) {
+      if (isAuthError(err)) {
         this.setData({ state: 'needLogin' })
         return
       }
@@ -122,11 +112,11 @@ Page({
 
   onSwitchLedger(e) {
     const id = e.currentTarget.dataset.id
-    const picked = this.data.ledgers.find((l) => l.id === id)
-    if (!picked) return
-    if (this.data.current && picked.id === this.data.current.id) return
-    const app = getApp()
-    app.setLedger({ id: picked.id, name: picked.name, status: picked.status, isOwner: picked.isOwner })
+    if (!id) return
+    if (this.data.current && id === this.data.current.id) return
+    const raw = (this.rawById || {})[id]
+    if (!raw) return
+    getApp().setLedger(raw)
     this.load()
   },
 
@@ -188,18 +178,9 @@ Page({
     wx.navigateTo({ url: '/pages/agreement/agreement?type=privacy' })
   },
 
-  // ------------------------------------------------------------------ 管理员 / 退出
+  // ------------------------------------------------------------------ 管理员
 
   onOpenAdmin() {
     wx.navigateTo({ url: '/pages/admin/admin' })
-  },
-
-  onLogout() {
-    fmt.confirmThen('退出登录', '退出后需要重新登录才能查看家庭账本。', () => {
-      const app = getApp()
-      app.clearLogin()
-      app.markManualLogout()
-      wx.reLaunch({ url: '/pages/login/login' })
-    })
   }
 })

@@ -50,7 +50,7 @@
 .d-sub {
   margin-top: 16rpx;
   font-size: 24rpx;
-  color: #8a94a6;
+  color: #8a8f99;
   line-height: 1.6;
 }
 
@@ -71,7 +71,7 @@
   gap: 16rpx;
   margin-top: 26rpx;
   padding-top: 24rpx;
-  border-top: 1rpx solid #f2f3f7;
+  border-top: 1rpx solid #f3f4f8;
 }
 
 .d-action {
@@ -95,7 +95,7 @@
   padding: 16rpx 20rpx;
   border-radius: 16rpx;
   background: #f5f6fa;
-  color: #8a94a6;
+  color: #8a8f99;
   font-size: 24rpx;
   text-align: center;
 }
@@ -119,12 +119,12 @@
 .d-refund-sep {
   width: 1rpx;
   height: 56rpx;
-  background: #e6e9f0;
+  background: #eef0f5;
 }
 
 .d-refund-k {
   font-size: 22rpx;
-  color: #8a94a6;
+  color: #8a8f99;
 }
 
 .d-refund-v {
@@ -141,7 +141,7 @@
   justify-content: space-between;
   align-items: flex-start;
   padding: 20rpx 0;
-  border-bottom: 1rpx solid #f2f3f7;
+  border-bottom: 1rpx solid #f3f4f8;
 }
 
 .d-meta:last-child {
@@ -151,7 +151,7 @@
 
 .d-meta-k {
   font-size: 24rpx;
-  color: #8a94a6;
+  color: #8a8f99;
   flex-shrink: 0;
   margin-right: 24rpx;
 }
@@ -170,7 +170,7 @@
   align-items: center;
   justify-content: space-between;
   padding: 20rpx 0;
-  border-bottom: 1rpx solid #f2f3f7;
+  border-bottom: 1rpx solid #f3f4f8;
 }
 
 .d-refund-row:last-child {
@@ -193,7 +193,7 @@
 .d-refund-sub {
   margin-top: 6rpx;
   font-size: 22rpx;
-  color: #8a94a6;
+  color: #8a8f99;
 }
 
 .d-refund-amt {
@@ -220,14 +220,14 @@
 .d-history-tip {
   margin-top: 14rpx;
   font-size: 22rpx;
-  color: #8a94a6;
+  color: #8a8f99;
   line-height: 1.6;
 }
 
 .d-history-item {
   margin-top: 20rpx;
   padding-top: 20rpx;
-  border-top: 1rpx solid #f2f3f7;
+  border-top: 1rpx solid #f3f4f8;
 }
 
 .d-history-head {
@@ -246,14 +246,14 @@
 .d-history-op {
   margin-top: 4rpx;
   font-size: 20rpx;
-  color: #b0b8c4;
+  color: #98a1ad;
   word-break: break-all;
 }
 
 .d-history-line {
   margin-top: 10rpx;
   font-size: 24rpx;
-  color: #64748b;
+  color: #8a8f99;
   line-height: 1.6;
   word-break: break-all;
 }

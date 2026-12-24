@@ -16,8 +16,8 @@
 
   <block wx:else>
     <!-- 账号卡：点进去修改昵称 / 用户名 / 密码 -->
-    <view class="user-card" bindtap="onOpenProfile">
-      <view class="avatar">{{initial}}</view>
+    <view class="soft-card user-card" bindtap="onOpenProfile">
+      <view class="user-avatar">{{initial}}</view>
       <view class="user-main">
         <text class="user-name">{{me.nickname || me.username}}</text>
         <text class="user-handle">@{{me.username}}</text>
@@ -25,16 +25,21 @@
       <text class="chev">›</text>
     </view>
 
-    <!-- 当前账本卡：多个账本时可直接在这里切换 -->
-    <view wx:if="{{current}}" class="card ledger-card">
-      <view class="card-head">
-        <text class="card-title">{{current.name}}</text>
-        <text class="card-action" bindtap="onOpenLedgers">切换 / 管理</text>
+    <!-- 当前账本卡：多账本时可直接快切 -->
+    <view wx:if="{{current}}" class="soft-card ledger-card">
+      <view class="ledger-head">
+        <view class="ledger-title-line">
+          <text class="ledger-name">{{current.name}}</text>
+          <text class="pill {{current.isOwner ? '' : 'gray'}}">{{current.roleText}}</text>
+          <text class="pill warn" wx:if="{{current.archived}}">已归档</text>
+        </view>
+        <view class="action-pill primary" bindtap="onOpenLedgers">管理</view>
       </view>
-      <text class="card-meta">{{current.memberCount}} 名成员 · {{current.roleText}} · {{current.statusText}}</text>
+      <text class="ledger-meta">{{current.memberCount}} 名成员 · {{current.statusText}}</text>
 
       <block wx:if="{{ledgers.length > 1}}">
-        <view class="divider family-divider"></view>
+        <view class="divider"></view>
+        <text class="quick-title">切换账本</text>
         <view
           wx:for="{{ledgers}}"
           wx:key="id"
@@ -42,37 +47,30 @@
           data-id="{{item.id}}"
           bindtap="onSwitchLedger"
         >
+          <view class="ledger-avatar {{item.current ? '' : 'gray'}}">{{item.initial}}</view>
           <view class="ledger-row-main">
             <text class="ledger-row-name">{{item.name}}</text>
-            <text class="ledger-row-meta">{{item.memberCount}} 名成员 · {{item.roleText}}{{item.status === 'archived' ? ' · 只读' : ''}}</text>
+            <text class="ledger-row-meta">{{item.memberCount}} 名成员 · {{item.roleText}}{{item.archived ? ' · 只读' : ''}}</text>
           </view>
-          <text wx:if="{{item.id === current.id}}" class="current-tag">当前</text>
+          <text wx:if="{{item.current}}" class="pill ok">当前</text>
           <text wx:else class="chev">›</text>
         </view>
       </block>
     </view>
 
     <!-- 无账本引导 -->
-    <view wx:else class="card ledger-card">
-      <view class="card-head">
-        <text class="card-title">还没有账本</text>
-      </view>
-      <text class="card-meta">{{pendingCount > 0 ? '你有 ' + pendingCount + ' 条账本邀请待处理' : '创建一个家庭账本，或让家人邀请你加入'}}</text>
-      <view class="card-cta" bindtap="onCreateLedger">创建账本</view>
-      <view class="card-sub-link" bindtap="onOpenInvites">{{pendingCount > 0 ? '查看邀请' : '查看收到的邀请'}}</view>
+    <view wx:else class="soft-card ledger-card">
+      <view class="empty-title">还没有账本</view>
+      <text class="ledger-meta">{{pendingCount > 0 ? '你有 ' + pendingCount + ' 条账本邀请待处理' : '创建一个家庭账本，或让家人邀请你加入'}}</text>
+      <view class="btn" bindtap="onCreateLedger">创建账本</view>
+      <view class="link-row" bindtap="onOpenInvites">{{pendingCount > 0 ? '查看邀请' : '查看收到的邀请'}}</view>
     </view>
 
-    <!-- 账本组：有当前账本才显示账本内入口 -->
-    <view wx:if="{{current}}" class="group">
-      <view class="group-row" bindtap="onOpenLedgers">
-        <text class="row-label">账本切换</text>
-        <text class="row-value">{{current.name}}</text>
-        <text class="chev">›</text>
-      </view>
-      <view class="divider"></view>
+    <!-- 账本内入口 -->
+    <view wx:if="{{current}}" class="soft-card group-card">
       <view class="group-row" bindtap="onOpenMembers">
-        <text class="row-label">成员管理</text>
-        <text class="row-value">{{current.memberCount}} 人</text>
+        <text class="row-label">成员与权限</text>
+        <text class="row-value">{{current.isOwner ? current.memberCount + ' 人 · 可管理' : current.memberCount + ' 人'}}</text>
         <text class="chev">›</text>
       </view>
       <view class="divider"></view>
@@ -108,7 +106,7 @@
     </view>
 
     <!-- 互动与设置 -->
-    <view class="group">
+    <view class="soft-card group-card">
       <view class="group-row" bindtap="onOpenInvites">
         <text class="row-label">邀请处理</text>
         <text wx:if="{{pendingCount > 0}}" class="badge">{{pendingCount}}</text>
@@ -118,7 +116,7 @@
       <view class="divider"></view>
       <view class="group-row" bindtap="onOpenSettings">
         <text class="row-label">设置</text>
-        <text class="row-value">偏好 · 关于</text>
+        <text class="row-value">偏好 · 关于 · 退出</text>
         <text class="chev">›</text>
       </view>
       <view class="divider"></view>
@@ -130,7 +128,7 @@
     </view>
 
     <!-- 协议 -->
-    <view class="group">
+    <view class="soft-card group-card">
       <view class="group-row" bindtap="onOpenUserAgreement">
         <text class="row-label">用户协议</text>
         <text class="chev">›</text>
@@ -149,13 +147,6 @@
       <text class="admin-entry-chev">›</text>
     </view>
 
-    <view class="group">
-      <view class="group-row" bindtap="onLogout">
-        <text class="row-label danger">退出登录</text>
-        <text class="chev">›</text>
-      </view>
-    </view>
-
-    <view class="footer-note">账号资料点击顶部头像修改</view>
+    <view class="footer-note">账号资料点击顶部头像修改 · 退出登录在「设置」内</view>
   </block>
 </view>

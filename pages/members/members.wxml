@@ -1,88 +1,164 @@
-<view class="page">
-  <view class="banner" wx:if="{{archived}}">账本已归档，仅可查看。</view>
-  <view class="banner" wx:if="{{!isOwner}}">仅账本创建者（owner）可管理成员、邀请与角色权限；你当前是只读查看。</view>
+<view class="page members-page">
+  <view wx:if="{{state === 'loading'}}" class="state-box">
+    <text class="state-title">正在加载成员</text>
+  </view>
 
-  <view class="card">
-    <view class="section-title">成员（{{ledgerName}}）</view>
-    <view class="muted" wx:if="{{members.length === 0}}">暂无成员</view>
-    <view wx:for="{{members}}" wx:key="id" class="list-item">
-      <view class="row">
-        <view>
-          <view>
-            <text style="font-weight: 600;">{{item.displayName}}</text>
-            <text class="tag-pill" wx:if="{{item.isOwner}}" style="margin-left: 8rpx;">创建者</text>
-            <text class="tag-pill" wx:else style="margin-left: 8rpx;">{{item.roleName}}</text>
+  <view wx:elif="{{state === 'error'}}" class="state-box">
+    <text class="state-title">{{errorText}}</text>
+    <view class="state-button" bindtap="onRetry">重试</view>
+  </view>
+
+  <block wx:else>
+    <view class="banner" wx:if="{{archived}}">账本已归档：成员与权限只读，退出账本仍可用。</view>
+    <view class="banner info" wx:if="{{!isOwner}}">仅账本创建者可管理成员、邀请与角色权限；你当前是{{myRoleName}}。</view>
+
+    <!-- 成员列表 -->
+    <view class="section-head">
+      <text class="section-title">成员（{{members.length}}）</text>
+      <text class="head-note">{{ledgerName}}</text>
+    </view>
+    <view class="soft-card member-card">
+      <block wx:for="{{members}}" wx:key="id">
+        <view wx:if="{{index > 0}}" class="member-divider"></view>
+        <view class="member-row">
+          <view class="avatar-circle {{item.isOwner ? 'owner' : ''}}">{{item.initial}}</view>
+          <view class="member-main">
+            <view class="member-name-line">
+              <text class="member-name">{{item.displayName}}</text>
+              <text wx:if="{{item.isMe}}" class="pill gray">我</text>
+              <text wx:if="{{item.isOwner}}" class="pill">创建者</text>
+              <text wx:else class="pill gray">{{item.roleName}}</text>
+            </view>
+            <text class="member-meta">@{{item.username}}</text>
+            <text class="member-remark" wx:if="{{item.remark}}">备注：{{item.remark}}</text>
           </view>
-          <view class="muted" style="margin-top: 4rpx;">{{item.statusText}}{{item.remark ? ' · ' + item.remark : ''}}</view>
+          <view class="member-ops" wx:if="{{item.canRemark || item.canRemove}}">
+            <view wx:if="{{item.canRemark}}" class="action-pill primary" data-id="{{item.id}}" bindtap="openRemark">改备注</view>
+            <view wx:if="{{item.canRemove}}" class="action-pill" data-id="{{item.id}}" bindtap="openRoleSheet">改角色</view>
+            <view wx:if="{{item.canRemove}}" class="action-pill danger" data-id="{{item.id}}" data-name="{{item.displayName}}" bindtap="removeMember">移除</view>
+          </view>
         </view>
-        <view class="chips" style="margin: 0;" wx:if="{{isOwner && !archived && !item.isOwner}}">
-          <picker mode="selector" range="{{roleNames}}" value="{{item.roleIndex}}" data-id="{{item.id}}" bindchange="onMemberRoleChange">
-            <view class="chip">改角色：{{roleNames[item.roleIndex]}}</view>
-          </picker>
-          <view class="chip danger-text" data-id="{{item.id}}" data-name="{{item.displayName}}" bindtap="removeMember">移除</view>
-        </view>
-      </view>
+      </block>
     </view>
-  </view>
 
-  <view class="card" wx:if="{{isOwner && !archived}}">
-    <view class="section-title">邀请成员</view>
-    <view class="muted" style="margin-top: 6rpx;">邀请时指定角色（维护者 / 审计者），对方接受后加入账本；不能邀请为创建者。</view>
-    <view class="field" style="margin-top: 16rpx;">
-      <view class="label">邀请方式</view>
-      <picker mode="selector" range="{{inviteeTypeLabels}}" value="{{inviteeTypeIndex}}" bindchange="onInviteeTypeChange">
-        <view class="picker">{{inviteeTypeLabels[inviteeTypeIndex]}}</view>
-      </picker>
-    </view>
-    <view class="field">
-      <view class="label">{{inviteeTypeIndex === 0 ? '被邀请人手机号（11 位）' : '被邀请人用户名（小写）'}}</view>
-      <input class="input" maxlength="30" value="{{inviteeValue}}" bindinput="onInviteeValue" />
-    </view>
-    <view class="field">
-      <view class="label">预设角色</view>
-      <picker mode="selector" range="{{roleNames}}" value="{{presetRoleIndex}}" bindchange="onPresetRoleChange">
-        <view class="picker">{{roleNames[presetRoleIndex]}}</view>
-      </picker>
-    </view>
-    <view class="field">
-      <view class="label">有效小时数（1–720，默认 168 = 7 天）</view>
-      <input class="input" type="number" value="{{ttlHours}}" bindinput="onTtlHours" />
-    </view>
-    <view class="btn" bindtap="submitInvite" disabled="{{busy}}">{{busy ? '发送中…' : '发起邀请'}}</view>
-    <view class="error" wx:if="{{error}}">{{error}}</view>
-  </view>
-
-  <view class="card" wx:if="{{isOwner}}">
-    <view class="section-title">账本邀请记录</view>
-    <view class="muted" wx:if="{{invites.length === 0}}">暂无邀请</view>
-    <view wx:for="{{invites}}" wx:key="id" class="list-item">
-      <view class="row">
-        <view>
-          <view>{{item.inviteeLabel}} · {{item.presetRoleName}}</view>
-          <view class="muted" style="margin-top: 4rpx;">{{item.statusText}} · 有效期至 {{item.expireText}}</view>
-        </view>
-        <view class="chip danger-text" wx:if="{{item.canRevoke && !archived}}" data-id="{{item.id}}" bindtap="revokeInvite">撤销</view>
+    <!-- 创建者专属：邀请 / 转让 / 账本入口 -->
+    <block wx:if="{{isOwner}}">
+      <view class="section-head">
+        <text class="section-title">成员邀请</text>
+        <text class="section-link" wx:if="{{!archived}}" bindtap="openInvite">＋ 发起邀请</text>
       </view>
-    </view>
-  </view>
-
-  <view class="card">
-    <view class="section-title">角色权限矩阵（仅本账本实例）</view>
-    <view class="muted" style="margin-top: 6rpx;">
-      8 个可开关权限项；审计者恒只读；仅 owner 的 5 项（邀请/移除/改角色/配权限/账本设置）不在矩阵内。角色调整只影响本账本，不回写模板。
-    </view>
-    <view wx:for="{{roles}}" wx:key="roleCode" class="list-item">
-      <view style="font-weight: 600; margin-bottom: 8rpx;">{{item.roleName}}（{{item.roleCode}}）</view>
-      <view class="chips" style="margin: 0;">
-        <view wx:for="{{item.permissions}}" wx:for-item="p" wx:key="permCode"
-              class="chip {{p.allow ? 'active' : ''}}"
-              data-role="{{item.roleCode}}" data-perm="{{p.permCode}}" data-allow="{{p.allow}}"
-              bindtap="togglePerm">
-          {{p.permLabel}}{{p.allow ? ' ✓' : ''}}
-        </view>
+      <view class="soft-card invite-card">
+        <block wx:if="{{invites.length > 0}}">
+          <view wx:for="{{invites}}" wx:key="id" class="invite-row">
+            <view class="invite-main">
+              <view class="invite-line">
+                <text class="invite-target">{{item.inviteeLabel}}</text>
+                <text class="pill {{item.pillClass}}">{{item.statusText}}</text>
+              </view>
+              <text class="invite-meta">预设 {{item.presetRoleName}} · 有效期至 {{item.expireText}}</text>
+            </view>
+            <view wx:if="{{item.canRevoke && !archived}}" class="action-pill danger" data-id="{{item.id}}" bindtap="revokeInvite">撤销</view>
+          </view>
+        </block>
+        <view wx:else class="list-empty">{{archived ? '账本已归档，不能再发起邀请' : '还没有发出邀请，点右上角「＋ 发起邀请」'}}</view>
       </view>
-      <view class="muted" style="margin-top: 8rpx;" wx:if="{{item.roleCode === 'auditor'}}">审计者只读，恒不可授予写权限</view>
+
+      <view class="section-head">
+        <text class="section-title">转让创建者</text>
+      </view>
+      <view class="soft-card">
+        <view class="soft-tip">转让后你会变成普通维护者，不再能管理成员、调整角色或归档账本；操作不可撤销。</view>
+        <block wx:if="{{!archived && transferCandidates.length > 0}}">
+          <view wx:for="{{transferCandidates}}" wx:key="id" class="transfer-row">
+            <view class="avatar-circle gray">{{item.initial}}</view>
+            <view class="transfer-main">
+              <text class="member-name">{{item.displayName}}</text>
+              <text class="member-meta">@{{item.username}} · {{item.roleName}}</text>
+            </view>
+            <view class="action-pill danger" data-id="{{item.id}}" data-name="{{item.displayName}}" bindtap="transferOwner">转让给 TA</view>
+          </view>
+        </block>
+        <view wx:elif="{{archived}}" class="list-empty">账本已归档，不可转让创建者</view>
+        <view wx:else class="list-empty">只有「维护者」角色的成员可以接任创建者，可先把对方改为维护者</view>
+      </view>
+
+      <block wx:if="{{!archived}}">
+        <view class="section-head">
+          <text class="section-title">账本管理</text>
+        </view>
+        <view class="soft-card entry-card">
+          <view class="entry-row" bindtap="goLedgers">
+            <view class="entry-row-main">
+              <text class="entry-row-title">账本设置</text>
+              <text class="entry-sub">改名 · 归档 · 切换账本</text>
+            </view>
+            <text class="chev">›</text>
+          </view>
+        </view>
+      </block>
+    </block>
+
+    <!-- 角色权限矩阵 -->
+    <view class="section-head">
+      <text class="section-title">角色权限设置</text>
+      <text class="section-link" bindtap="toggleMatrix">{{showMatrix ? '收起' : '展开'}}</text>
     </view>
-    <view class="muted" wx:if="{{!isOwner}}">仅创建者可调整权限矩阵</view>
-  </view>
+    <view class="soft-card">
+      <view class="soft-tip" wx:if="{{!showMatrix}}">8 项可开关权限（记账 / 计划 / 预算 / 资产 / 负债 / 标签 / 类别 / 账户）；审计者恒只读；仅创建者可修改。</view>
+      <block wx:if="{{showMatrix}}">
+        <view wx:for="{{roles}}" wx:key="roleCode" class="role-block">
+          <view class="role-head">
+            <text class="role-name">{{item.roleName}}</text>
+            <text class="pill {{item.roleCode === 'auditor' ? 'gray' : ''}}">{{item.roleCode === 'auditor' ? '恒只读' : (isOwner && !archived ? '可调整' : '只读')}}</text>
+          </view>
+          <view wx:for="{{item.permissions}}" wx:for-item="p" wx:key="permCode" class="perm-row">
+            <text class="perm-label">{{p.permLabel}}</text>
+            <switch checked="{{p.allow}}" disabled="{{!isOwner || archived || item.roleCode === 'auditor'}}" color="#3366ff" data-role="{{item.roleCode}}" data-perm="{{p.permCode}}" bindchange="togglePerm" />
+          </view>
+        </view>
+        <view class="soft-tip">仅影响本账本；修改立即生效，并写入审计事件。</view>
+      </block>
+    </view>
+
+    <!-- 退出账本 -->
+    <view class="section-head" wx:if="{{!isOwner}}">
+      <text class="section-title">退出账本</text>
+    </view>
+    <view class="soft-card" wx:if="{{!isOwner}}">
+      <view class="soft-tip">退出后你将不能再访问本账本，历史流水快照不受影响；需要创建者重新邀请才能回来。</view>
+      <view class="btn danger leave-btn" bindtap="leaveLedger">退出账本</view>
+    </view>
+    <view class="soft-card" wx:if="{{isOwner}}">
+      <view class="soft-tip">创建者不能直接退出账本；如需离开，请先把创建者转让给其他维护者。</view>
+    </view>
+
+    <!-- 邀请成员弹层 -->
+    <sheet show="{{showInvite}}" title="邀请成员" bind:close="closeInvite">
+      <view class="form-label">邀请方式</view>
+      <view class="seg-pill invite-type">
+        <view class="seg-pill-item {{inviteForm.inviteeType === 'phone' ? 'active' : ''}}" data-type="phone" bindtap="pickInviteeType">手机号</view>
+        <view class="seg-pill-item {{inviteForm.inviteeType === 'username' ? 'active' : ''}}" data-type="username" bindtap="pickInviteeType">用户名</view>
+      </view>
+      <view class="form-field">
+        <view class="form-label">{{inviteForm.inviteeType === 'phone' ? '对方手机号（11 位）' : '对方用户名（小写）'}}</view>
+        <input class="form-input" maxlength="{{inviteForm.inviteeType === 'phone' ? 11 : 20}}" type="{{inviteForm.inviteeType === 'phone' ? 'number' : 'text'}}" placeholder="{{inviteForm.inviteeType === 'phone' ? '例如 13800138000' : '例如 xiaoming'}}" value="{{inviteForm.inviteeValue}}" bindinput="onInviteValue" />
+      </view>
+      <view class="form-field">
+        <view class="form-label">预设角色</view>
+        <picker mode="selector" range="{{roleNames}}" value="{{presetRoleIndex}}" bindchange="onPresetRoleChange">
+          <view class="form-picker">{{roleNames[presetRoleIndex]}}</view>
+        </picker>
+        <view class="form-hint">维护者可记账与管理数据；审计者只读查看与校验。</view>
+      </view>
+      <view class="form-field">
+        <view class="form-label">有效小时数（1–720，默认 168 = 7 天）</view>
+        <input class="form-input" type="number" value="{{inviteForm.ttlHours}}" bindinput="onTtlHours" />
+      </view>
+      <view class="error" wx:if="{{inviteError}}">{{inviteError}}</view>
+      <view class="sheet-actions">
+        <view class="btn ghost" bindtap="closeInvite">取消</view>
+        <view class="btn" bindtap="submitInvite" disabled="{{busy}}">{{busy ? '发送中…' : '发起邀请'}}</view>
+      </view>
+    </sheet>
+  </block>
 </view>

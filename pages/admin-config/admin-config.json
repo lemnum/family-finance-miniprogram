@@ -1,7 +1,8 @@
 {
   "navigationBarTitleText": "系统配置",
-  "navigationBarBackgroundColor": "#f7f7f7",
-  "backgroundColor": "#f7f7f7",
   "enablePullDownRefresh": true,
-  "backgroundTextStyle": "dark"
+  "backgroundTextStyle": "dark",
+  "usingComponents": {
+    "sheet": "/components/sheet/sheet"
+  }
 }

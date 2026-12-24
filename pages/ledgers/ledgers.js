@@ -1,5 +1,6 @@
 const api = require('../../utils/api')
 const fmt = require('../../utils/format')
+const ledgerUtil = require('../../utils/ledger')
 
 function isAuthError(err) {
   return !!(err && (err.code === 2001 || err.code === 2002 || err.code === 2003 || err.httpStatus === 401))
@@ -27,34 +28,23 @@ Page({
       wx.reLaunch({ url: '/pages/login/login' })
       return Promise.resolve()
     }
-    if (this.data.ledgers.length === 0) {
+    if (this.data.state !== 'ready') {
       this.setData({ state: 'loading', errorText: '' })
     }
     return api.ledgers().then((list) => {
       const arr = list || []
-      if (!app.globalData.ledgerId && arr.length > 0) {
-        app.setLedger(arr[0])
-      }
+      this.rawLedgers = arr
       let currentId = app.globalData.ledgerId
-      if (arr.length > 0 && !arr.some((l) => l.id === currentId)) {
-        app.setLedger(arr[0])
-        currentId = arr[0].id
-      }
-      if (arr.length === 0) {
+      if (arr.length > 0) {
+        const cur = arr.find((l) => l.id === currentId) || arr[0]
+        if (!app.globalData.ledgerId || cur.id !== app.globalData.ledgerId) app.setLedger(cur)
+        currentId = cur.id
+      } else {
         app.setLedger(null)
         currentId = ''
       }
-      const rows = arr.map((l) => ({
-        id: l.id,
-        name: l.name,
-        status: l.status,
-        statusText: l.status === 'archived' ? '已归档（只读）' : '正常',
-        isOwner: !!l.isOwner,
-        roleText: l.isOwner ? '创建者' : (l.myRoleCode === 'auditor' ? '审计者' : '维护者'),
-        memberCount: l.memberCount || 0,
-        current: l.id === currentId
-      }))
-      this.setData({ state: 'ready', ledgers: rows, currentId })
+      const rows = arr.map((l) => ledgerUtil.row(l, currentId))
+      this.setData({ state: 'ready', errorText: '', ledgers: rows, currentId })
     }).catch((err) => {
       if (isAuthError(err)) {
         wx.reLaunch({ url: '/pages/login/login' })
@@ -71,11 +61,20 @@ Page({
 
   switchLedger(e) {
     const id = e.currentTarget.dataset.id
-    const row = this.data.ledgers.find((l) => l.id === id)
-    if (!row || id === this.data.currentId) return
-    const app = getApp()
-    app.setLedger({ id: row.id, name: row.name, status: row.status, isOwner: row.isOwner })
-    wx.switchTab({ url: '/pages/index/index' })
+    if (!id || id === this.data.currentId) return
+    const raw = (this.rawLedgers || []).find((l) => l.id === id)
+    if (!raw) return
+    getApp().setLedger(raw)
+    wx.showToast({ title: '已切换到「' + raw.name + '」', icon: 'none' })
+    setTimeout(() => wx.switchTab({ url: '/pages/index/index' }), 300)
+  },
+
+  openMembers(e) {
+    const id = e.currentTarget.dataset.id
+    const raw = (this.rawLedgers || []).find((l) => l.id === id)
+    if (!raw) return
+    if (id !== this.data.currentId) getApp().setLedger(raw)
+    wx.navigateTo({ url: '/pages/members/members' })
   },
 
   renameLedger(e) {
@@ -90,6 +89,10 @@ Page({
         if (!r.confirm) return
         const nn = (r.content || '').trim()
         if (!nn || nn === name) return
+        if (nn.length > 32) {
+          wx.showToast({ title: '名称不能超过 32 字', icon: 'none' })
+          return
+        }
         api.patchLedger(id, { name: nn }).then(() => {
           wx.showToast({ title: '已重命名', icon: 'success' })
           this.load()

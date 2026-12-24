@@ -112,22 +112,21 @@
     <view class="footer-note">这个账号的所有变更都会记进「操作记录」。</view>
   </block>
 
-  <!-- 能力额度弹层：catchtap 必须是有名字的处理器，写 catchtap="" 挡不住冒泡 -->
-  <view wx:if="{{capOpen}}" class="mask" bindtap="onCloseCapEdit">
-    <view class="sheet" catchtap="noop">
-      <text class="sheet-title">可创建账本数</text>
-      <text class="sheet-hint">覆盖这个账号能创建多少个账本。留空或 0 表示不额外放开，按角色默认来。</text>
-      <input
-        class="sheet-input"
-        type="number"
-        maxlength="4"
-        placeholder="输入数字"
-        placeholder-class="sheet-placeholder"
-        value="{{capValue}}"
-        bindinput="onCapInput"
-      />
-      <view class="sheet-save {{savingCaps ? 'disabled' : ''}}" bindtap="onSaveCap">{{savingCaps ? '保存中…' : '保存'}}</view>
-      <view class="sheet-cancel" bindtap="onCloseCapEdit">取消</view>
+  <!-- 能力额度弹层：公共 sheet 组件 -->
+  <sheet show="{{capOpen}}" title="可创建账本数" bind:close="onCloseCapEdit">
+    <view class="muted">覆盖这个账号能创建多少个账本。留空或 0 表示不额外放开，按角色默认来。</view>
+    <input
+      class="form-input sheet-gap"
+      type="number"
+      maxlength="4"
+      placeholder="输入数字"
+      placeholder-class="sheet-placeholder"
+      value="{{capValue}}"
+      bindinput="onCapInput"
+    />
+    <view class="sheet-actions">
+      <view class="btn ghost" bindtap="onCloseCapEdit">取消</view>
+      <view class="btn {{savingCaps ? 'disabled' : ''}}" bindtap="onSaveCap">{{savingCaps ? '保存中…' : '保存'}}</view>
     </view>
-  </view>
+  </sheet>
 </view>

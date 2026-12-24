@@ -1,6 +1,6 @@
 <view class="page">
   <view wx:if="{{state === 'loading'}}" class="state-box">
-    <text class="state-title">正在加载</text>
+    <text class="state-title">正在加载账本</text>
   </view>
 
   <view wx:elif="{{state === 'error'}}" class="state-box">
@@ -9,38 +9,42 @@
   </view>
 
   <block wx:else>
-    <view class="card">
-      <view class="row">
-        <view class="section-title">我的账本</view>
-        <view class="btn sm" bindtap="goCreateLedger">新建账本</view>
-      </view>
-      <view class="muted" style="margin-top: 10rpx; line-height: 1.6;">切换账本后会回到首页；创建者可改名与归档（归档不可恢复）。</view>
+    <view class="section-head">
+      <text class="section-title">我的账本（{{ledgers.length}}）</text>
+      <view class="btn-sm" bindtap="goCreateLedger">＋ 新建账本</view>
+    </view>
 
-      <view class="list-item" wx:for="{{ledgers}}" wx:key="id" style="margin-top: 12rpx;">
-        <view>
-          <view>
+    <view class="soft-card ledger-card" wx:for="{{ledgers}}" wx:key="id">
+      <view class="ledger-head">
+        <view class="ledger-avatar {{item.current ? '' : 'gray'}}">{{item.initial}}</view>
+        <view class="ledger-main">
+          <view class="ledger-title-line">
             <text class="ledger-name">{{item.name}}</text>
-            <text class="tag-pill" style="margin-left: 8rpx;">{{item.roleText}}</text>
-            <text class="tag-pill" wx:if="{{item.current}}" style="margin-left: 8rpx;">当前</text>
+            <text class="pill {{item.isOwner ? '' : 'gray'}}">{{item.roleText}}</text>
+            <text class="pill ok" wx:if="{{item.current}}">当前</text>
+            <text class="pill warn" wx:if="{{item.archived}}">已归档</text>
           </view>
-          <view class="muted" style="margin-top: 6rpx;">{{item.statusText}} · {{item.memberCount}} 名成员</view>
-        </view>
-        <view class="chips" style="margin-bottom: 0;">
-          <view class="chip chip-primary" wx:if="{{!item.current}}" data-id="{{item.id}}" bindtap="switchLedger">切换</view>
-          <view class="chip" wx:if="{{item.isOwner && item.status === 'active'}}" data-id="{{item.id}}" data-name="{{item.name}}" bindtap="renameLedger">改名</view>
-          <view class="chip danger-text" wx:if="{{item.isOwner && item.status === 'active'}}" data-id="{{item.id}}" data-name="{{item.name}}" bindtap="archiveLedger">归档</view>
+          <text class="ledger-meta">{{item.memberCount}} 名成员 · {{item.statusText}}</text>
         </view>
       </view>
-
-      <view wx:if="{{ledgers.length === 0}}" class="empty-ledger">
-        <view class="muted">还没有账本</view>
-        <view class="btn" bindtap="goCreateLedger">创建账本</view>
+      <view class="ledger-actions">
+        <view wx:if="{{!item.current}}" class="action-pill solid" data-id="{{item.id}}" bindtap="switchLedger">切换到此账本</view>
+        <view wx:if="{{item.current}}" class="action-pill primary" data-id="{{item.id}}" bindtap="openMembers">成员与权限</view>
+        <view wx:if="{{item.isOwner && !item.archived}}" class="action-pill" data-id="{{item.id}}" data-name="{{item.name}}" bindtap="renameLedger">改名</view>
+        <view wx:if="{{item.isOwner && !item.archived}}" class="action-pill danger" data-id="{{item.id}}" data-name="{{item.name}}" bindtap="archiveLedger">归档</view>
       </view>
     </view>
 
-    <view class="card link-card" bindtap="goInvites">
-      <view class="row">
-        <text class="link-label">收到的账本邀请</text>
+    <view wx:if="{{ledgers.length === 0}}" class="soft-card empty-wrap">
+      <empty-state title="还没有账本" sub="创建家庭账本，或让家人邀请你加入" actionText="创建账本" bind:action="goCreateLedger" />
+    </view>
+
+    <view class="soft-card invite-entry" bindtap="goInvites">
+      <view class="entry-row">
+        <view class="entry-row-main">
+          <text class="entry-row-title">收到的账本邀请</text>
+          <text class="entry-sub">家人邀请你加入的账本会出现在这里</text>
+        </view>
         <text class="chev">›</text>
       </view>
     </view>

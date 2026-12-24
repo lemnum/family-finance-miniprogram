@@ -1,1 +1,114 @@
-/* 类别与标签页共用 app.wxss 样式 */
+/* 类别与标签页私有布局（基础样式见 app.wxss） */
+
+.cat-head {
+  margin-bottom: 8rpx;
+}
+
+.cat-item,
+.tag-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+  padding: 20rpx 0;
+  border-bottom: 1rpx solid #f3f4f8;
+}
+
+.cat-item:last-child,
+.tag-item:last-child {
+  border-bottom: none;
+}
+
+.cat-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.cat-name-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10rpx;
+}
+
+.cat-dot {
+  flex: none;
+  width: 18rpx;
+  height: 18rpx;
+  border-radius: 50%;
+}
+
+.cat-name {
+  font-size: 29rpx;
+  color: #1f2329;
+  word-break: break-all;
+}
+
+.cat-ops {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10rpx;
+}
+
+.cat-ops .action-pill {
+  min-width: 116rpx;
+  padding: 0 20rpx;
+}
+
+.tag-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.tag-dot {
+  flex: none;
+  width: 18rpx;
+  height: 18rpx;
+  border-radius: 50%;
+}
+
+.tag-name {
+  font-size: 29rpx;
+  color: #1f2329;
+  word-break: break-all;
+}
+
+.inline-error {
+  padding: 40rpx 0;
+  text-align: center;
+}
+
+.inline-error .action-pill {
+  margin-top: 20rpx;
+}
+
+.form-top {
+  margin-top: 18rpx;
+}
+
+.sub-panel {
+  margin-top: 18rpx;
+  padding: 20rpx 22rpx 22rpx;
+  border-radius: 20rpx;
+  background: #f5f6fa;
+}
+
+.sub-panel-title {
+  margin-bottom: 14rpx;
+  font-size: 27rpx;
+  font-weight: 600;
+  color: #1f2329;
+}
+
+.sub-panel .form-field:last-of-type {
+  margin-bottom: 14rpx;
+}
+
+.sub-panel .btn {
+  margin-top: 14rpx;
+}

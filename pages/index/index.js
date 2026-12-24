@@ -1,11 +1,6 @@
 const api = require('../../utils/api')
 const fmt = require('../../utils/format')
-
-function roleTextOf(ledger) {
-  if (!ledger) return ''
-  if (ledger.isOwner) return '创建者'
-  return ledger.myRoleCode === 'auditor' ? '审计者' : '维护者'
-}
+const ledgerUtil = require('../../utils/ledger')
 
 function mapPending(p) {
   const today = fmt.today()
@@ -103,14 +98,8 @@ Page({
       this.setData({ meName: me.nickname || me.username || '' })
     }).catch(() => {})
     return api.ledgers().then((list) => {
-      const options = (list || []).map((l) => ({
-        id: l.id,
-        name: l.name,
-        memberCount: l.memberCount,
-        roleText: roleTextOf(l),
-        status: l.status
-      }))
-      if (!list || list.length === 0) {
+      const all = list || []
+      if (all.length === 0) {
         app.setLedger(null)
         this.ledgerId = ''
         this.lastHome = null
@@ -118,9 +107,10 @@ Page({
         this.setData({ hasLedger: false, loading: false, ledgerOptions: [], error: '' })
         return null
       }
-      const ledger = list.find((l) => l.id === app.globalData.ledgerId) || list[0]
+      const ledger = all.find((l) => l.id === app.globalData.ledgerId) || all[0]
       app.setLedger(ledger)
       this.ledgerId = ledger.id
+      const options = all.map((l) => ledgerUtil.row(l, ledger.id))
       const perms = ledger.permissions || []
       wx.setNavigationBarTitle({ title: ledger.name || '家庭记账' })
       this.setData({

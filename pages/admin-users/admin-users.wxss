@@ -3,7 +3,9 @@
 .user-row {
   display: flex;
   align-items: center;
-  padding: 24rpx 28rpx;
+  min-height: 104rpx;
+  padding: 20rpx 28rpx;
+  box-sizing: border-box;
 }
 
 .avatar {
@@ -33,7 +35,7 @@
   max-width: 320rpx;
   overflow: hidden;
   font-size: 29rpx;
-  color: #333333;
+  color: #1f2329;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -58,7 +60,7 @@
   margin-top: 8rpx;
   overflow: hidden;
   font-size: 22rpx;
-  color: #999999;
+  color: #8a8f99;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
