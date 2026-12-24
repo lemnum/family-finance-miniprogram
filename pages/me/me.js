@@ -172,6 +172,7 @@ Page({
   logout() {
     fmt.confirmThen('退出登录', '将清除本地登录态（token）。', () => {
       getApp().clearLogin()
+      getApp().markManualLogout()
       wx.reLaunch({ url: '/pages/login/login' })
     })
   }

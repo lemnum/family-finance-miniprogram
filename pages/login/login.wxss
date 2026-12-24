@@ -1,1 +1,220 @@
-/* 登录页样式复用 app.wxss 公共类 */
+/* 登录页样式：对齐 baby-growth 登录页结构，主色沿用家庭记账蓝 #3366ff */
+.login-page {
+  min-height: 100vh;
+  background: #ffffff;
+  box-sizing: border-box;
+  padding-bottom: 64rpx;
+}
+
+.lg-hero {
+  padding: 64rpx 48rpx 24rpx;
+}
+
+.lg-hero-title {
+  display: block;
+  font-size: 44rpx;
+  font-weight: 600;
+  color: #333333;
+}
+
+.lg-hero-sub {
+  display: block;
+  margin-top: 16rpx;
+  font-size: 24rpx;
+  line-height: 1.5;
+  color: #999999;
+}
+
+.lg-form {
+  padding: 24rpx 48rpx 16rpx;
+}
+
+.lg-field {
+  margin-bottom: 36rpx;
+}
+
+.lg-label {
+  display: block;
+  margin-bottom: 16rpx;
+  font-size: 26rpx;
+  color: #666666;
+}
+
+.lg-input {
+  width: 100%;
+  height: 92rpx;
+  padding: 0 24rpx;
+  border-radius: 16rpx;
+  background: #f5f6fa;
+  font-size: 30rpx;
+  color: #333333;
+  box-sizing: border-box;
+}
+
+.lg-placeholder {
+  color: #bbbbbb;
+}
+
+.lg-captcha-row {
+  display: flex;
+  align-items: center;
+}
+
+.lg-captcha-img {
+  flex: none;
+  margin-left: 20rpx;
+  width: 220rpx;
+  height: 92rpx;
+  border-radius: 16rpx;
+  background: #f5f6fa;
+}
+
+.lg-code-row {
+  display: flex;
+  align-items: center;
+}
+
+.lg-code-input {
+  flex: 1;
+}
+
+.lg-code-button {
+  flex: none;
+  margin-left: 20rpx;
+  padding: 0 24rpx;
+  height: 92rpx;
+  border-radius: 16rpx;
+  background: #eef2ff;
+  color: #3366ff;
+  font-size: 26rpx;
+  line-height: 92rpx;
+  white-space: nowrap;
+}
+
+.lg-code-button.disabled {
+  background: #f2f2f2;
+  color: #bbbbbb;
+}
+
+.lg-submit {
+  margin-top: 24rpx;
+  height: 96rpx;
+  border-radius: 48rpx;
+  background: #3366ff;
+  color: #ffffff;
+  font-size: 32rpx;
+  line-height: 96rpx;
+  text-align: center;
+  box-shadow: 0 8rpx 24rpx rgba(51, 102, 255, 0.25);
+}
+
+.lg-submit.disabled {
+  background: #a9bcff;
+  box-shadow: none;
+}
+
+/* 登录方式分段控件 */
+.lg-tabs {
+  display: flex;
+  margin: 8rpx 48rpx 8rpx;
+  padding: 6rpx;
+  border-radius: 16rpx;
+  background: #f5f6fa;
+}
+
+.lg-tab {
+  flex: 1;
+  height: 68rpx;
+  border-radius: 12rpx;
+  font-size: 27rpx;
+  line-height: 68rpx;
+  text-align: center;
+  color: #888888;
+}
+
+.lg-tab.active {
+  background: #ffffff;
+  color: #333333;
+  font-weight: 600;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.06);
+}
+
+/* 邀请码是 8 位字母数字，字距拉开一点更好抄 */
+.lg-invite-input {
+  letter-spacing: 8rpx;
+  font-size: 36rpx;
+  text-align: center;
+}
+
+/* 「用本微信直接进入」默认勾上：整块可点，不只点小方块 */
+.lg-check-row {
+  display: flex;
+  align-items: flex-start;
+  margin-top: 32rpx;
+  padding: 0 8rpx;
+}
+
+.lg-checkbox {
+  flex: none;
+  width: 36rpx;
+  height: 36rpx;
+  margin-top: 4rpx;
+  margin-right: 16rpx;
+  border: 2rpx solid #d8d8d8;
+  border-radius: 8rpx;
+  background: #ffffff;
+  font-size: 24rpx;
+  line-height: 36rpx;
+  text-align: center;
+  color: #ffffff;
+  box-sizing: border-box;
+}
+
+.lg-checkbox.checked {
+  border-color: #3366ff;
+  background: #3366ff;
+}
+
+.lg-check-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.lg-check-title {
+  font-size: 27rpx;
+  line-height: 1.4;
+  color: #333333;
+}
+
+.lg-check-sub {
+  margin-top: 4rpx;
+  font-size: 22rpx;
+  line-height: 1.5;
+  color: #aaaaaa;
+}
+
+.lg-alt-entry {
+  margin-top: 32rpx;
+  font-size: 26rpx;
+  color: #3366ff;
+  text-align: center;
+}
+
+.lg-footer-note {
+  margin-top: 40rpx;
+  font-size: 22rpx;
+  line-height: 1.6;
+  color: #bbbbbb;
+  text-align: center;
+}
+
+.lg-error {
+  margin: 12rpx 48rpx 0;
+  padding: 16rpx 20rpx;
+  border-radius: 12rpx;
+  background: #fff0f0;
+  color: #e5484d;
+  font-size: 24rpx;
+  line-height: 1.5;
+}

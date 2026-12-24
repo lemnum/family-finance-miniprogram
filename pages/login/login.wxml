@@ -1,62 +1,149 @@
-<view class="page">
-  <view class="card">
-    <view class="title">家庭记账</view>
-    <view class="muted" style="margin-top: 8rpx;">请先登录，或使用邀请码开通账号</view>
+<view class="login-page">
+  <view class="lg-hero">
+    <text class="lg-hero-title">{{mode === 'password' ? '账号密码登录' : (mode === 'invite' ? '输入邀请码' : '手机号登录')}}</text>
+    <text class="lg-hero-sub">{{mode === 'password' ? '换了手机、或想在别的设备上登录时用' : (mode === 'invite' ? '管理员发来的 8 位码，一个码只能进一个人' : '管理员按你的手机号发过邀请，就能用这个号进入；已有账号直接登录')}}</text>
   </view>
 
-  <view class="card">
-    <view class="chips">
-      <view class="chip {{mode === 'password' ? 'active' : ''}}" data-mode="password" bindtap="switchMode">密码登录</view>
-      <view class="chip {{mode === 'sms' ? 'active' : ''}}" data-mode="sms" bindtap="switchMode">验证码登录</view>
-      <view class="chip {{mode === 'invite' ? 'active' : ''}}" data-mode="invite" bindtap="switchMode">邀请码开通</view>
+  <view class="lg-tabs">
+    <view class="lg-tab {{mode === 'phone' ? 'active' : ''}}" data-mode="phone" bindtap="switchMode">手机号</view>
+    <view class="lg-tab {{mode === 'password' ? 'active' : ''}}" data-mode="password" bindtap="switchMode">账号密码</view>
+    <view class="lg-tab {{mode === 'invite' ? 'active' : ''}}" data-mode="invite" bindtap="switchMode">邀请码</view>
+  </view>
+
+  <!-- ---------- 手机号（默认） ---------- -->
+  <view wx:if="{{mode === 'phone'}}" class="lg-form">
+    <view class="lg-field">
+      <text class="lg-label">手机号</text>
+      <input
+        class="lg-input"
+        type="number"
+        maxlength="11"
+        placeholder="请输入 11 位手机号"
+        placeholder-class="lg-placeholder"
+        value="{{phone}}"
+        data-field="phone"
+        bindinput="onInput"
+      />
     </view>
 
-    <block wx:if="{{mode === 'password'}}">
-      <view class="field" style="margin-top: 18rpx;">
-        <view class="label">用户名</view>
-        <input class="input" placeholder="admin" value="{{username}}" data-field="username" bindinput="onInput" />
+    <view class="lg-field">
+      <text class="lg-label">图形验证码（点击图片刷新）</text>
+      <view class="lg-captcha-row">
+        <input
+          class="lg-input lg-code-input"
+          maxlength="8"
+          placeholder="请输入图中字符"
+          placeholder-class="lg-placeholder"
+          value="{{captchaCode}}"
+          data-field="captchaCode"
+          bindinput="onInput"
+        />
+        <image
+          wx:if="{{captchaImage}}"
+          class="lg-captcha-img"
+          src="{{captchaImage}}"
+          mode="aspectFit"
+          bindtap="loadCaptcha"
+        />
       </view>
-      <view class="field">
-        <view class="label">密码</view>
-        <input class="input" password placeholder="请输入密码" value="{{password}}" data-field="password" bindinput="onInput" />
-      </view>
-      <view class="btn" bindtap="doPasswordLogin" disabled="{{busy}}">{{busy ? '登录中…' : '登录'}}</view>
-    </block>
+    </view>
 
-    <block wx:if="{{mode === 'sms'}}">
-      <view class="field" style="margin-top: 18rpx;">
-        <view class="label">手机号（11 位）</view>
-        <input class="input" type="number" maxlength="11" placeholder="13800138000" value="{{phone}}" data-field="phone" bindinput="onInput" />
-      </view>
-      <view class="field">
-        <view class="label">图形验证码（点击图片刷新）</view>
-        <view class="row">
-          <input class="input" style="flex: 1; margin-right: 12rpx;" maxlength="8" placeholder="请输入图中字符" value="{{captchaCode}}" data-field="captchaCode" bindinput="onInput" />
-          <image wx:if="{{captchaImage}}" src="{{captchaImage}}" mode="aspectFit" style="width: 220rpx; height: 84rpx; background: #f5f6fa; border-radius: 10rpx;" bindtap="loadCaptcha" />
+    <view class="lg-field">
+      <text class="lg-label">短信验证码</text>
+      <view class="lg-code-row">
+        <input
+          class="lg-input lg-code-input"
+          type="number"
+          maxlength="6"
+          placeholder="6 位数字"
+          placeholder-class="lg-placeholder"
+          value="{{smsCode}}"
+          data-field="smsCode"
+          bindinput="onInput"
+        />
+        <view class="lg-code-button {{counting > 0 || sending ? 'disabled' : ''}}" bindtap="doSendCode">
+          {{counting > 0 ? counting + 's 后重发' : (sending ? '发送中…' : '获取验证码')}}
         </view>
       </view>
-      <view class="btn ghost" bindtap="sendSmsCode" disabled="{{busy}}">{{busy ? '发送中…' : '发送短信验证码'}}</view>
-      <view class="field" style="margin-top: 20rpx;">
-        <view class="label">短信验证码（6 位）</view>
-        <input class="input" type="number" maxlength="6" placeholder="123456" value="{{smsCode}}" data-field="smsCode" bindinput="onInput" />
-      </view>
-      <view class="btn" bindtap="doSmsLogin" disabled="{{busy}}">{{busy ? '登录中…' : '验证码登录'}}</view>
-      <view class="muted" style="margin-top: 10rpx;">未注册手机号需有可用的注册邀请（由管理员生成）；已有手机号凭证可直接登录。</view>
-    </block>
+    </view>
 
-    <block wx:if="{{mode === 'invite'}}">
-      <view class="field" style="margin-top: 18rpx;">
-        <view class="label">注册邀请码（8 位）</view>
-        <input class="input" placeholder="例如 ABCD2345" value="{{inviteCode}}" data-field="inviteCode" bindinput="onInput" />
-      </view>
-      <view class="btn" bindtap="doRedeem" disabled="{{busy}}">{{busy ? '兑换中…' : '兑换并登录'}}</view>
-    </block>
+    <view class="lg-submit {{busy ? 'disabled' : ''}}" bindtap="onSubmit">{{busy ? '登录中…' : '登录'}}</view>
 
-    <view class="error" wx:if="{{error}}">{{error}}</view>
+    <!-- 默认勾选：手机号登录后把当前微信绑到该账号上，下次打开直接进 -->
+    <view class="lg-check-row" bindtap="onToggleBindWechat">
+      <view class="lg-checkbox {{bindWechat ? 'checked' : ''}}">{{bindWechat ? '✓' : ''}}</view>
+      <view class="lg-check-text">
+        <text class="lg-check-title">用本微信直接进入</text>
+        <text class="lg-check-sub">登录后把当前微信绑定到这个手机号的账号上，下次打开自动登录；不勾则只用手机号登录，不改变微信绑定关系。</text>
+      </view>
+    </view>
+
+    <view class="lg-footer-note">
+      未注册手机号需有可用的注册邀请（由管理员生成）；已有账号可直接用验证码登录。
+    </view>
   </view>
 
-  <view class="card">
-    <view class="btn ghost" bindtap="doSilentLogin" disabled="{{busy}}">微信一键登录（静默）</view>
-    <view class="muted" style="margin-top: 12rpx;">若微信一键登录不可用，可使用密码或验证码登录。</view>
+  <!-- ---------- 账号密码 ---------- -->
+  <view wx:if="{{mode === 'password'}}" class="lg-form">
+    <view class="lg-field">
+      <text class="lg-label">用户名</text>
+      <input
+        class="lg-input"
+        maxlength="20"
+        placeholder="请输入用户名"
+        placeholder-class="lg-placeholder"
+        value="{{username}}"
+        data-field="username"
+        bindinput="onInput"
+      />
+    </view>
+
+    <view class="lg-field">
+      <text class="lg-label">密码</text>
+      <input
+        class="lg-input"
+        password="{{true}}"
+        maxlength="64"
+        placeholder="请输入密码"
+        placeholder-class="lg-placeholder"
+        value="{{password}}"
+        data-field="password"
+        bindinput="onInput"
+      />
+    </view>
+
+    <view class="lg-submit {{busy ? 'disabled' : ''}}" bindtap="doPasswordLogin">{{busy ? '登录中…' : '登录'}}</view>
+
+    <view class="lg-footer-note">
+      密码连续输错会触发限流；忘了密码请联系管理员。
+    </view>
+  </view>
+
+  <!-- ---------- 邀请码 ---------- -->
+  <view wx:if="{{mode === 'invite'}}" class="lg-form">
+    <view class="lg-field">
+      <text class="lg-label">邀请码</text>
+      <input
+        class="lg-input lg-invite-input"
+        maxlength="8"
+        placeholder="8 位字母和数字"
+        placeholder-class="lg-placeholder"
+        value="{{inviteCode}}"
+        data-field="inviteCode"
+        bindinput="onInput"
+      />
+    </view>
+
+    <view class="lg-submit {{busy ? 'disabled' : ''}}" bindtap="doRedeem">{{busy ? '兑换中…' : '进入'}}</view>
+
+    <view class="lg-footer-note">
+      没有码？让管理员按你的手机号发一条邀请，就能用手机号直接进。
+    </view>
+  </view>
+
+  <view class="lg-error" wx:if="{{error}}">{{error}}</view>
+
+  <view wx:if="{{showWechatEntry}}" class="lg-form" style="padding-top: 0;">
+    <view class="lg-alt-entry" bindtap="doSilentLogin">用本微信直接进入</view>
   </view>
 </view>

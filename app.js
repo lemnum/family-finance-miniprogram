@@ -7,7 +7,9 @@ App({
     token: '',
     me: null,
     ledgerId: '',
-    ledger: null
+    ledger: null,
+    /** 用户主动退出登录：登录页据此停在表单，不自动静默登录 */
+    manualLogout: false
   },
   onLaunch() {
     // 清掉旧版本可能残留的自定义服务地址，统一走线上域名
@@ -15,12 +17,19 @@ App({
     this.globalData.token = wx.getStorageSync('token') || ''
     this.globalData.me = wx.getStorageSync('me') || null
     this.globalData.ledgerId = wx.getStorageSync('currentLedgerId') || ''
+    this.globalData.manualLogout = !!wx.getStorageSync('manualLogout')
   },
   setLogin(token, me) {
     this.globalData.token = token
     this.globalData.me = me
+    this.globalData.manualLogout = false
+    wx.removeStorageSync('manualLogout')
     wx.setStorageSync('token', token)
     wx.setStorageSync('me', me || null)
+  },
+  markManualLogout() {
+    this.globalData.manualLogout = true
+    wx.setStorageSync('manualLogout', 1)
   },
   clearLogin() {
     this.globalData.token = ''
