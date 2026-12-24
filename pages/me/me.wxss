@@ -196,6 +196,22 @@
   margin: 0;
 }
 
+/* 与 group-row 视觉一致：重置 button 默认边框、背景与内边距 */
+.share-button {
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  font-size: inherit;
+  line-height: 1.4;
+  text-align: left;
+}
+
+.share-button::after {
+  border: 0;
+}
+
 /* ------------------------------------------------------------------ 管理员入口 */
 
 .admin-entry {

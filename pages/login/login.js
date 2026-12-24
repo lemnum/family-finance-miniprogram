@@ -1,4 +1,5 @@
 const api = require('../../utils/api')
+const share = require('../../utils/share')
 
 const RESEND_SECONDS = 60
 const INVITE_CODE_LENGTH = 8
@@ -43,6 +44,11 @@ Page({
   /** 静默登录票据：只在服务端下发时持有；过期（2006）后重新获取 */
   ticket: '',
   timer: null,
+
+  /** 右上角「··· → 转发给朋友」：把小程序推荐给朋友，卡片固定指向登录页 */
+  onShareAppMessage() {
+    return share.appShareMessage()
+  },
 
   onLoad() {
     const app = getApp()

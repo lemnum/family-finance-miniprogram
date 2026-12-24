@@ -1,5 +1,6 @@
 const api = require('../../utils/api')
 const fmt = require('../../utils/format')
+const share = require('../../utils/share')
 
 function firstChar(text) {
   const s = String(text || '').trim()
@@ -29,6 +30,11 @@ Page({
     current: null,
 
     pendingCount: 0
+  },
+
+  /** 右上角「··· → 转发给朋友」与「推荐给朋友」按钮共用的转发卡片 */
+  onShareAppMessage() {
+    return share.appShareMessage()
   },
 
   onShow() {

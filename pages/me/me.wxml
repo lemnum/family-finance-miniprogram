@@ -121,6 +121,12 @@
         <text class="row-value">偏好 · 关于</text>
         <text class="chev">›</text>
       </view>
+      <view class="divider"></view>
+      <button class="group-row share-button" open-type="share">
+        <text class="row-label">推荐给朋友</text>
+        <text class="row-value">分享小程序</text>
+        <text class="chev">›</text>
+      </button>
     </view>
 
     <!-- 协议 -->
