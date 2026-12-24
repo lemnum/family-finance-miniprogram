@@ -223,7 +223,7 @@ Page({
         })
         wx.showToast({ title: '验证码已发送', icon: 'none' })
         this.startCountdown(res.resendAfterSec || RESEND_SECONDS)
-        this.loadCaptcha()
+        // 图形验证码校验通过后仍有效：不自动换图、不清空输入，只有手点图片才刷新
       } catch (err) {
         if (err.code === 2006) {
           this.ticket = ''
@@ -236,10 +236,11 @@ Page({
           wx.showModal({ title: '无法发送验证码', content: err.message || '账号不可用', showCancel: false })
         } else if (err.code === 2007) {
           this.setData({ error: '图形验证码错误或已过期，请重新输入' })
+          this.loadCaptcha()
         } else {
           this.setData({ error: err.message || '验证码发送失败' })
         }
-        this.loadCaptcha()
+        // 其他失败（未受邀、频控、短信通道异常等）不消耗图形验证码，保留当前图与输入
       } finally {
         this.setData({ sending: false })
       }
