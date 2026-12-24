@@ -1,4 +1,9 @@
 {
   "navigationBarTitleText": "家庭记账",
-  "usingComponents": {}
+  "enablePullDownRefresh": true,
+  "usingComponents": {
+    "sheet": "/components/sheet/sheet",
+    "empty-state": "/components/empty-state/empty-state",
+    "record-row": "/components/record-row/record-row"
+  }
 }

@@ -39,6 +39,14 @@ Page({
     canWrite: false,
     archived: false,
     plans: [],
+    visiblePlans: [],
+    statusFilter: 'active',
+    statusTabs: [
+      { value: 'active', label: '进行中' },
+      { value: 'paused', label: '已暂停' },
+      { value: 'ended', label: '已结束' },
+      { value: 'all', label: '全部' }
+    ],
     showCreate: false,
     directionLabels: ['支出计划', '收入计划'],
     directionIndex: 0,
@@ -146,9 +154,24 @@ Page({
         canResume: p.status === 'paused',
         canEnd: p.status !== 'ended'
       }))
-      this.setData({ plans: rows, error: '' })
+      const visiblePlans = this.filterPlans(rows, this.data.statusFilter)
+      this.setData({ plans: rows, visiblePlans, error: '' })
       this.loadPendingHistory()
     }).catch((err) => this.setData({ error: err.message || '加载失败' }))
+  },
+
+  filterPlans(rows, filter) {
+    if (!filter || filter === 'all') return rows || []
+    return (rows || []).filter((r) => r.status === filter)
+  },
+
+  switchStatus(e) {
+    const status = e.currentTarget.dataset.status
+    if (status === this.data.statusFilter) return
+    this.setData({
+      statusFilter: status,
+      visiblePlans: this.filterPlans(this.data.plans, status)
+    })
   },
   loadPendingHistory() {
     api.pendings(this.data.ledgerId, { status: this.data.pendingFilter }).then((list) => {
@@ -176,6 +199,14 @@ Page({
         planDetail: {
           id: p.id,
           name: p.name,
+          status: p.status,
+          canPause: p.status === 'active',
+          canResume: p.status === 'paused',
+          canEnd: p.status !== 'ended',
+          hasPeriodNo: p.periodNo !== null && p.periodNo !== undefined,
+          periodNo: p.periodNo,
+          occurrenceNo: p.occurrenceNo,
+          pending: cur,
           directionText: p.direction === 'income' ? '收入计划' : '支出计划',
           periodText: fmt.PERIOD_LABEL[p.period] || p.period,
           statusText: fmt.PLAN_STATUS_LABEL[p.status] || p.status,
@@ -194,8 +225,73 @@ Page({
       })
     }).catch(fmt.toastError)
   },
+
   closePlanDetail() {
     this.setData({ planDetail: null })
+  },
+
+  detailConfirmPending() {
+    const pd = this.data.planDetail
+    if (!pd || !pd.pending) return
+    this.setData({ planDetail: null })
+    this.confirmPending({ currentTarget: { dataset: { id: pd.pending.id } } })
+  },
+
+  detailEditPending() {
+    const pd = this.data.planDetail
+    if (!pd || !pd.pending) return
+    this.setData({ planDetail: null })
+    this.editPending({ currentTarget: { dataset: { id: pd.pending.id, label: pd.name + ' ' + pd.pending.periodText } } })
+  },
+
+  detailSkipPending() {
+    const pd = this.data.planDetail
+    if (!pd || !pd.pending) return
+    this.setData({ planDetail: null })
+    this.skipPending({ currentTarget: { dataset: { id: pd.pending.id } } })
+  },
+
+  detailPause() {
+    const pd = this.data.planDetail
+    if (!pd) return
+    this.setData({ planDetail: null })
+    this.pausePlan({ currentTarget: { dataset: { id: pd.id } } })
+  },
+
+  detailResume() {
+    const pd = this.data.planDetail
+    if (!pd) return
+    this.setData({ planDetail: null })
+    this.resumePlan({ currentTarget: { dataset: { id: pd.id } } })
+  },
+
+  detailEnd() {
+    const pd = this.data.planDetail
+    if (!pd) return
+    this.setData({ planDetail: null })
+    this.endPlan({ currentTarget: { dataset: { id: pd.id } } })
+  },
+
+  detailOpenPresets() {
+    const pd = this.data.planDetail
+    if (!pd) return
+    this.setData({ planDetail: null })
+    this.openPresets({ currentTarget: { dataset: { id: pd.id, name: pd.name, hasPeriodNo: pd.hasPeriodNo } } })
+  },
+
+  detailCorrectCursor() {
+    const pd = this.data.planDetail
+    if (!pd) return
+    this.setData({ planDetail: null })
+    this.correctCursor({
+      currentTarget: {
+        dataset: {
+          id: pd.id,
+          value: pd.hasPeriodNo ? pd.periodNo : pd.occurrenceNo,
+          hasPeriodno: pd.hasPeriodNo
+        }
+      }
+    })
   },
   toggleCreate() {
     this.setData({
@@ -207,6 +303,10 @@ Page({
       }
     })
   },
+  closeCreate() {
+    this.setData({ showCreate: false, error: '' })
+  },
+
   onFormInput(e) {
     this.setData({ ['form.' + e.currentTarget.dataset.key]: e.detail.value, error: '' })
   },

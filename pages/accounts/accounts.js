@@ -9,8 +9,18 @@ const LIAB_MODE_LABELS = ['存量贷款（登记期初负债）', '新借入（�
 
 /**
  * 资产账户页：账户 / 资产 / 负债 三个标签共用一页，
- * 首页与「我的」的不同入口通过 ?tab=account|asset|liability 指定默认标签。
+ * V2：顶部净资产总览卡 + 分组小计 + 行点击底部 sheet 操作。
  */
+function daysUntil(dateStr) {
+  if (!dateStr) return null
+  const p = String(dateStr).split('-')
+  if (p.length !== 3) return null
+  const target = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]))
+  const now = new Date()
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
+  return Math.round((target.getTime() - today.getTime()) / 86400000)
+}
+
 Page({
   data: {
     tab: 'account',
@@ -21,8 +31,26 @@ Page({
     canLiability: false,
     today: fmt.today(),
 
+    // 总览
+    netWorthText: '0.00',
+    netWorthNeg: false,
+    accountTotalText: '0.00',
+    assetTotalText: '0.00',
+    liabTotalText: '0.00',
+
+    // 行操作 sheet
+    showAccountSheet: false,
+    sheetAccount: null,
+    showAssetSheet: false,
+    sheetAsset: null,
+    showLiabSheet: false,
+    sheetLiab: null,
+    showOpeningSheet: false,
+
     // ---------- 账户 ----------
     accounts: [],
+    accountGroups: [],
+    accountSummaryText: '',
     showCreate: false,
     typeLabels: TYPES.map((t) => fmt.ACCOUNT_TYPE_LABEL[t]),
     typeIndex: 0,
@@ -34,6 +62,7 @@ Page({
 
     // ---------- 资产 ----------
     assets: [],
+    assetSummaryText: '',
     activeAccounts: [],
     accountLabels: [],
     accountIds: [],
@@ -58,6 +87,7 @@ Page({
 
     // ---------- 负债 ----------
     liabRows: [],
+    liabSummaryText: '',
     liabShowCreate: false,
     liabTypeLabels: LIAB_TYPES.map((t) => fmt.LIABILITY_TYPE_LABEL[t]),
     liabTypeIndex: 0,
@@ -132,6 +162,30 @@ Page({
     }
   },
 
+  loadOverview() {
+    const id = this.data.ledgerId
+    if (!id) return
+    Promise.all([
+      api.accounts(id).catch(() => []),
+      api.assets(id, {}).catch(() => []),
+      api.liabilities(id, 'all').catch(() => [])
+    ]).then(([accs, asts, liabs]) => {
+      const accTotal = (accs || []).filter((a) => a.status === 'active').reduce((s, a) => s + Number(a.balance || 0), 0)
+      const astTotal = (asts || [])
+        .filter((a) => a.status === 'holding' || a.status === 'matured')
+        .reduce((s, a) => s + Number(a.remainingCost || 0), 0)
+      const liabTotal = (liabs || []).filter((l) => l.status === 'active').reduce((s, l) => s + Number(l.remainingPrincipal || 0), 0)
+      const net = accTotal + astTotal - liabTotal
+      this.setData({
+        netWorthText: fmt.money(net),
+        netWorthNeg: net < 0,
+        accountTotalText: fmt.money(accTotal),
+        assetTotalText: fmt.money(astTotal),
+        liabTotalText: fmt.money(liabTotal)
+      })
+    }).catch(() => {})
+  },
+
   loadOptions(needCategories, needMembers) {
     const ledgerId = this.data.ledgerId
     const tasks = [api.accounts(ledgerId)]
@@ -169,22 +223,93 @@ Page({
       const rows = (list || []).map((a) => ({
         id: a.id,
         name: a.name,
+        type: a.type,
         typeText: fmt.ACCOUNT_TYPE_LABEL[a.type] || a.type,
         tailNo: a.tailNo || '',
-        balanceText: fmt.fenToYuan(a.balance),
+        balance: Number(a.balance || 0),
+        balanceText: fmt.money(a.balance),
+        balanceAbsText: fmt.money(Math.abs(Number(a.balance || 0))),
         negative: Number(a.balance) < 0,
         status: a.status,
-        statusText: a.status === 'active' ? '启用' : (a.status === 'disabled' ? '禁用' : '已删除'),
-        creditLimitText: a.creditLimit === null || a.creditLimit === undefined ? '' : fmt.fenToYuan(a.creditLimit),
+        statusText: a.status === 'active' ? '启用' : (a.status === 'disabled' ? '已禁用' : '已删除'),
+        creditLimitText: a.creditLimit === null || a.creditLimit === undefined ? '' : fmt.money(a.creditLimit),
         hasOpening: a.hasOpening,
         remark: a.remark || ''
+      })).filter((r) => r.status !== 'deleted')
+      const map = {}
+      rows.forEach((r) => {
+        if (!map[r.typeText]) map[r.typeText] = []
+        map[r.typeText].push(r)
+      })
+      const accountGroups = Object.keys(map).map((k) => ({
+        typeText: k,
+        totalText: fmt.money(map[k].reduce((s, r) => s + r.balance, 0)),
+        items: map[k]
       }))
-      this.setData({ accounts: rows, error: '' })
+      const activeRows = rows.filter((r) => r.status === 'active')
+      this.setData({
+        accounts: rows,
+        accountGroups,
+        accountSummaryText: activeRows.length > 0
+          ? activeRows.length + ' 个启用账户 · 合计 ¥' + fmt.money(activeRows.reduce((s, r) => s + r.balance, 0))
+          : '暂无启用账户',
+        error: ''
+      })
+      this.loadOverview()
     }).catch((err) => this.setData({ error: err.message || '加载失败' }))
   },
 
   toggleCreate() {
     this.setData({ showCreate: !this.data.showCreate, error: '' })
+  },
+
+  closeCreate() {
+    this.setData({ showCreate: false, error: '' })
+  },
+
+  openAccountSheet(e) {
+    const id = e.currentTarget.dataset.id
+    const item = (this.data.accounts || []).find((a) => a.id === id)
+    if (!item) return
+    this.setData({ showAccountSheet: true, sheetAccount: item, error: '' })
+  },
+
+  closeAccountSheet() {
+    this.setData({ showAccountSheet: false })
+  },
+
+  sheetAccountRecords() {
+    const a = this.data.sheetAccount
+    if (!a) return
+    this.setData({ showAccountSheet: false })
+    wx.navigateTo({ url: '/pages/records/records?accountId=' + a.id })
+  },
+
+  sheetAccountOpening() {
+    const a = this.data.sheetAccount
+    if (!a) return
+    this.beginOpening(a.id, a.name)
+  },
+
+  sheetAccountEdit() {
+    const a = this.data.sheetAccount
+    if (!a) return
+    this.setData({ showAccountSheet: false })
+    this.startEdit({ currentTarget: { dataset: { id: a.id } } })
+  },
+
+  sheetAccountToggleStatus() {
+    const a = this.data.sheetAccount
+    if (!a) return
+    this.setData({ showAccountSheet: false })
+    this.toggleStatus({ currentTarget: { dataset: { id: a.id, status: a.status } } })
+  },
+
+  sheetAccountRemove() {
+    const a = this.data.sheetAccount
+    if (!a) return
+    this.setData({ showAccountSheet: false })
+    this.removeAccount({ currentTarget: { dataset: { id: a.id, name: a.name } } })
   },
 
   onFormInput(e) {
@@ -255,16 +380,23 @@ Page({
   },
 
   startOpening(e) {
-    const id = e.currentTarget.dataset.id
-    const name = e.currentTarget.dataset.name
+    this.beginOpening(e.currentTarget.dataset.id, e.currentTarget.dataset.name)
+  },
+
+  beginOpening(id, name) {
     this.setData({
+      showAccountSheet: false,
+      showOpeningSheet: true,
       opening: { accountId: id, accountName: name, amount: '', businessDate: fmt.today() },
       error: ''
     })
   },
 
   cancelOpening() {
-    this.setData({ opening: { accountId: '', accountName: '', amount: '', businessDate: fmt.today() } })
+    this.setData({
+      showOpeningSheet: false,
+      opening: { accountId: '', accountName: '', amount: '', businessDate: fmt.today() }
+    })
   },
 
   onOpeningValue(e) {
@@ -382,29 +514,109 @@ Page({
 
   loadAssets() {
     api.assets(this.data.ledgerId, {}).then((list) => {
-      const rows = (list || []).map((a) => ({
-        id: a.id,
-        name: a.name,
-        assetType: a.assetType,
-        accountId: a.accountId,
-        typeText: fmt.ASSET_TYPE_LABEL[a.assetType] || a.assetType,
-        code: a.code || '',
-        costText: fmt.fenToYuan(a.costAmount),
-        remainingCostText: fmt.fenToYuan(a.remainingCost),
-        totalUnits: a.totalUnits,
-        remainingUnits: a.remainingUnits,
-        unitLabel: a.unitLabel || '份',
-        status: a.status,
-        statusText: fmt.ASSET_STATUS_LABEL[a.status] || a.status,
-        excludeFromNetWorth: !!a.excludeFromNetWorth,
-        accountName: (this.data.activeAccounts.find((x) => x.id === a.accountId) || {}).name || '',
-        startDate: a.startDate || '',
-        endDate: a.endDate || '',
-        expectedReturnText: a.expectedReturn === null || a.expectedReturn === undefined ? '' : fmt.fenToYuan(a.expectedReturn),
-        remark: a.remark || ''
-      }))
-      this.setData({ assets: rows, assetError: '' })
+      const rows = (list || []).map((a) => {
+        let maturityWarn = ''
+        let maturityClass = ''
+        if (a.status === 'holding' && a.endDate) {
+          const diff = daysUntil(a.endDate)
+          if (diff !== null) {
+            if (diff < 0) {
+              maturityWarn = '已到期'
+              maturityClass = 'danger'
+            } else if (diff <= 7) {
+              maturityWarn = diff === 0 ? '今天到期' : diff + ' 天后到期'
+              maturityClass = 'warn'
+            }
+          }
+        }
+        const remainingUnits = Number(a.remainingUnits || 0)
+        const totalUnits = Number(a.totalUnits || 0)
+        const remainPercent = totalUnits > 0 ? Math.round((remainingUnits / totalUnits) * 100) : 0
+        const rawStatus = a.status
+        const isActiveStatus = rawStatus === 'holding' || rawStatus === 'matured'
+        return {
+          id: a.id,
+          name: a.name,
+          assetType: a.assetType,
+          accountId: a.accountId,
+          typeText: fmt.ASSET_TYPE_LABEL[a.assetType] || a.assetType,
+          code: a.code || '',
+          cost: Number(a.costAmount || 0),
+          costText: fmt.money(a.costAmount),
+          remainingCost: Number(a.remainingCost || 0),
+          remainingCostText: fmt.money(a.remainingCost),
+          totalUnits,
+          remainingUnits,
+          remainPercent,
+          isActiveStatus,
+          unitLabel: a.unitLabel || '份',
+          status: a.status,
+          statusText: fmt.ASSET_STATUS_LABEL[a.status] || a.status,
+          excludeFromNetWorth: !!a.excludeFromNetWorth,
+          accountName: (this.data.activeAccounts.find((x) => x.id === a.accountId) || {}).name || '',
+          startDate: a.startDate || '',
+          endDate: a.endDate || '',
+          maturityWarn,
+          maturityClass,
+          expectedReturnText: a.expectedReturn === null || a.expectedReturn === undefined ? '' : fmt.fenToYuan(a.expectedReturn),
+          remark: a.remark || ''
+        }
+      })
+      const active = rows.filter((r) => r.isActiveStatus)
+      const totalRemaining = active.reduce((s, r) => s + r.remainingCost, 0)
+      this.setData({
+        assets: rows,
+        assetSummaryText: active.length > 0
+          ? active.length + ' 项持仓 · 剩余成本 ¥' + fmt.money(totalRemaining)
+          : '暂无持仓资产',
+        assetError: ''
+      })
+      this.loadOverview()
     }).catch((err) => this.setData({ assetError: err.message || '加载失败' }))
+  },
+
+  cancelAssetCreate() {
+    this.setData({ assetShowCreate: false, assetError: '' })
+  },
+
+  openAssetSheet(e) {
+    const id = e.currentTarget.dataset.id
+    const item = (this.data.assets || []).find((a) => a.id === id)
+    if (!item) return
+    this.setData({ showAssetSheet: true, sheetAsset: item, assetError: '' })
+  },
+
+  closeAssetSheet() {
+    this.setData({ showAssetSheet: false })
+  },
+
+  sheetAssetExtract() {
+    const a = this.data.sheetAsset
+    if (!a) return
+    this.setData({ showAssetSheet: false })
+    this.startAssetExtract({ currentTarget: { dataset: { id: a.id, accountId: a.accountId } } })
+  },
+
+  sheetAssetEdit() {
+    const a = this.data.sheetAsset
+    if (!a) return
+    this.setData({ showAssetSheet: false })
+    this.startAssetEdit({ currentTarget: { dataset: { id: a.id } } })
+  },
+
+  sheetAssetExclude() {
+    const a = this.data.sheetAsset
+    if (!a) return
+    this.setData({ showAssetSheet: false })
+    this.toggleAssetExclude({ currentTarget: { dataset: { id: a.id, value: a.excludeFromNetWorth } } })
+  },
+
+  sheetAssetStatus(e) {
+    const a = this.data.sheetAsset
+    if (!a) return
+    const status = e.currentTarget.dataset.status
+    this.setData({ showAssetSheet: false })
+    this.changeAssetStatus({ currentTarget: { dataset: { id: a.id, status } } })
   },
 
   assetToggleCreate() {
@@ -629,21 +841,85 @@ Page({
 
   loadLiabilities() {
     api.liabilities(this.data.ledgerId, 'all').then((list) => {
-      const rows = (list || []).map((l) => ({
-        id: l.id,
-        name: l.name,
-        typeText: fmt.LIABILITY_TYPE_LABEL[l.liabilityType] || l.liabilityType,
-        initialText: fmt.fenToYuan(l.initialPrincipal),
-        remainingText: fmt.fenToYuan(l.remainingPrincipal),
-        remaining: l.remainingPrincipal,
-        status: l.status,
-        statusText: l.status === 'settled' ? '已结清' : '进行中',
-        startDate: l.startDate || '',
-        endDate: l.endDate || '',
-        remark: l.remark || ''
-      }))
-      this.setData({ liabRows: rows, liabError: '' })
+      const rows = (list || []).map((l) => {
+        const initial = Number(l.initialPrincipal || 0)
+        const remaining = Number(l.remainingPrincipal || 0)
+        const repaidPercent = initial > 0 ? Math.max(0, Math.min(100, Math.round(((initial - remaining) / initial) * 100))) : 0
+        let dueWarn = ''
+        let dueClass = ''
+        if (l.status === 'active' && l.endDate) {
+          const diff = daysUntil(l.endDate)
+          if (diff !== null) {
+            if (diff < 0) { dueWarn = '已到期'; dueClass = 'danger' }
+            else if (diff <= 7) { dueWarn = diff === 0 ? '今天到期' : diff + ' 天后到期'; dueClass = 'warn' }
+          }
+        }
+        return {
+          id: l.id,
+          name: l.name,
+          liabilityType: l.liabilityType,
+          typeText: fmt.LIABILITY_TYPE_LABEL[l.liabilityType] || l.liabilityType,
+          initial,
+          remaining,
+          initialText: fmt.money(l.initialPrincipal),
+          remainingText: fmt.money(l.remainingPrincipal),
+          repaidPercent,
+          status: l.status,
+          statusText: l.status === 'settled' ? '已结清' : '进行中',
+          startDate: l.startDate || '',
+          endDate: l.endDate || '',
+          dueWarn,
+          dueClass,
+          remark: l.remark || ''
+        }
+      })
+      const active = rows.filter((r) => r.status === 'active')
+      const totalRemaining = active.reduce((s, r) => s + r.remaining, 0)
+      this.setData({
+        liabRows: rows,
+        liabSummaryText: active.length > 0
+          ? active.length + ' 笔进行中 · 剩余本金 ¥' + fmt.money(totalRemaining)
+          : '暂无进行中的负债',
+        liabError: ''
+      })
+      this.loadOverview()
     }).catch((err) => this.setData({ liabError: err.message || '加载失败' }))
+  },
+
+  cancelLiabCreate() {
+    this.setData({ liabShowCreate: false, liabError: '' })
+  },
+
+  openLiabSheet(e) {
+    const id = e.currentTarget.dataset.id
+    const item = (this.data.liabRows || []).find((l) => l.id === id)
+    if (!item) return
+    this.setData({ showLiabSheet: true, sheetLiab: item, liabError: '' })
+  },
+
+  closeLiabSheet() {
+    this.setData({ showLiabSheet: false })
+  },
+
+  sheetLiabRepay() {
+    const l = this.data.sheetLiab
+    if (!l) return
+    this.setData({ showLiabSheet: false })
+    this.goLiabRepay({ currentTarget: { dataset: { id: l.id } } })
+  },
+
+  sheetLiabBorrow() {
+    const l = this.data.sheetLiab
+    if (!l) return
+    this.setData({ showLiabSheet: false })
+    wx.navigateTo({ url: '/pages/record-edit/record-edit?type=transfer&liabilityId=' + l.id })
+  },
+
+  sheetLiabEdit() {
+    const l = this.data.sheetLiab
+    if (!l) return
+    this.setData({ showLiabSheet: false })
+    this.startLiabEdit({ currentTarget: { dataset: { id: l.id } } })
   },
 
   liabToggleCreate() {

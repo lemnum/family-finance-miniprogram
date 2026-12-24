@@ -1,1 +1,539 @@
-/* 统计页共用 app.wxss 样式 */
+.stats-page {
+  padding-top: 18rpx;
+}
+
+.tb-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 56rpx;
+  padding: 0 22rpx;
+  border-radius: 999rpx;
+  background: #ffffff;
+  font-size: 24rpx;
+  color: #4b5563;
+  box-shadow: 0 4rpx 12rpx rgba(17, 24, 39, 0.05);
+}
+
+.tb-btn.on {
+  background: #eef2ff;
+  color: #3366ff;
+  font-weight: 600;
+}
+
+.main-tabs {
+  display: flex;
+  background: #ffffff;
+  border-radius: 22rpx;
+  padding: 8rpx;
+  margin-bottom: 16rpx;
+  box-shadow: 0 8rpx 24rpx rgba(17, 24, 39, 0.05);
+}
+
+.main-tab {
+  flex: 1;
+  text-align: center;
+  padding: 14rpx 0;
+  border-radius: 16rpx;
+  font-size: 27rpx;
+  color: #6b7280;
+}
+
+.main-tab.active {
+  background: #3366ff;
+  color: #ffffff;
+  font-weight: 600;
+  box-shadow: 0 6rpx 16rpx rgba(51, 102, 255, 0.24);
+}
+
+.active-chips {
+  margin-bottom: 14rpx;
+}
+
+.clear-chip {
+  background: transparent;
+  color: #8a8f99;
+}
+
+/* 汇总 */
+.sum-card {
+  display: flex;
+  justify-content: space-between;
+  background: #ffffff;
+  border-radius: 24rpx;
+  padding: 22rpx 24rpx;
+  box-shadow: 0 8rpx 24rpx rgba(17, 24, 39, 0.05);
+}
+
+.sum-col {
+  display: flex;
+  flex-direction: column;
+}
+
+.sum-label {
+  font-size: 21rpx;
+  color: #8a8f99;
+}
+
+.sum-value {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #1f2329;
+  margin-top: 6rpx;
+}
+
+.sum-value.in {
+  color: #12a150;
+}
+
+.basis-note {
+  font-size: 21rpx;
+  color: #7c8491;
+  margin: 12rpx 8rpx 16rpx;
+  line-height: 1.5;
+}
+
+/* 图表卡 */
+.chart-card {
+  padding: 24rpx 22rpx;
+}
+
+.chart-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8rpx;
+}
+
+.chart-title {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #1f2329;
+}
+
+.chart-sub {
+  font-size: 22rpx;
+  color: #98a1ad;
+}
+
+.chart-total {
+  font-size: 23rpx;
+  color: #6b7280;
+}
+
+.chart-tip {
+  font-size: 21rpx;
+  color: #a7aeb9;
+  text-align: center;
+  margin-top: 12rpx;
+}
+
+/* 圆环 */
+.donut-wrap {
+  position: relative;
+  width: 320rpx;
+  height: 320rpx;
+  margin: 10rpx auto 16rpx;
+}
+
+.donut-canvas {
+  width: 320rpx;
+  height: 320rpx;
+  display: block;
+}
+
+.donut-center {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.donut-total {
+  font-size: 34rpx;
+  font-weight: 700;
+  color: #1f2329;
+}
+
+.donut-label {
+  font-size: 21rpx;
+  color: #8a8f99;
+  margin-top: 4rpx;
+}
+
+/* 图例 */
+.legend-row {
+  display: flex;
+  align-items: center;
+  padding: 16rpx 8rpx;
+  border-top: 1rpx solid #f3f4f8;
+  border-radius: 14rpx;
+}
+
+.legend-row.active {
+  background: #f7f9ff;
+}
+
+.legend-dot {
+  width: 18rpx;
+  height: 18rpx;
+  border-radius: 6rpx;
+  margin-right: 16rpx;
+  flex: none;
+}
+
+.legend-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.legend-name {
+  font-size: 27rpx;
+  font-weight: 600;
+  color: #1f2329;
+}
+
+.legend-sub {
+  font-size: 21rpx;
+  color: #98a1ad;
+  margin-top: 3rpx;
+}
+
+.legend-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  flex: none;
+  margin-left: 12rpx;
+}
+
+.legend-amount {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #1f2329;
+}
+
+.legend-pct {
+  font-size: 21rpx;
+  color: #8a8f99;
+  margin-top: 3rpx;
+}
+
+/* 趋势 */
+.bars-scroll {
+  width: 100%;
+  margin-top: 12rpx;
+}
+
+.bars {
+  display: flex;
+  align-items: flex-end;
+  height: 190rpx;
+  padding: 0 4rpx;
+}
+
+.bars.wide {
+  width: 1300rpx;
+}
+
+.bar-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 36rpx;
+  height: 100%;
+  justify-content: flex-end;
+  border-radius: 12rpx;
+}
+
+.bar-col.on {
+  background: #f5f7ff;
+}
+
+.bar-stack {
+  display: flex;
+  align-items: flex-end;
+  gap: 4rpx;
+  height: 124rpx;
+}
+
+.bar {
+  width: 14rpx;
+  border-radius: 6rpx 6rpx 0 0;
+}
+
+.bar.in { background: #12a150; }
+.bar.out { background: #3366ff; }
+.bar.zero {
+  width: 14rpx;
+  height: 4rpx;
+  background: #e2e6ee;
+  border-radius: 4rpx;
+}
+
+.bar-label {
+  font-size: 19rpx;
+  color: #98a1ad;
+  margin-top: 10rpx;
+  height: 26rpx;
+  line-height: 26rpx;
+  white-space: nowrap;
+}
+
+.trend-detail {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 18rpx;
+  margin-top: 14rpx;
+  padding: 16rpx 18rpx;
+  border-radius: 16rpx;
+  background: #f7f9ff;
+  font-size: 23rpx;
+  color: #4b5563;
+}
+
+.trend-detail-title {
+  font-weight: 600;
+  color: #1f2329;
+}
+
+.trend-detail-item.in { color: #12a150; }
+
+/* 成员排行 */
+.rank-row {
+  display: flex;
+  align-items: flex-start;
+  padding: 14rpx 0;
+}
+
+.rank-avatar {
+  width: 58rpx;
+  height: 58rpx;
+  border-radius: 50%;
+  text-align: center;
+  line-height: 58rpx;
+  font-size: 24rpx;
+  font-weight: 600;
+  margin-right: 16rpx;
+  flex: none;
+}
+
+.rank-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.rank-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.rank-name {
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #1f2329;
+}
+
+.rank-value {
+  font-size: 24rpx;
+  color: #4b5563;
+}
+
+.rank-bar {
+  height: 10rpx;
+  border-radius: 999rpx;
+  background: #eef0f5;
+  overflow: hidden;
+  margin-top: 10rpx;
+}
+
+.rank-fill {
+  height: 100%;
+  border-radius: 999rpx;
+}
+
+.rank-sub {
+  font-size: 21rpx;
+  color: #98a1ad;
+  margin-top: 6rpx;
+}
+
+/* 财产 */
+.net-card {
+  background: linear-gradient(135deg, #3366ff, #5b8cff);
+  border-radius: 28rpx;
+  padding: 28rpx 28rpx 24rpx;
+  margin-bottom: 20rpx;
+  color: #ffffff;
+  box-shadow: 0 16rpx 36rpx rgba(51, 102, 255, 0.24);
+}
+
+.net-label {
+  font-size: 22rpx;
+  opacity: 0.85;
+}
+
+.net-amount {
+  display: block;
+  font-size: 54rpx;
+  font-weight: 700;
+  margin: 6rpx 0 18rpx;
+  letter-spacing: -1rpx;
+}
+
+.net-cols {
+  display: flex;
+  justify-content: space-between;
+}
+
+.net-col {
+  display: flex;
+  flex-direction: column;
+  font-size: 21rpx;
+  opacity: 0.88;
+}
+
+.net-col .num {
+  font-size: 26rpx;
+  font-weight: 600;
+  opacity: 1;
+  margin-top: 2rpx;
+}
+
+.prop-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16rpx 0;
+  border-top: 1rpx solid #f3f4f8;
+}
+
+.prop-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.prop-name {
+  display: block;
+  font-size: 27rpx;
+  font-weight: 600;
+  color: #1f2329;
+}
+
+.prop-sub {
+  display: block;
+  margin-top: 4rpx;
+  font-size: 21rpx;
+  color: #98a1ad;
+}
+
+.prop-amount {
+  font-size: 27rpx;
+  font-weight: 600;
+  color: #1f2329;
+  margin-left: 12rpx;
+  flex: none;
+}
+
+.prop-amount.negative {
+  color: #e5484d;
+}
+
+/* 预算 */
+.budget-note {
+  font-size: 22rpx;
+  color: #98a1ad;
+  line-height: 1.6;
+  margin-bottom: 10rpx;
+}
+
+.budget-row {
+  padding: 16rpx 0;
+  border-top: 1rpx solid #f3f4f8;
+}
+
+.budget-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.budget-name {
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #1f2329;
+}
+
+.budget-tag {
+  margin-left: 10rpx;
+}
+
+.budget-num {
+  font-size: 23rpx;
+  color: #6b7280;
+}
+
+.budget-sub {
+  font-size: 21rpx;
+  color: #98a1ad;
+  margin-top: 8rpx;
+}
+
+/* 口径弹层 */
+.basis-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 22rpx 18rpx;
+  border-radius: 18rpx;
+  border: 1rpx solid #eef0f5;
+  margin-bottom: 14rpx;
+}
+
+.basis-row.on {
+  border-color: #3366ff;
+  background: #f7f9ff;
+}
+
+.basis-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.basis-title {
+  display: block;
+  font-size: 27rpx;
+  font-weight: 600;
+  color: #1f2329;
+}
+
+.basis-sub {
+  display: block;
+  font-size: 22rpx;
+  color: #8a8f99;
+  margin-top: 5rpx;
+  line-height: 1.5;
+}
+
+.basis-check {
+  font-size: 30rpx;
+  color: #3366ff;
+  font-weight: 700;
+  margin-left: 12rpx;
+}
+
+/* 下钻 */
+.drill-sum {
+  font-size: 23rpx;
+  color: #7c8491;
+  padding: 4rpx 0 10rpx;
+}

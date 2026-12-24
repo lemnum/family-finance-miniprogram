@@ -1,65 +1,136 @@
 <view class="page">
   <view class="banner" wx:if="{{archived}}">账本已归档，仅可查看。</view>
 
-  <view class="card">
-    <view class="seg">
-      <view class="seg-item {{periodTypeIndex === 0 ? 'active' : ''}}" data-index="0" bindtap="switchPeriodType">按月预算</view>
-      <view class="seg-item {{periodTypeIndex === 1 ? 'active' : ''}}" data-index="1" bindtap="switchPeriodType">按年预算</view>
-    </view>
-    <view class="field">
-      <view class="label">{{periodTypeIndex === 0 ? '月份（YYYY-MM）' : '年份（YYYY）'}}</view>
-      <input class="input" maxlength="7" value="{{periodKey}}" bindinput="onPeriodKey" />
-    </view>
-    <view class="muted">预算实际始终按现金流全额（不看会计口径）；父子类别独立、不自动汇总；子行超支而总预算未超支时标黄。</view>
+  <!-- 期间条 -->
+  <view class="bg-top">
+    <period-bar
+      label="{{periodLabel}}"
+      pickerValue="{{period}}"
+      pickerFields="{{periodMode === 'year' ? 'year' : 'month'}}"
+      bind:prev="prevPeriod"
+      bind:next="nextPeriod"
+      bind:pick="onPeriodPick"
+    >
+      <view class="seg-pill bg-mode">
+        <view class="seg-pill-item {{periodMode === 'month' ? 'active' : ''}}" data-mode="month" bindtap="switchPeriodMode">按月</view>
+        <view class="seg-pill-item {{periodMode === 'year' ? 'active' : ''}}" data-mode="year" bindtap="switchPeriodMode">按年</view>
+      </view>
+    </period-bar>
   </view>
 
-  <view class="card">
-    <view class="section-title">预算 vs 实际（{{periodKey}}）</view>
-    <view class="muted" wx:if="{{rows.length === 0}}">该周期暂无预算，可在下方添加</view>
-    <view wx:for="{{rows}}" wx:key="key" class="list-item">
-      <view class="row">
-        <view>
-          <view>
-            <text style="font-weight: 600;">{{item.categoryName}}</text>
-            <text class="tag-pill" style="margin-left: 8rpx;">{{item.directionText}}</text>
-            <text class="tag-pill" wx:if="{{item.warnYellow}}" style="margin-left: 8rpx; background: #fff8e6; color: #d97706;">子超父</text>
-          </view>
-          <view class="muted" style="margin-top: 6rpx;" wx:if="{{item.categoryId}}">{{item.categoryPath}}</view>
-          <view class="muted" style="margin-top: 6rpx;">
-            实际 {{item.actualText}} · 差额 {{item.diffText}} · 执行率 {{item.ratioText}}
-          </view>
+  <!-- 汇总卡 -->
+  <view class="bg-sum-card">
+    <view class="bg-sum-head">
+      <text class="bg-sum-title">{{periodLabel}} 预算执行</text>
+      <text class="pill {{summary.overCount > 0 ? 'danger' : 'ok'}}">{{summary.overCount > 0 ? summary.overCount + ' 项超支' : '无超支'}}</text>
+    </view>
+    <view class="bg-sum-grid">
+      <view class="bg-sum-col">
+        <text class="bg-sum-k">支出预算 / 实际</text>
+        <text class="bg-sum-v">¥{{summary.expBudgetText}} <text class="bg-sum-sep">/</text> <text class="bg-sum-act">{{summary.expActualText}}</text></text>
+      </view>
+      <view class="bg-sum-col">
+        <text class="bg-sum-k">收入预算 / 实际</text>
+        <text class="bg-sum-v">¥{{summary.incBudgetText}} <text class="bg-sum-sep">/</text> <text class="bg-sum-act">{{summary.incActualText}}</text></text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 预算 vs 实际列表 -->
+  <view class="section-head">
+    <view>
+      <text class="section-title">预算 vs 实际</text>
+      <view class="bg-note">实际按现金流全额（不看会计口径）；父子类别独立、不自动汇总；子行超支而总预算未超支时标黄。</view>
+    </view>
+  </view>
+
+  <view class="bg-tools" wx:if="{{canWrite && !archived}}">
+    <view class="bg-tool-btn" bindtap="toggleEdit">{{editMode ? '退出编辑' : '编辑预算'}}</view>
+    <view class="bg-tool-btn primary" bindtap="openAddSheet">+ 新增预算项</view>
+  </view>
+
+  <view class="bg-edit-tip" wx:if="{{editMode}}">
+    编辑模式：修改金额后点击「保存全部预算」；把金额改为 0 即清除该项预算。
+  </view>
+
+  <view wx:if="{{rows.length === 0}}">
+    <empty-state
+      title="该周期还没有预算"
+      sub="给支出或收入设个总预算，或按类别单独设预算，首页与统计会展示执行进度"
+      actionText="{{canWrite && !archived ? '新增预算项' : ''}}"
+      bind:action="openAddSheet"
+    />
+  </view>
+
+  <view class="bg-list" wx:if="{{rows.length > 0}}">
+    <view wx:for="{{rows}}" wx:key="key" class="bg-row">
+      <view class="bg-row-head">
+        <view class="bg-row-title">
+          <text class="bg-cat">{{item.categoryName}}</text>
+          <text class="pill {{item.direction === 'income' ? 'ok' : 'gray'}}">{{item.directionText}}</text>
+          <text class="pill warn" wx:if="{{item.warnYellow}}">子超父</text>
+          <text class="pill danger" wx:elif="{{item.exceeded}}">{{item.direction === 'income' ? '未达标' : '超支'}}</text>
         </view>
-        <view class="amount-sm {{item.exceeded ? 'danger-text' : 'ok-text'}}">{{item.exceeded ? '超支' : '正常'}}</view>
+        <text class="bg-ratio {{item.exceeded ? (item.warnYellow ? 'warn' : 'danger') : ''}}">{{item.ratioText}}</text>
       </view>
-      <view class="row" style="margin-top: 12rpx;" wx:if="{{canWrite && !archived}}">
-        <input class="input" style="flex: 1;" type="digit" value="{{item.inputAmount}}" data-index="{{index}}" bindinput="onRowAmount" />
-        <view class="btn sm ghost" style="margin-left: 12rpx;" data-index="{{index}}" bindtap="clearRow">清除（置0）</view>
+      <view class="bg-row-sub" wx:if="{{item.categoryId}}">{{item.categoryPath}}</view>
+
+      <view class="progress bg-progress">
+        <view
+          class="progress-fill {{item.exceeded ? (item.warnYellow ? 'warn' : 'danger') : ''}}"
+          style="width: {{item.percent}}%;"
+        ></view>
       </view>
+
+      <view class="bg-row-foot">
+        <text>预算 ¥{{item.budgetText}}</text>
+        <text>实际 ¥{{item.actualText}}</text>
+        <text>差额 ¥{{item.diffText}}</text>
+      </view>
+
+      <view class="bg-row-edit" wx:if="{{editMode}}">
+        <input
+          class="form-input bg-amount-input"
+          type="digit"
+          value="{{item.inputAmount}}"
+          data-index="{{index}}"
+          bindinput="onRowAmount"
+        />
+        <view class="bg-clear" data-index="{{index}}" bindtap="clearRow">置 0 清除</view>
+      </view>
+    </view>
+
+    <view class="sheet-actions bg-save" wx:if="{{editMode}}">
+      <view class="btn" bindtap="save">保存全部预算</view>
+      <view class="btn ghost" bindtap="toggleEdit">取消</view>
     </view>
   </view>
 
-  <view class="card" wx:if="{{canWrite && !archived}}">
-    <view class="section-title">添加 / 调整预算项</view>
-    <view class="field" style="margin-top: 16rpx;">
+  <view class="error" wx:if="{{error && !showAddSheet}}">{{error}}</view>
+
+  <!-- 新增预算项 sheet -->
+  <sheet show="{{showAddSheet}}" title="新增预算项" bind:close="closeAddSheet">
+    <view class="field">
       <view class="label">方向</view>
-      <picker mode="selector" range="{{newDirectionLabels}}" value="{{newDirectionIndex}}" bindchange="onNewDirection">
-        <view class="picker">{{newDirectionLabels[newDirectionIndex]}}</view>
-      </picker>
+      <view class="seg-pill">
+        <view class="seg-pill-item {{newDirectionIndex === 0 ? 'active' : ''}}" data-index="0" bindtap="onNewDirection">支出预算</view>
+        <view class="seg-pill-item {{newDirectionIndex === 1 ? 'active' : ''}}" data-index="1" bindtap="onNewDirection">收入预算</view>
+      </view>
     </view>
     <view class="field">
-      <view class="label">类别（可选，默认该方向总预算；选择类别即单独给该类别设预算）</view>
+      <view class="label">类别（默认该方向总预算；选类别即单独给该类别设预算）</view>
       <picker mode="selector" range="{{newCategoryLabels}}" value="{{newCategoryIndex}}" bindchange="onNewCategory">
         <view class="picker">{{newCategoryLabels[newCategoryIndex]}}</view>
       </picker>
     </view>
     <view class="field">
       <view class="label">预算金额（元）</view>
-      <input class="input" type="digit" placeholder="例如：3000" value="{{newAmount}}" bindinput="onNewAmount" />
-    </view>
-    <view class="grid">
-      <view class="btn ghost" style="margin-top: 0;" bindtap="addBudget">加入列表</view>
-      <view class="btn" style="margin-top: 0;" bindtap="save">保存全部预算</view>
+      <input class="form-input" type="digit" placeholder="例如：3000" value="{{newAmount}}" bindinput="onNewAmount" />
     </view>
     <view class="error" wx:if="{{error}}">{{error}}</view>
-  </view>
+    <view class="sheet-actions">
+      <view class="btn" bindtap="addBudget">加入预算列表</view>
+      <view class="btn ghost" bindtap="closeAddSheet">取消</view>
+    </view>
+  </sheet>
 </view>

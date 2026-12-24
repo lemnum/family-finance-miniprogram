@@ -1,123 +1,287 @@
-<view class="page">
-  <view class="card">
-    <view class="section-title">筛选</view>
-    <view class="row" style="margin-top: 16rpx;">
-      <view style="flex: 1; margin-right: 12rpx;">
-        <view class="label">开始日期</view>
-        <picker mode="date" value="{{dateFrom}}" bindchange="onDateFrom">
-          <view class="picker">{{dateFrom || '不限'}}</view>
-        </picker>
-      </view>
-      <view style="flex: 1;">
-        <view class="label">结束日期</view>
-        <picker mode="date" value="{{dateTo}}" bindchange="onDateTo">
-          <view class="picker">{{dateTo || '不限'}}</view>
-        </picker>
-      </view>
+<view class="page page-tab stats-page">
+  <period-bar
+    label="{{periodLabel}}"
+    pickerValue="{{period}}"
+    pickerFields="{{periodMode === 'year' ? 'year' : 'month'}}"
+    bind:prev="prevPeriod"
+    bind:next="nextPeriod"
+    bind:pick="onPeriodPick"
+  >
+    <view class="seg-pill">
+      <view class="seg-pill-item {{periodMode === 'month' ? 'active' : ''}}" data-mode="month" bindtap="switchPeriodMode">月</view>
+      <view class="seg-pill-item {{periodMode === 'year' ? 'active' : ''}}" data-mode="year" bindtap="switchPeriodMode">年</view>
     </view>
-    <view class="label" style="margin-top: 18rpx;">支出统计口径</view>
-    <view class="chips">
-      <view class="chip {{expenseBasis === 'cash' ? 'active' : ''}}" data-basis="cash" bindtap="switchBasis">现金流全额（默认）</view>
-      <view class="chip {{expenseBasis === 'accounting' ? 'active' : ''}}" data-basis="accounting" bindtap="switchBasis">会计口径（还款仅利息）</view>
-    </view>
-    <view class="error" wx:if="{{error}}">{{error}}</view>
+    <view class="tb-btn {{filterCount > 0 ? 'on' : ''}}" bindtap="openFilter">筛选<text wx:if="{{filterCount > 0}}"> {{filterCount}}</text></view>
+  </period-bar>
+
+  <!-- 视图分段 -->
+  <view class="main-tabs">
+    <view class="main-tab {{tab === 'chart' ? 'active' : ''}}" data-tab="chart" bindtap="switchTab">图表</view>
+    <view class="main-tab {{tab === 'property' ? 'active' : ''}}" data-tab="property" bindtap="switchTab">财产</view>
+    <view class="main-tab {{tab === 'budget' ? 'active' : ''}}" data-tab="budget" bindtap="switchTab">预算</view>
   </view>
 
-  <view class="card" wx:if="{{summary}}">
-    <view class="section-title">汇总</view>
-    <view class="row" style="margin-top: 20rpx;">
-      <view>
-        <view class="muted">收入</view>
-        <view class="amount-sm">{{summary.incomeText}}</view>
-      </view>
-      <view>
-        <view class="muted">支出</view>
-        <view class="amount-sm">{{summary.expenseText}}</view>
-      </view>
-      <view>
-        <view class="muted">净额</view>
-        <view class="amount-sm">{{summary.netText}}</view>
-      </view>
-    </view>
-    <view class="divider"></view>
-    <view class="kv"><view class="k">支出（现金流全额）</view><view class="v">{{summary.cashText}}</view></view>
-    <view class="kv"><view class="k">支出（会计口径，仅利息）</view><view class="v">{{summary.accountingText}}</view></view>
-    <view class="kv"><view class="k">退款抵减合计</view><view class="v">{{summary.refundText}}</view></view>
-    <view class="kv"><view class="k">还款本金部分</view><view class="v">{{summary.principalText}}</view></view>
-    <view class="kv"><view class="k">还款利息部分</view><view class="v">{{summary.interestText}}</view></view>
-    <view class="kv"><view class="k">其中：投资亏损</view><view class="v">{{summary.lossText}}</view></view>
-    <view class="kv"><view class="k">有效流水 / 补记</view><view class="v">{{summary.recordCount}} / {{summary.backfillCount}}</view></view>
+  <!-- 已选筛选 -->
+  <view class="chip-line active-chips" wx:if="{{activeChips.length > 0}}">
+    <view class="filter-chip on" wx:for="{{activeChips}}" wx:key="key" data-key="{{item.key}}" bindtap="removeChip">{{item.label}} ✕</view>
+    <view class="filter-chip clear-chip" bindtap="resetFilters">清空</view>
   </view>
 
-  <view class="card">
-    <view class="row">
-      <view class="section-title">按类别</view>
-      <view class="chips" style="margin: 0;">
-        <view class="chip {{direction === 'expense' ? 'active' : ''}}" data-direction="expense" bindtap="switchDirection">支出</view>
-        <view class="chip {{direction === 'income' ? 'active' : ''}}" data-direction="income" bindtap="switchDirection">收入</view>
+  <!-- ============================== 图表 ============================== -->
+  <block wx:if="{{tab === 'chart'}}">
+    <view class="sum-card">
+      <view class="sum-col">
+        <text class="sum-label">收入</text>
+        <text class="sum-value in num">{{summary.incomeYuan}}</text>
+      </view>
+      <view class="sum-col">
+        <text class="sum-label">支出</text>
+        <text class="sum-value num">{{summary.expenseYuan}}</text>
+      </view>
+      <view class="sum-col">
+        <text class="sum-label">净额</text>
+        <text class="sum-value num">{{summary.netYuan}}</text>
       </view>
     </view>
-    <view class="muted" style="margin-top: 8rpx;">合计 {{categoryTotalText}}</view>
-    <view wx:for="{{categoryItems}}" wx:key="categoryId" class="list-item">
-      <view class="row">
-        <view>{{item.name}} <text class="muted">{{item.path}}</text></view>
-        <view>{{item.netText}} <text class="muted">({{item.ratioText}})</text></view>
-      </view>
-      <view class="bar-track"><view class="bar-fill" style="width: {{item.ratioPct}}%;"></view></view>
-      <view class="muted" style="margin-top: 6rpx;">
-        {{item.recordCount}} 笔 · 原额 {{item.amountText}} · 退款 {{item.refundText}}
-      </view>
-    </view>
-    <view class="muted" wx:if="{{categoryItems.length === 0}}">暂无数据</view>
-  </view>
+    <view class="basis-note" bindtap="openBasisSheet">{{basisNote}} ›</view>
 
-  <view class="card">
-    <view class="row">
-      <view class="section-title">趋势</view>
-      <view class="chips" style="margin: 0;">
-        <view class="chip {{granularity === 'month' ? 'active' : ''}}" data-granularity="month" bindtap="switchGranularity">按月</view>
-        <view class="chip {{granularity === 'day' ? 'active' : ''}}" data-granularity="day" bindtap="switchGranularity">按日</view>
+    <!-- 圆环 -->
+    <view class="soft-card chart-card">
+      <view class="chart-head">
+        <view class="seg-pill">
+          <view class="seg-pill-item {{direction === 'expense' ? 'active' : ''}}" data-dir="expense" bindtap="switchDirection">支出</view>
+          <view class="seg-pill-item {{direction === 'income' ? 'active' : ''}}" data-dir="income" bindtap="switchDirection">收入</view>
+        </view>
+        <text class="chart-total num">合计 {{categoryTotalYuan}}</text>
+      </view>
+
+      <view class="donut-wrap">
+        <canvas type="2d" id="donut" class="donut-canvas"></canvas>
+        <view class="donut-center">
+          <text class="donut-total num">{{donutCenterAmount}}</text>
+          <text class="donut-label">{{direction === 'expense' ? '支出' : '收入'}}</text>
+        </view>
+      </view>
+
+      <block wx:if="{{categoryItems.length > 0}}">
+        <view class="legend-row {{activeCategory === item.id ? 'active' : ''}}" wx:for="{{categoryItems}}" wx:key="id" data-id="{{item.id}}" bindtap="openCategoryDrill">
+          <view class="legend-dot" style="background: {{item.color}}"></view>
+          <view class="legend-main">
+            <view class="legend-name">{{item.name}}</view>
+            <view class="legend-sub" wx:if="{{item.path && item.path !== item.name}}">{{item.path}}</view>
+            <view class="legend-sub" wx:if="{{item.hasRefund}}">原额 {{item.amountYuan}} · 退款 {{item.refundYuan}} · {{item.count}} 笔</view>
+            <view class="legend-sub" wx:elif="{{!item.path || item.path === item.name}}">{{item.count}} 笔</view>
+          </view>
+          <view class="legend-right">
+            <text class="legend-amount num">{{item.netYuan}}</text>
+            <text class="legend-pct">{{item.ratioText}}</text>
+          </view>
+        </view>
+        <view class="chart-tip">点图例查看该类别明细 · 点金额旁注切换支出口径</view>
+      </block>
+      <empty-state wx:else title="{{direction === 'expense' ? '该期间暂无支出' : '该期间暂无收入'}}" sub="换个期间或清空筛选试试" />
+    </view>
+
+    <!-- 收支趋势 -->
+    <view class="soft-card chart-card">
+      <view class="chart-head">
+        <text class="chart-title">收支趋势</text>
+        <view class="seg-pill" wx:if="{{periodMode === 'month'}}">
+          <view class="seg-pill-item {{granularity === 'month' ? 'active' : ''}}" data-g="month" bindtap="switchGranularity">按月</view>
+          <view class="seg-pill-item {{granularity === 'day' ? 'active' : ''}}" data-g="day" bindtap="switchGranularity">按日</view>
+        </view>
+        <text class="chart-sub" wx:else>近 12 个月</text>
+      </view>
+
+      <block wx:if="{{trendPoints.length > 0 && trendMax > 0}}">
+        <scroll-view class="bars-scroll" scroll-x="{{trendPoints.length > 12}}" enhanced show-scrollbar="{{false}}">
+          <view class="bars {{trendPoints.length > 12 ? 'wide' : ''}}">
+            <view class="bar-col {{activeTrendIndex === index ? 'on' : ''}}" wx:for="{{trendPoints}}" wx:key="key" data-index="{{index}}" bindtap="selectTrend">
+              <view class="bar-stack">
+                <view class="bar in" style="height: {{item.incomeH}}rpx;" wx:if="{{item.incomeH > 0}}"></view>
+                <view class="bar out" style="height: {{item.expenseH}}rpx;" wx:if="{{item.expenseH > 0}}"></view>
+                <view class="bar zero" wx:if="{{item.incomeH <= 0 && item.expenseH <= 0}}"></view>
+              </view>
+              <text class="bar-label">{{item.showLabel ? item.label : ''}}</text>
+            </view>
+          </view>
+        </scroll-view>
+        <view class="trend-detail" wx:if="{{activeTrend}}">
+          <text class="trend-detail-title">{{activeTrend.label}}</text>
+          <text class="trend-detail-item in">收 {{activeTrend.incomeYuan}}</text>
+          <text class="trend-detail-item">支 {{activeTrend.expenseYuan}}</text>
+          <text class="trend-detail-item">净 {{activeTrend.netYuan}}</text>
+        </view>
+        <view class="chart-tip">绿=收入 · 蓝=支出 · 点柱子查看当月/当日收支</view>
+      </block>
+      <empty-state wx:else title="暂无趋势数据" sub="该期间还没有收支记录" />
+    </view>
+
+    <!-- 成员排行 -->
+    <view class="soft-card chart-card">
+      <view class="chart-head">
+        <text class="chart-title">成员排行</text>
+        <view class="seg-pill">
+          <view class="seg-pill-item {{rankMode === 'expense' ? 'active' : ''}}" data-mode="expense" bindtap="switchRankMode">按支出</view>
+          <view class="seg-pill-item {{rankMode === 'income' ? 'active' : ''}}" data-mode="income" bindtap="switchRankMode">按收入</view>
+        </view>
+      </view>
+      <block wx:if="{{ownerRows.length > 0}}">
+        <view class="rank-row" wx:for="{{ownerRows}}" wx:key="key">
+          <view class="rank-avatar" style="background: {{item.bg}}; color: {{item.color}};">{{item.initial}}</view>
+          <view class="rank-main">
+            <view class="rank-head">
+              <text class="rank-name">{{item.name}}</text>
+              <text class="rank-value num">{{item.valueYuan}} · {{item.pctText}}</text>
+            </view>
+            <view class="rank-bar"><view class="rank-fill" style="width: {{item.pct}}%; background: {{item.color}};"></view></view>
+            <view class="rank-sub">{{item.count}} 笔</view>
+          </view>
+        </view>
+      </block>
+      <empty-state wx:else title="暂无成员数据" sub="该期间还没有收支记录" />
+    </view>
+  </block>
+
+  <!-- ============================== 财产 ============================== -->
+  <block wx:if="{{tab === 'property'}}">
+    <view class="net-card">
+      <text class="net-label">净资产（完整口径，不排除任何资产）</text>
+      <text class="net-amount num">{{property.netWorthYuan}}</text>
+      <view class="net-cols">
+        <view class="net-col"><text>活动账户</text><text class="num">{{property.activeTotalYuan}}</text></view>
+        <view class="net-col"><text>不可动资产</text><text class="num">{{property.illiquidTotalYuan}}</text></view>
+        <view class="net-col"><text>剩余负债</text><text class="num">{{property.liabilityTotalYuan}}</text></view>
       </view>
     </view>
-    <view class="list-item" wx:for="{{trendPoints}}" wx:key="key">
-      <view class="row">
-        <view>{{item.key}}</view>
-        <view class="muted">收 {{item.incomeText}} · 支 {{item.expenseText}} · 净 {{item.netText}}</view>
+
+    <view class="soft-card">
+      <view class="section-head" style="margin: 0 0 8rpx;">
+        <text class="section-title">支付账户</text>
+        <text class="section-link" bindtap="goAccountsAccount">管理 ›</text>
       </view>
-    </view>
-    <view class="muted" wx:if="{{trendPoints.length === 0}}">暂无数据</view>
-  </view>
-
-  <view class="card">
-    <view class="section-title">按人员</view>
-    <view class="list-item" wx:for="{{ownerItems}}" wx:key="ownerUserId">
-      <view class="row">
-        <view>{{item.ownerName}}</view>
-        <view class="muted">收 {{item.incomeText}} · 支 {{item.expenseText}} · 净 {{item.netText}}</view>
+      <view class="prop-row" wx:for="{{property.accounts}}" wx:key="id">
+        <view class="prop-main">
+          <text class="prop-name">{{item.name}}</text>
+          <text class="prop-sub">{{item.typeText}}{{item.tailNo ? ' · 尾号 ' + item.tailNo : ''}}</text>
+        </view>
+        <text class="prop-amount num {{item.negative ? 'negative' : ''}}">{{item.balanceYuan}}</text>
       </view>
+      <view class="muted" wx:if="{{property.accounts.length === 0}}">暂无账户</view>
     </view>
-    <view class="muted" wx:if="{{ownerItems.length === 0}}">暂无数据</view>
-  </view>
 
-  <view class="card" wx:if="{{property}}">
-    <view class="section-title">财产视图（完整口径，不排除任何资产）</view>
-    <view class="kv"><view class="k">活动账户合计</view><view class="v">{{property.activeTotalText}}</view></view>
-    <view class="kv"><view class="k">不可动资产合计</view><view class="v">{{property.illiquidTotalText}}</view></view>
-    <view class="kv"><view class="k">剩余负债合计</view><view class="v">{{property.liabilityTotalText}}</view></view>
-    <view class="kv"><view class="k">净资产</view><view class="v">{{property.netWorthText}}</view></view>
-    <view class="muted" style="margin-top: 10rpx;" wx:for="{{property.accounts}}" wx:key="id">
-      {{item.name}}（{{item.typeText}}）：{{item.balanceText}}
+    <view class="soft-card">
+      <view class="section-head" style="margin: 0 0 8rpx;">
+        <text class="section-title">资产</text>
+        <text class="section-link" bindtap="goAccountsAsset">管理 ›</text>
+      </view>
+      <view class="prop-row" wx:for="{{property.assets}}" wx:key="id">
+        <view class="prop-main">
+          <text class="prop-name">{{item.name}}</text>
+          <text class="prop-sub">{{item.typeText}} · 剩余 {{item.unitsText}} {{item.excluded ? ' · 已排除首页' : ''}}</text>
+        </view>
+        <text class="prop-amount num">{{item.costYuan}}</text>
+      </view>
+      <view class="muted" wx:if="{{property.assets.length === 0}}">暂无资产</view>
     </view>
-    <view class="muted" style="margin-top: 10rpx;" wx:for="{{property.assets}}" wx:key="id">
-      {{item.name}}（{{item.typeText}}）：{{item.unitsText}} 份 · 成本 {{item.costText}}{{item.excluded ? ' · 已排除首页' : ''}}
-    </view>
-    <view class="muted" style="margin-top: 10rpx;" wx:for="{{property.liabilities}}" wx:key="id">
-      {{item.name}}（{{item.typeText}}）：剩余本金 {{item.principalText}}
-    </view>
-  </view>
 
-  <view class="grid" style="margin-bottom: 24rpx;">
-    <view class="btn ghost" style="margin-top: 0;" bindtap="goBudgets">预算 vs 实际</view>
-    <view class="btn ghost" style="margin-top: 0;" bindtap="goRecords">流水明细</view>
-  </view>
+    <view class="soft-card">
+      <view class="section-head" style="margin: 0 0 8rpx;">
+        <text class="section-title">负债</text>
+        <text class="section-link" bindtap="goAccountsLiability">管理 ›</text>
+      </view>
+      <view class="prop-row" wx:for="{{property.liabilities}}" wx:key="id">
+        <view class="prop-main">
+          <text class="prop-name">{{item.name}}</text>
+          <text class="prop-sub">{{item.typeText}} · 剩余本金</text>
+        </view>
+        <text class="prop-amount num negative">{{item.principalYuan}}</text>
+      </view>
+      <view class="muted" wx:if="{{property.liabilities.length === 0}}">暂无负债</view>
+    </view>
+  </block>
+
+  <!-- ============================== 预算 ============================== -->
+  <block wx:if="{{tab === 'budget'}}">
+    <view class="soft-card">
+      <view class="section-head" style="margin: 0 0 8rpx;">
+        <text class="section-title">{{periodLabel}} 预算 vs 实际</text>
+        <text class="section-link" bindtap="goBudgets">编辑预算 ›</text>
+      </view>
+      <view class="budget-note">预算实际始终按现金流全额；父子类别独立填报，子超父标黄、超支标红，不硬拦。</view>
+      <block wx:if="{{budgetRows.length > 0}}">
+        <view class="budget-row" wx:for="{{budgetRows}}" wx:key="key">
+          <view class="budget-head">
+            <text class="budget-name">{{item.title}}<text wx:if="{{item.warnYellow}}" class="pill warn budget-tag">子超父</text><text wx:elif="{{item.exceeded}}" class="pill danger budget-tag">超支</text></text>
+            <text class="budget-num num">{{item.actualYuan}} / {{item.budgetYuan}}</text>
+          </view>
+          <view class="progress"><view class="progress-fill {{item.barClass}}" style="width: {{item.pct}}%;"></view></view>
+          <view class="budget-sub">差额 {{item.diffYuan}} · 执行率 {{item.ratioText}}</view>
+        </view>
+      </block>
+      <empty-state wx:else title="该周期暂无预算" sub="去预算页按类别设置月/年预算，这里会显示进度" actionText="去设置预算" bind:action="goBudgets" />
+    </view>
+  </block>
+
+  <view class="soft-card" wx:if="{{error}}"><view class="error" style="margin-top: 0;">{{error}}</view></view>
+
+  <!-- 筛选抽屉 -->
+  <sheet show="{{showFilter}}" title="统计筛选" bind:close="closeFilter">
+    <view class="form-field">
+      <view class="form-label">成员</view>
+      <picker mode="selector" range="{{ownerLabels}}" value="{{dOwnerIndex}}" bindchange="onDraftOwner">
+        <view class="form-picker">{{ownerLabels[dOwnerIndex]}}</view>
+      </picker>
+    </view>
+    <view class="form-field">
+      <view class="form-label">类别（含子类）</view>
+      <picker mode="selector" range="{{categoryLabels}}" value="{{dCategoryIndex}}" bindchange="onDraftCategory">
+        <view class="form-picker">{{categoryLabels[dCategoryIndex]}}</view>
+      </picker>
+    </view>
+    <view class="form-field">
+      <view class="form-label">标签</view>
+      <picker mode="selector" range="{{tagLabels}}" value="{{dTagIndex}}" bindchange="onDraftTag">
+        <view class="form-picker">{{tagLabels[dTagIndex]}}</view>
+      </picker>
+    </view>
+    <view class="form-label">支出统计口径</view>
+    <view class="chip-line" style="margin-bottom: 24rpx;">
+      <view class="filter-chip {{dBasis === 'cash' ? 'active' : ''}}" data-basis="cash" bindtap="setDraftBasis">现金流全额（默认）</view>
+      <view class="filter-chip {{dBasis === 'accounting' ? 'active' : ''}}" data-basis="accounting" bindtap="setDraftBasis">会计口径（还款仅利息）</view>
+    </view>
+    <view class="sheet-actions">
+      <view class="btn ghost" bindtap="resetDraft">重置</view>
+      <view class="btn" bindtap="applyFilter">应用筛选</view>
+    </view>
+  </sheet>
+
+  <!-- 口径说明 / 快捷切换 -->
+  <sheet show="{{showBasisSheet}}" title="支出口径" bind:close="closeBasisSheet">
+    <view class="basis-row {{expenseBasis === 'cash' ? 'on' : ''}}" data-basis="cash" bindtap="setBasisCash">
+      <view class="basis-main">
+        <text class="basis-title">现金流全额（默认）</text>
+        <text class="basis-sub">支出含还款本金与利息；还本 {{summary.principalYuan}} · 利息 {{summary.interestYuan}}</text>
+      </view>
+      <text class="basis-check" wx:if="{{expenseBasis === 'cash'}}">✓</text>
+    </view>
+    <view class="basis-row {{expenseBasis === 'accounting' ? 'on' : ''}}" data-basis="accounting" bindtap="setBasisAccounting">
+      <view class="basis-main">
+        <text class="basis-title">会计口径（还款仅计利息）</text>
+        <text class="basis-sub">还款支出只计利息部分；普通支出不变；退款仍作抵减</text>
+      </view>
+      <text class="basis-check" wx:if="{{expenseBasis === 'accounting'}}">✓</text>
+    </view>
+    <view class="form-hint" style="margin-top: 16rpx;">参考值：现金流 {{summary.cashYuan}} / 会计口径 {{summary.accountingYuan}}；退款抵减 {{summary.refundYuan}}；投资亏损 {{summary.lossYuan}}。</view>
+    <view class="sheet-actions">
+      <view class="btn ghost" bindtap="closeBasisSheet">关闭</view>
+    </view>
+  </sheet>
+
+  <!-- 类别明细下钻 -->
+  <sheet show="{{showDrill}}" title="{{drill.title}}" bind:close="closeDrill">
+    <view class="drill-sum">{{drill.summaryText}}</view>
+    <record-row wx:for="{{drill.items}}" wx:key="key" item="{{item}}" bind:select="goDrillDetail" />
+    <view class="muted" wx:if="{{drill.items.length === 0}}" style="padding: 20rpx 0;">暂无明细</view>
+  </sheet>
 </view>

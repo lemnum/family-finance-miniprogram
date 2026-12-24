@@ -1,3 +1,7 @@
 {
-  "navigationBarTitleText": "资产账户"
+  "navigationBarTitleText": "资产账户",
+  "usingComponents": {
+    "sheet": "../../components/sheet/sheet",
+    "empty-state": "../../components/empty-state/empty-state"
+  }
 }

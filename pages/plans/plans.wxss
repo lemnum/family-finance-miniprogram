@@ -1,1 +1,345 @@
-/* 长期计划页共用 app.wxss 样式 */
+.pl-note {
+  margin-top: 8rpx;
+  font-size: 22rpx;
+  color: #8a94a6;
+  line-height: 1.6;
+}
+
+.pl-tabs {
+  margin: 18rpx 0 20rpx;
+  background: #ffffff;
+}
+
+.pl-card {
+  background: #ffffff;
+  border-radius: 26rpx;
+  padding: 26rpx 26rpx 22rpx;
+  margin-bottom: 20rpx;
+}
+
+.pl-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.pl-card-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10rpx;
+  flex: 1;
+  min-width: 0;
+}
+
+.pl-name {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #1f2329;
+}
+
+.pl-chev {
+  font-size: 34rpx;
+  color: #c2c8d2;
+  margin-left: 12rpx;
+}
+
+.pl-cursor {
+  margin-top: 10rpx;
+  font-size: 22rpx;
+  color: #8a94a6;
+}
+
+.pl-pending {
+  margin-top: 20rpx;
+  padding: 22rpx;
+  border-radius: 20rpx;
+  background: #f7f8fc;
+}
+
+.pl-pending-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12rpx;
+}
+
+.pl-pending-title {
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #1f2329;
+}
+
+.pl-pending-main {
+  display: flex;
+  margin-top: 12rpx;
+}
+
+.pl-pending-left {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.pl-pending-amount {
+  font-size: 40rpx;
+  font-weight: 700;
+  color: #1f2329;
+  font-variant-numeric: tabular-nums;
+}
+
+.pl-pending-sub {
+  margin-top: 8rpx;
+  font-size: 23rpx;
+  color: #64748b;
+  line-height: 1.5;
+  word-break: break-all;
+}
+
+.pl-pending-actions {
+  display: flex;
+  gap: 14rpx;
+  margin-top: 18rpx;
+}
+
+.pl-btn {
+  flex: 1;
+  text-align: center;
+  padding: 16rpx 0;
+  border-radius: 999rpx;
+  background: #ffffff;
+  border: 1rpx solid #e6e9f0;
+  font-size: 25rpx;
+  font-weight: 500;
+  color: #3f4854;
+}
+
+.pl-btn.primary {
+  background: #3366ff;
+  border-color: #3366ff;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.pl-pending-tip {
+  margin-top: 14rpx;
+  font-size: 22rpx;
+  color: #8a94a6;
+  line-height: 1.5;
+}
+
+.pl-pending-empty {
+  margin-top: 18rpx;
+  font-size: 23rpx;
+  color: #98a1ad;
+}
+
+.pl-history-head {
+  margin-top: 30rpx;
+}
+
+.pl-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+  margin: 14rpx 0 16rpx;
+}
+
+.pl-history-card {
+  background: #ffffff;
+  border-radius: 26rpx;
+  padding: 6rpx 26rpx;
+  margin-bottom: 20rpx;
+}
+
+.pl-history-row {
+  padding: 22rpx 0;
+  border-bottom: 1rpx solid #f2f3f7;
+}
+
+.pl-history-row:last-child {
+  border-bottom: none;
+}
+
+.pl-history-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10rpx;
+}
+
+.pl-history-name {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #1f2329;
+}
+
+.pl-history-sub {
+  margin-top: 6rpx;
+  font-size: 22rpx;
+  color: #8a94a6;
+  line-height: 1.5;
+  word-break: break-all;
+}
+
+/* 详情 sheet */
+.pl-detail-top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10rpx;
+  margin-bottom: 16rpx;
+}
+
+.pl-detail-info {
+  background: #f7f8fc;
+  border-radius: 20rpx;
+  padding: 6rpx 22rpx;
+  margin-bottom: 16rpx;
+}
+
+.pl-info-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 16rpx;
+  padding: 16rpx 0;
+  font-size: 25rpx;
+  border-bottom: 1rpx solid #eef0f5;
+}
+
+.pl-info-row:last-child {
+  border-bottom: none;
+}
+
+.pl-info-row .k {
+  color: #8a94a6;
+  flex-shrink: 0;
+}
+
+.pl-info-row .v {
+  color: #1f2329;
+  text-align: right;
+  word-break: break-all;
+}
+
+.pl-detail-pending {
+  background: #f7f8fc;
+  border-radius: 20rpx;
+  padding: 22rpx;
+  margin-bottom: 16rpx;
+}
+
+/* preset rows */
+.pl-preset-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20rpx 0;
+  border-bottom: 1rpx solid #f2f3f7;
+}
+
+.pl-preset-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.pl-preset-title {
+  font-size: 27rpx;
+  font-weight: 500;
+  color: #1f2329;
+}
+
+.pl-preset-sub {
+  margin-top: 6rpx;
+  font-size: 22rpx;
+  color: #8a94a6;
+  word-break: break-all;
+}
+
+.pl-preset-ops {
+  display: flex;
+  gap: 20rpx;
+  margin-left: 16rpx;
+}
+
+.pl-op-link {
+  font-size: 25rpx;
+  color: #3366ff;
+}
+
+.pl-op-link.danger {
+  color: #e5484d;
+}
+
+.pl-preset-edit {
+  background: #f7f8fc;
+  border-radius: 20rpx;
+  padding: 20rpx 22rpx;
+  margin-top: 16rpx;
+}
+
+.pl-preset-edit-title {
+  font-size: 27rpx;
+  font-weight: 600;
+  color: #1f2329;
+  margin-bottom: 8rpx;
+}
+
+/* sheet 通用（与首页/账户页保持一致的局部样式） */
+.ac-hint {
+  font-size: 22rpx;
+  color: #8a94a6;
+  line-height: 1.6;
+  margin: 0 4rpx 18rpx;
+}
+
+.sh-list {
+  margin: 0 -8rpx;
+}
+
+.sh-item {
+  display: flex;
+  flex-direction: column;
+  padding: 24rpx 16rpx;
+  border-radius: 18rpx;
+  margin-bottom: 6rpx;
+  background: #f7f8fc;
+}
+
+.sh-item:active {
+  background: #eef2ff;
+}
+
+.sh-item-t {
+  font-size: 28rpx;
+  font-weight: 500;
+  color: #1f2329;
+}
+
+.sh-item-t.danger {
+  color: #e5484d;
+}
+
+.sh-item-sub {
+  margin-top: 6rpx;
+  font-size: 22rpx;
+  color: #8a94a6;
+  line-height: 1.5;
+}
+
+.sh-foot {
+  margin-top: 16rpx;
+  text-align: center;
+  font-size: 28rpx;
+  color: #64748b;
+  padding: 20rpx 0 6rpx;
+}
+
+.sh-empty {
+  padding: 24rpx 0;
+  text-align: center;
+  font-size: 24rpx;
+  color: #98a1ad;
+}

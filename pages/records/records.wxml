@@ -1,45 +1,117 @@
-<view class="page">
-  <view class="card">
-    <view class="seg">
-      <view class="seg-item {{scope === 'effective' ? 'active' : ''}}" data-scope="effective" bindtap="switchScope">当前有效</view>
-      <view class="seg-item {{scope === 'all' ? 'active' : ''}}" data-scope="all" bindtap="switchScope">全部物理记录（审计）</view>
-    </view>
-    <view class="chips">
-      <view wx:for="{{typeOptions}}" wx:key="value" class="chip {{typeFilter === item.value ? 'active' : ''}}" data-type="{{item.value}}" bindtap="switchType">{{item.label}}</view>
-    </view>
-    <view class="btn ghost" bindtap="goCreate">记一笔</view>
+<view class="page page-tab records-page">
+  <period-bar label="{{monthText}}" pickerValue="{{month}}" bind:prev="prevMonth" bind:next="nextMonth" bind:pick="onMonthPick">
+    <view class="tb-btn" bindtap="toggleSearch">🔍</view>
+    <view class="tb-btn {{filterCount > 0 ? 'on' : ''}}" bindtap="openFilter">筛选<text wx:if="{{filterCount > 0}}"> {{filterCount}}</text></view>
+  </period-bar>
+
+  <!-- 搜索栏 -->
+  <view class="search-bar" wx:if="{{searchOpen}}">
+    <input class="search-input" placeholder="搜索备注（最多 50 字）" maxlength="50" value="{{searchDraft}}" confirm-type="search" bindinput="onSearchInput" bindconfirm="applySearch" />
+    <text class="search-btn" bindtap="applySearch">搜索</text>
+    <text class="search-cancel" bindtap="cancelSearch">取消</text>
   </view>
 
-  <view class="card" wx:if="{{error}}">
-    <view class="error">{{error}}</view>
+  <!-- 汇总条 -->
+  <view class="sum-card">
+    <view class="sum-col">
+      <text class="sum-label">本月收入</text>
+      <text class="sum-value in num">{{summary.incomeYuan}}</text>
+    </view>
+    <view class="sum-col">
+      <text class="sum-label">本月支出</text>
+      <text class="sum-value num">{{summary.expenseYuan}}</text>
+    </view>
+    <view class="sum-col">
+      <text class="sum-label">净额</text>
+      <text class="sum-value num">{{summary.netYuan}}</text>
+    </view>
   </view>
-  <view class="card" wx:if="{{items.length === 0 && !loading}}">
-    <view class="muted">暂无流水，点击上方「记一笔」开始吧</view>
+  <view class="sum-note" wx:if="{{summary.note}}">{{summary.note}}</view>
+
+  <!-- 已选筛选 -->
+  <view class="chip-line active-chips" wx:if="{{activeChips.length > 0}}">
+    <view class="filter-chip on" wx:for="{{activeChips}}" wx:key="key" data-key="{{item.key}}" bindtap="removeChip">{{item.label}} ✕</view>
+    <view class="filter-chip clear-chip" bindtap="resetAll">清空</view>
   </view>
 
-  <view class="card" wx:for="{{items}}" wx:key="key" data-logical="{{item.logicalRecordId}}" bindtap="onItemTap">
-    <view class="row">
-      <view>
-        <view style="font-weight: 600;">
-          {{item.categoryText}} · {{item.typeLabel}}
-          <text wx:if="{{item.roleLabel !== '正常'}}" class="tag-pill" style="margin-left: 8rpx;">{{item.roleLabel}}</text>
-          <text wx:if="{{item.flagText}}" class="tag-pill" style="margin-left: 8rpx; background: #fff0f0; color: #e5484d;">{{item.flagText}}</text>
+  <!-- 列表 -->
+  <view wx:if="{{loading && dayGroups.length === 0}}" class="state-box">
+    <text class="state-title">正在加载</text>
+  </view>
+
+  <block wx:else>
+    <block wx:if="{{dayGroups.length > 0}}">
+      <view wx:for="{{dayGroups}}" wx:key="date" wx:for-item="g" class="day-block">
+        <view class="day-head">
+          <text class="day-title">{{g.label}}</text>
+          <text class="day-sum">{{g.sumText}}</text>
         </view>
-        <view class="muted" style="margin-top: 6rpx;">
-          {{item.businessDate}}{{item.accountText ? ' · ' + item.accountText : ''}}{{item.ownerName ? ' · ' + item.ownerName : ''}}
-          <text wx:if="{{scope === 'all'}}"> · seq {{item.seq}}</text>
+        <view class="soft-card rec-card">
+          <record-row wx:for="{{g.items}}" wx:key="key" item="{{item}}" bind:select="goDetail" />
         </view>
       </view>
-      <view class="amount-sm {{item.businessType === 'income' ? 'ok-text' : ''}}">{{item.amountText}}</view>
+      <view class="list-footer">
+        <text wx:if="{{loadingMore}}">加载中…</text>
+        <text wx:elif="{{hasMore}}" bindtap="loadMore">加载更多</text>
+        <text wx:else>没有更多了</text>
+      </view>
+    </block>
+    <view wx:else class="soft-card empty-card">
+      <empty-state
+        title="{{filterCount > 0 ? '没有符合条件的流水' : '本月还没有流水'}}"
+        sub="{{filterCount > 0 ? '试试清空筛选或换个月份' : '记下第一笔，这里会按日汇总'}}"
+        actionText="{{filterCount > 0 ? '清空筛选' : (canWrite ? '记一笔' : '')}}"
+        bind:action="onEmptyAction"
+      />
     </view>
-    <view class="muted" style="margin-top: 10rpx;" wx:if="{{item.remark}}">{{item.remark}}</view>
-    <view style="margin-top: 8rpx;" wx:if="{{item.tagText}}">
-      <text class="muted">{{item.tagText}}</text>
-    </view>
-    <view class="muted" style="margin-top: 6rpx;" wx:if="{{item.principalText || item.interestText}}">
-      本金 {{item.principalText || '0.00'}} · 利息 {{item.interestText || '0.00'}}
-    </view>
-  </view>
+  </block>
 
-  <view class="btn ghost" wx:if="{{hasMore}}" bindtap="loadMore" disabled="{{loading}}">{{loading ? '加载中…' : '加载更多'}}</view>
+  <view class="error" wx:if="{{error}}">{{error}}</view>
+
+  <!-- 筛选抽屉 -->
+  <sheet show="{{showFilter}}" title="筛选流水" bind:close="closeFilter">
+    <view class="form-label">类型</view>
+    <view class="chip-line" style="margin-bottom: 24rpx;">
+      <view wx:for="{{types}}" wx:key="value" class="filter-chip {{dType === item.value ? 'active' : ''}}" data-value="{{item.value}}" bindtap="setDraftType">{{item.label}}</view>
+    </view>
+
+    <view class="form-field">
+      <view class="form-label">账户</view>
+      <picker mode="selector" range="{{accountLabels}}" value="{{dAccountIndex}}" bindchange="onDraftAccount">
+        <view class="form-picker">{{accountLabels[dAccountIndex]}}</view>
+      </picker>
+    </view>
+
+    <view class="form-field">
+      <view class="form-label">成员</view>
+      <picker mode="selector" range="{{ownerLabels}}" value="{{dOwnerIndex}}" bindchange="onDraftOwner">
+        <view class="form-picker">{{ownerLabels[dOwnerIndex]}}</view>
+      </picker>
+    </view>
+
+    <view class="form-field">
+      <view class="form-label">类别（含子类）</view>
+      <picker mode="selector" range="{{categoryLabels}}" value="{{dCategoryIndex}}" bindchange="onDraftCategory">
+        <view class="form-picker">{{categoryLabels[dCategoryIndex]}}</view>
+      </picker>
+    </view>
+
+    <view class="form-field">
+      <view class="form-label">备注关键词</view>
+      <input class="form-input" placeholder="模糊匹配备注" maxlength="50" value="{{dKeyword}}" bindinput="onDraftKeyword" />
+    </view>
+
+    <view class="switch-row" style="margin-bottom: 8rpx;">
+      <view>
+        <view class="switch-label">含已冲红记录</view>
+        <view class="form-hint" style="margin: 4rpx 0 0;">默认只看当前有效态；开启后可看到冲红 / 更正的历史物理记录（审计口径）。</view>
+      </view>
+      <switch checked="{{dIncludeReversed}}" bindchange="onDraftReversed" />
+    </view>
+
+    <view class="sheet-actions">
+      <view class="btn ghost" bindtap="resetDraft">重置</view>
+      <view class="btn" bindtap="applyFilter">应用筛选</view>
+    </view>
+  </sheet>
 </view>

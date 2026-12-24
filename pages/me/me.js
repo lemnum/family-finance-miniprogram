@@ -32,6 +32,9 @@ Page({
   },
 
   onShow() {
+    if (typeof this.getTabBar === 'function' && this.getTabBar()) {
+      this.getTabBar().setSelected(3)
+    }
     this.load()
   },
 
@@ -142,6 +145,21 @@ Page({
   onOpenCategories() {
     if (!this.data.current) return
     wx.navigateTo({ url: '/pages/categories/categories' })
+  },
+
+  onOpenPlans() {
+    if (!this.data.current) return
+    wx.navigateTo({ url: '/pages/plans/plans' })
+  },
+
+  onOpenBudgets() {
+    if (!this.data.current) return
+    wx.navigateTo({ url: '/pages/budgets/budgets' })
+  },
+
+  onOpenAudit() {
+    if (!this.data.current) return
+    wx.navigateTo({ url: '/pages/audit/audit' })
   },
 
   // ------------------------------------------------------------------ 互动 / 设置

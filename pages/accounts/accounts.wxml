@@ -1,134 +1,84 @@
 <view class="page">
+  <!-- 顶部净资产总览卡 -->
+  <view class="ov-card">
+    <view class="ov-label">净资产 · 账户 + 资产 − 负债</view>
+    <view class="ov-num {{netWorthNeg ? 'neg' : ''}}">¥{{netWorthText}}</view>
+    <view class="ov-grid">
+      <view class="ov-item">
+        <text class="ov-k">账户合计</text>
+        <text class="ov-v">¥{{accountTotalText}}</text>
+      </view>
+      <view class="ov-item">
+        <text class="ov-k">资产成本</text>
+        <text class="ov-v">¥{{assetTotalText}}</text>
+      </view>
+      <view class="ov-item">
+        <text class="ov-k">负债本金</text>
+        <text class="ov-v">¥{{liabTotalText}}</text>
+      </view>
+    </view>
+  </view>
+
   <!-- 三个标签共用一页：不同入口用 ?tab=account|asset|liability 定位 -->
-  <view class="seg">
-    <view class="seg-item {{tab === 'account' ? 'active' : ''}}" data-tab="account" bindtap="onTabTap">账户</view>
-    <view class="seg-item {{tab === 'asset' ? 'active' : ''}}" data-tab="asset" bindtap="onTabTap">资产</view>
-    <view class="seg-item {{tab === 'liability' ? 'active' : ''}}" data-tab="liability" bindtap="onTabTap">负债</view>
+  <view class="seg-pill ac-tabs">
+    <view class="seg-pill-item {{tab === 'account' ? 'active' : ''}}" data-tab="account" bindtap="onTabTap">账户</view>
+    <view class="seg-pill-item {{tab === 'asset' ? 'active' : ''}}" data-tab="asset" bindtap="onTabTap">资产</view>
+    <view class="seg-pill-item {{tab === 'liability' ? 'active' : ''}}" data-tab="liability" bindtap="onTabTap">负债</view>
   </view>
 
   <view class="banner" wx:if="{{archived}}">账本已归档，仅可查看。</view>
 
   <!-- ============================================================ 账户 -->
   <block wx:if="{{tab === 'account'}}">
-    <view class="card" wx:if="{{canAccount && !archived}}">
-      <view class="row">
-        <view class="section-title">支付账户</view>
-        <view class="btn sm ghost" bindtap="toggleCreate">{{showCreate ? '收起' : '新增账户'}}</view>
+    <view class="section-head">
+      <view>
+        <text class="section-title">支付账户</text>
+        <view class="ac-summary">{{accountSummaryText}}</view>
       </view>
-
-      <view style="margin-top: 20rpx;" wx:if="{{showCreate}}">
-        <view class="field">
-          <view class="label">账户名称（≤32 字）</view>
-          <input class="input" maxlength="32" placeholder="例如：招行储蓄卡" value="{{form.name}}" data-key="name" bindinput="onFormInput" />
-        </view>
-        <view class="field">
-          <view class="label">类型</view>
-          <picker mode="selector" range="{{typeLabels}}" value="{{typeIndex}}" bindchange="onTypeChange">
-            <view class="picker">{{typeLabels[typeIndex]}}</view>
-          </picker>
-        </view>
-        <view class="field">
-          <view class="label">尾号（4 位数字，可选）</view>
-          <input class="input" maxlength="4" placeholder="1234" value="{{form.tailNo}}" data-key="tailNo" bindinput="onFormInput" />
-        </view>
-        <view class="field" wx:if="{{typeIndex === 1}}">
-          <view class="label">信用额度（元，信用卡可填）</view>
-          <input class="input" type="digit" placeholder="例如：50000" value="{{form.creditLimit}}" bindinput="onFormInput" data-key="creditLimit" />
-        </view>
-        <view class="field">
-          <view class="label">期初余额（元，可为负表示信用卡欠款，留空不录期初）</view>
-          <input class="input" type="digit" placeholder="例如：1000 或 -500" value="{{form.openingAmount}}" bindinput="onOpeningAmount" />
-        </view>
-        <view class="field">
-          <view class="label">期初日期（可选，默认今天）</view>
-          <picker mode="date" value="{{form.openingDate || today}}" bindchange="onOpeningDate">
-            <view class="picker">{{form.openingDate || '今天'}}</view>
-          </picker>
-        </view>
-        <view class="field">
-          <view class="label">备注（可选）</view>
-          <input class="input" maxlength="200" value="{{form.remark}}" bindinput="onRemark" />
-        </view>
-        <view class="btn" bindtap="submitCreate" disabled="{{busy}}">{{busy ? '创建中…' : '创建账户'}}</view>
-      </view>
-      <view class="error" wx:if="{{error}}">{{error}}</view>
-    </view>
-
-    <view class="card" wx:if="{{opening.accountId}}">
-      <view class="section-title">补录期初 · {{opening.accountName}}</view>
-      <view class="muted" style="margin-top: 8rpx;">正数为余额，负数为欠款（信用卡）；每个账户只能录一次有效 opening。</view>
-      <view class="field" style="margin-top: 16rpx;">
-        <view class="label">期初金额（元，可为负）</view>
-        <input class="input" type="digit" placeholder="例如：5000 或 -2000" value="{{opening.amount}}" bindinput="onOpeningValue" />
-      </view>
-      <view class="field">
-        <view class="label">业务日期</view>
-        <picker mode="date" value="{{opening.businessDate}}" bindchange="onOpeningBizDate">
-          <view class="picker">{{opening.businessDate}}</view>
-        </picker>
-      </view>
-      <view class="grid">
-        <view class="btn" style="margin-top: 0;" bindtap="submitOpening">保存</view>
-        <view class="btn ghost" style="margin-top: 0;" bindtap="cancelOpening">取消</view>
+      <view class="ac-head-actions" wx:if="{{canAccount && !archived}}">
+        <text class="section-link" bindtap="goOpening">记期初</text>
+        <text class="section-link" bindtap="goAdjust">调整</text>
+        <text class="section-link strong" bindtap="toggleCreate">+ 新增</text>
       </view>
     </view>
 
-    <view class="card" wx:if="{{editing.accountId}}">
-      <view class="section-title">编辑账户</view>
-      <view class="muted" style="margin-top: 8rpx;">类型与币种创建后不可修改；尾号/备注/额度留空保存即清除。</view>
-      <view class="field" style="margin-top: 16rpx;">
-        <view class="label">账户名称（≤32 字）</view>
-        <input class="input" maxlength="32" value="{{editing.name}}" data-key="name" bindinput="onEditInput" />
-      </view>
-      <view class="field">
-        <view class="label">尾号（4 位数字，可留空）</view>
-        <input class="input" maxlength="4" value="{{editing.tailNo}}" data-key="tailNo" bindinput="onEditInput" />
-      </view>
-      <view class="field" wx:if="{{editing.isCredit}}">
-        <view class="label">信用额度（元，留空=不设）</view>
-        <input class="input" type="digit" value="{{editing.creditLimit}}" data-key="creditLimit" bindinput="onEditInput" />
-      </view>
-      <view class="field">
-        <view class="label">备注（≤200 字，可留空）</view>
-        <input class="input" maxlength="200" value="{{editing.remark}}" data-key="remark" bindinput="onEditInput" />
-      </view>
-      <view class="grid">
-        <view class="btn" style="margin-top: 0;" bindtap="saveEdit" disabled="{{busy}}">{{busy ? '保存中…' : '保存修改'}}</view>
-        <view class="btn ghost" style="margin-top: 0;" bindtap="cancelEdit">取消</view>
-      </view>
+    <view wx:if="{{accountGroups.length === 0}}">
+      <empty-state
+        title="还没有账户"
+        sub="先添加一个储蓄卡 / 信用卡 / 现金账户，记一笔时就能选择账户"
+        actionText="{{canAccount && !archived ? '新增账户' : ''}}"
+        bind:action="toggleCreate"
+      />
     </view>
 
-    <view class="card">
-      <view class="row" style="margin-bottom: 10rpx;">
-        <view class="section-title">账户列表</view>
-        <view class="chips" style="margin: 0;">
-          <view class="chip" wx:if="{{canAccount && !archived}}" bindtap="goAdjust">余额调整</view>
-          <view class="chip" wx:if="{{canAccount && !archived}}" bindtap="goOpening">记一笔期初</view>
-        </view>
+    <view wx:for="{{accountGroups}}" wx:key="typeText" wx:for-item="group" class="group-card">
+      <view class="group-head">
+        <text class="group-name">{{group.typeText}}</text>
+        <text class="group-total">¥{{group.totalText}}</text>
       </view>
-      <view class="muted" wx:if="{{accounts.length === 0}}">暂无账户，请先新增账户</view>
-      <view wx:for="{{accounts}}" wx:key="id" class="list-item">
-        <view class="row">
-          <view class="item-main">
-            <view>
-              <text style="font-weight: 600;">{{item.name}}</text>
-              <text class="tag-pill" style="margin-left: 10rpx;">{{item.typeText}}{{item.tailNo ? ' · ' + item.tailNo : ''}}</text>
-            </view>
-            <view class="muted" style="margin-top: 8rpx;">
-              余额 {{item.balanceText}}
-              <text wx:if="{{item.creditLimitText}}"> · 额度 {{item.creditLimitText}}</text>
-              <text> · {{item.statusText}}</text>
-              <text wx:if="{{!item.hasOpening && item.status !== 'deleted'}}"> · 未录期初</text>
-            </view>
-            <view class="muted" wx:if="{{item.remark}}">{{item.remark}}</view>
+      <view
+        wx:for="{{group.items}}"
+        wx:key="id"
+        wx:for-item="acc"
+        class="ac-row"
+        data-id="{{acc.id}}"
+        bindtap="openAccountSheet"
+      >
+        <view class="ac-row-main">
+          <view class="ac-row-title">
+            <text class="ac-name {{acc.status === 'disabled' ? 'disabled' : ''}}">{{acc.name}}</text>
+            <text class="pill gray" wx:if="{{acc.tailNo}}">尾号 {{acc.tailNo}}</text>
+            <text class="pill gray" wx:if="{{acc.status === 'disabled'}}">已禁用</text>
+            <text class="pill warn" wx:if="{{!acc.hasOpening}}">未录期初</text>
           </view>
-          <view class="amount-sm {{item.negative ? 'danger-text' : ''}}">{{item.balanceText}}</view>
+          <view class="ac-row-sub">
+            {{acc.typeText}}<text wx:if="{{acc.creditLimitText}}"> · 额度 ¥{{acc.creditLimitText}}</text>
+            <text wx:if="{{acc.remark}}"> · {{acc.remark}}</text>
+          </view>
         </view>
-        <view class="chips" wx:if="{{canAccount && !archived && item.status !== 'deleted'}}">
-          <view class="chip" wx:if="{{!item.hasOpening}}" data-id="{{item.id}}" data-name="{{item.name}}" bindtap="startOpening">补录期初</view>
-          <view class="chip" data-id="{{item.id}}" bindtap="startEdit">编辑</view>
-          <view class="chip" data-id="{{item.id}}" data-status="{{item.status}}" bindtap="toggleStatus">{{item.status === 'active' ? '禁用' : '恢复'}}</view>
-          <view class="chip danger-text" data-id="{{item.id}}" data-name="{{item.name}}" bindtap="removeAccount">删除</view>
+        <view class="ac-row-right">
+          <text class="num ac-balance {{acc.negative ? 'neg' : ''}}">{{acc.negative ? '-' : ''}}¥{{acc.balanceAbsText}}</text>
+          <text class="ac-chev">›</text>
         </view>
       </view>
     </view>
@@ -136,182 +86,52 @@
 
   <!-- ============================================================ 资产 -->
   <block wx:if="{{tab === 'asset'}}">
-    <view class="card" wx:if="{{canAsset && !archived}}">
-      <view class="row">
-        <view class="section-title">资产（只卖不买）</view>
-        <view class="btn sm ghost" bindtap="assetToggleCreate">{{assetShowCreate ? '收起' : '新增买入'}}</view>
+    <view class="section-head">
+      <view>
+        <text class="section-title">资产（只卖不买）</text>
+        <view class="ac-summary">{{assetSummaryText}}</view>
       </view>
-      <view class="muted" style="margin-top: 8rpx;">一个资产只能买入一次；加仓同一产品请新建资产。之后可分批提取（卖出）。</view>
+      <view class="ac-head-actions" wx:if="{{canAsset && !archived}}">
+        <text class="section-link strong" bindtap="assetToggleCreate">+ 新增买入</text>
+      </view>
+    </view>
+    <view class="ac-hint">一个资产只能买入一次；加仓同一产品请新建资产。之后可分批提取（卖出），提取自动生成「成本调拨 + 差额收支」。</view>
 
-      <view style="margin-top: 20rpx;" wx:if="{{assetShowCreate}}">
-        <view class="field">
-          <view class="label">资产名称（≤40 字）</view>
-          <input class="input" maxlength="40" placeholder="例如：稳健理财A" value="{{assetForm.name}}" data-key="name" bindinput="onAssetFormInput" />
-        </view>
-        <view class="field">
-          <view class="label">资产类型</view>
-          <picker mode="selector" range="{{assetTypeLabels}}" value="{{assetTypeIndex}}" bindchange="onAssetTypeChange">
-            <view class="picker">{{assetTypeLabels[assetTypeIndex]}}</view>
-          </picker>
-        </view>
-        <view class="field">
-          <view class="label">代码（可选：股票代码等）</view>
-          <input class="input" maxlength="20" value="{{assetForm.code}}" data-key="code" bindinput="onAssetFormInput" />
-        </view>
-        <view class="field">
-          <view class="label">买入成本（元）</view>
-          <input class="input" type="digit" placeholder="例如：10000" value="{{assetForm.costAmount}}" data-key="costAmount" bindinput="onAssetFormInput" />
-        </view>
-        <view class="row">
-          <view class="field" style="flex: 1; margin-right: 12rpx;">
-            <view class="label">总份数（正整数）</view>
-            <input class="input" type="number" placeholder="例如：100" value="{{assetForm.totalUnits}}" data-key="totalUnits" bindinput="onAssetFormInput" />
-          </view>
-          <view class="field" style="flex: 1;">
-            <view class="label">单位（默认 份）</view>
-            <input class="input" maxlength="8" value="{{assetForm.unitLabel}}" data-key="unitLabel" bindinput="onAssetFormInput" />
-          </view>
-        </view>
-        <view class="field">
-          <view class="label">付款账户（必选，买入从该账户流出）</view>
-          <picker mode="selector" range="{{accountLabels}}" value="{{assetCreateAccountIndex}}" bindchange="onAssetCreateAccountChange">
-            <view class="picker">{{accountLabels[assetCreateAccountIndex] || '请先在账户页新增账户'}}</view>
-          </picker>
-        </view>
-        <view class="row">
-          <view class="field" style="flex: 1; margin-right: 12rpx;">
-            <view class="label">开始日（可选）</view>
-            <picker mode="date" value="{{assetForm.startDate || today}}" bindchange="onAssetStartDate">
-              <view class="picker">{{assetForm.startDate || '未设置'}}</view>
-            </picker>
-          </view>
-          <view class="field" style="flex: 1;">
-            <view class="label">结束日（可选）</view>
-            <picker mode="date" value="{{assetForm.endDate || today}}" bindchange="onAssetEndDate">
-              <view class="picker">{{assetForm.endDate || '未设置'}}</view>
-            </picker>
-          </view>
-        </view>
-        <view class="field">
-          <view class="label">预期收益（元，可选，仅展示）</view>
-          <input class="input" type="digit" placeholder="例如：500" value="{{assetForm.expectedReturn}}" data-key="expectedReturn" bindinput="onAssetFormInput" />
-        </view>
-        <view class="switch-row">
-          <view class="label" style="margin: 0;">从首页总资产中排除该资产（不进统计页财产视图）</view>
-          <switch checked="{{assetExcludeFromNetWorth}}" bindchange="onAssetExcludeChange" />
-        </view>
-        <view class="field">
-          <view class="label">备注（可选）</view>
-          <input class="input" maxlength="200" value="{{assetForm.remark}}" data-key="remark" bindinput="onAssetFormInput" />
-        </view>
-        <view class="btn" bindtap="submitAssetCreate" disabled="{{assetBusy}}">{{assetBusy ? '买入中…' : '买入并入账'}}</view>
-      </view>
-      <view class="error" wx:if="{{assetError && !assetExtract.assetId && !assetEdit.assetId}}">{{assetError}}</view>
+    <view wx:if="{{assets.length === 0}}">
+      <empty-state
+        title="还没有资产"
+        sub="理财 / 股票 / 债券 / 不动产等买入后在这里登记与分批提取"
+        actionText="{{canAsset && !archived ? '新增买入' : ''}}"
+        bind:action="assetToggleCreate"
+      />
     </view>
 
-    <view class="card" wx:if="{{assetExtract.assetId}}">
-      <view class="section-title">分批提取（卖出）· {{assetExtract.assetName}}</view>
-      <view class="muted" style="margin-top: 8rpx;">
-        剩余 {{assetExtract.remainingUnits}} 份 / 剩余成本 {{assetExtract.remainingCostText}} 元；提取会自动生成「成本调拨 + 差额收支」两笔流水。
-      </view>
-      <view class="field" style="margin-top: 16rpx;">
-        <view class="label">提取份数（1–{{assetExtract.remainingUnits}}）</view>
-        <input class="input" type="number" value="{{assetExtract.units}}" data-key="units" bindinput="onAssetExtractInput" />
-      </view>
-      <view class="field">
-        <view class="label">实际到账金额（元）</view>
-        <input class="input" type="digit" value="{{assetExtract.receivedAmount}}" data-key="receivedAmount" bindinput="onAssetExtractInput" />
-      </view>
-      <view class="field">
-        <view class="label">到账账户（默认卖出资产时的收款账户）</view>
-        <picker mode="selector" range="{{accountLabels}}" value="{{assetExtract.accountIndex}}" bindchange="onAssetExtractAccount">
-          <view class="picker">{{accountLabels[assetExtract.accountIndex] || '无'}}</view>
-        </picker>
-      </view>
-      <view class="field">
-        <view class="label">差额收益/亏损类别（可选）</view>
-        <picker mode="selector" range="{{diffCategoryLabels}}" value="{{assetExtract.diffIndex}}" bindchange="onAssetExtractDiff">
-          <view class="picker">{{diffCategoryLabels[assetExtract.diffIndex]}}</view>
-        </picker>
-      </view>
-      <view class="field">
-        <view class="label">提取日期</view>
-        <picker mode="date" value="{{assetExtract.businessDate}}" bindchange="onAssetExtractDate">
-          <view class="picker">{{assetExtract.businessDate}}</view>
-        </picker>
-      </view>
-      <view class="field">
-        <view class="label">备注（可选，写入调拨记录）</view>
-        <input class="input" maxlength="200" value="{{assetExtract.remark}}" data-key="remark" bindinput="onAssetExtractInput" />
-      </view>
-      <view class="grid">
-        <view class="btn" style="margin-top: 0;" bindtap="submitAssetExtract" disabled="{{assetBusy}}">{{assetBusy ? '提交中…' : '确认提取'}}</view>
-        <view class="btn ghost" style="margin-top: 0;" bindtap="cancelAssetExtract">取消</view>
-      </view>
-      <view class="error" wx:if="{{assetError}}">{{assetError}}</view>
-    </view>
-
-    <view class="card" wx:if="{{assetEdit.assetId}}">
-      <view class="section-title">编辑资产</view>
-      <view class="muted" style="margin-top: 8rpx;">成本、总份数、付款账户创建后不可修改；日期留空表示清除（结束日仅在持有中用于提醒）。</view>
-      <view class="field" style="margin-top: 16rpx;">
-        <view class="label">资产名称（≤40 字）</view>
-        <input class="input" maxlength="40" value="{{assetEdit.name}}" data-key="name" bindinput="onAssetEditInput" />
-      </view>
-      <view class="field">
-        <view class="label">代码（可留空）</view>
-        <input class="input" maxlength="20" value="{{assetEdit.code}}" data-key="code" bindinput="onAssetEditInput" />
-      </view>
-      <view class="row">
-        <view class="field" style="flex: 1; margin-right: 12rpx;">
-          <view class="label">开始日（YYYY-MM-DD）</view>
-          <input class="input" maxlength="10" placeholder="留空清除" value="{{assetEdit.startDate}}" data-key="startDate" bindinput="onAssetEditInput" />
-        </view>
-        <view class="field" style="flex: 1;">
-          <view class="label">结束日（YYYY-MM-DD）</view>
-          <input class="input" maxlength="10" placeholder="留空清除" value="{{assetEdit.endDate}}" data-key="endDate" bindinput="onAssetEditInput" />
-        </view>
-      </view>
-      <view class="field">
-        <view class="label">预期收益（元，留空清除）</view>
-        <input class="input" type="digit" value="{{assetEdit.expectedReturn}}" data-key="expectedReturn" bindinput="onAssetEditInput" />
-      </view>
-      <view class="field">
-        <view class="label">备注（≤200 字，留空清除）</view>
-        <input class="input" maxlength="200" value="{{assetEdit.remark}}" data-key="remark" bindinput="onAssetEditInput" />
-      </view>
-      <view class="grid">
-        <view class="btn" style="margin-top: 0;" bindtap="saveAssetEdit" disabled="{{assetBusy}}">{{assetBusy ? '保存中…' : '保存修改'}}</view>
-        <view class="btn ghost" style="margin-top: 0;" bindtap="cancelAssetEdit">取消</view>
-      </view>
-      <view class="error" wx:if="{{assetError}}">{{assetError}}</view>
-    </view>
-
-    <view class="card">
-      <view class="section-title">资产列表</view>
-      <view class="muted" wx:if="{{assets.length === 0}}" style="margin-top: 12rpx;">暂无资产</view>
-      <view wx:for="{{assets}}" wx:key="id" class="list-item">
-        <view class="row">
-          <view class="item-main">
-            <view>
-              <text style="font-weight: 600;">{{item.name}}</text>
-              <text class="tag-pill" style="margin-left: 10rpx;">{{item.typeText}} · {{item.statusText}}</text>
-            </view>
-            <view class="muted" style="margin-top: 8rpx;">
-              剩余 {{item.remainingUnits}}/{{item.totalUnits}} {{item.unitLabel}} · 剩余成本 {{item.remainingCostText}} / 总成本 {{item.costText}}
-            </view>
-            <view class="muted" wx:if="{{item.code || item.endDate || item.accountName}}">
-              {{item.code ? '代码 ' + item.code : ''}}{{item.endDate ? ' · 到期 ' + item.endDate : ''}}{{item.accountName ? ' · 账户 ' + item.accountName : ''}}
-            </view>
-            <view class="muted" wx:if="{{item.excludeFromNetWorth}}">已从首页总资产排除（统计页仍按完整口径展示）</view>
+    <view class="group-card" wx:if="{{assets.length > 0}}">
+      <view
+        wx:for="{{assets}}"
+        wx:key="id"
+        class="ac-row"
+        data-id="{{item.id}}"
+        bindtap="openAssetSheet"
+      >
+        <view class="ac-row-main">
+          <view class="ac-row-title">
+            <text class="ac-name">{{item.name}}</text>
+            <text class="pill gray">{{item.typeText}}</text>
+            <text class="pill {{item.status === 'holding' ? 'ok' : 'gray'}}">{{item.statusText}}</text>
+            <text class="pill {{item.maturityClass}}" wx:if="{{item.maturityWarn}}">{{item.maturityWarn}}</text>
+            <text class="pill gray" wx:if="{{item.excludeFromNetWorth}}">不计入首页</text>
+          </view>
+          <view class="ac-row-sub">
+            剩余 {{item.remainingUnits}}/{{item.totalUnits}} {{item.unitLabel}} · 成本 ¥{{item.remainingCostText}} / ¥{{item.costText}}
+          </view>
+          <view class="ac-row-sub" wx:if="{{item.code || item.endDate || item.accountName}}">
+            {{item.code ? '代码 ' + item.code : ''}}{{item.endDate ? ' · 到期 ' + item.endDate : ''}}{{item.accountName ? ' · 账户 ' + item.accountName : ''}}
           </view>
         </view>
-        <view class="chips" wx:if="{{canAsset && !archived}}">
-          <view class="chip" wx:if="{{item.status === 'holding' && item.remainingUnits > 0}}" data-id="{{item.id}}" data-account-id="{{item.accountId}}" bindtap="startAssetExtract">提取</view>
-          <view class="chip" data-id="{{item.id}}" bindtap="startAssetEdit">编辑</view>
-          <view class="chip" data-id="{{item.id}}" data-value="{{item.excludeFromNetWorth}}" bindtap="toggleAssetExclude">{{item.excludeFromNetWorth ? '计入首页' : '排除首页'}}</view>
-          <view class="chip" wx:if="{{item.status === 'holding'}}" data-id="{{item.id}}" data-status="matured" bindtap="changeAssetStatus">标记到期</view>
-          <view class="chip" wx:if="{{item.status === 'holding' || item.status === 'matured'}}" data-id="{{item.id}}" data-status="disposed" bindtap="changeAssetStatus">处置</view>
+        <view class="ac-row-right">
+          <text class="num ac-balance">¥{{item.remainingCostText}}</text>
+          <text class="ac-percent">余 {{item.remainPercent}}%</text>
         </view>
       </view>
     </view>
@@ -319,133 +139,464 @@
 
   <!-- ============================================================ 负债 -->
   <block wx:if="{{tab === 'liability'}}">
-    <view class="card" wx:if="{{canLiability && !archived}}">
-      <view class="row">
-        <view class="section-title">负债（房贷 / 车贷等）</view>
-        <view class="btn sm ghost" bindtap="liabToggleCreate">{{liabShowCreate ? '收起' : '登记负债'}}</view>
+    <view class="section-head">
+      <view>
+        <text class="section-title">负债（房贷 / 车贷等）</text>
+        <view class="ac-summary">{{liabSummaryText}}</view>
       </view>
-      <view class="muted" style="margin-top: 8rpx;">
-        存量贷款登记期初负债（不涉及账户）；新借入记一笔调拨把放款打进账户。还款请用「记一笔支出」并选择负债，可填本金/利息三口径。
+      <view class="ac-head-actions" wx:if="{{canLiability && !archived}}">
+        <text class="section-link strong" bindtap="liabToggleCreate">+ 登记负债</text>
       </view>
+    </view>
+    <view class="ac-hint">存量贷款登记期初负债（不涉及账户）；新借入记一笔「调拨 · 外部转入」把放款打进账户。还款用「记一笔支出」并关联负债，可填本金 / 利息。</view>
 
-      <view style="margin-top: 20rpx;" wx:if="{{liabShowCreate}}">
-        <view class="field">
-          <view class="label">负债名称（≤32 字）</view>
-          <input class="input" maxlength="32" placeholder="例如：房贷" value="{{liabForm.name}}" data-key="name" bindinput="onLiabFormInput" />
-        </view>
-        <view class="field">
-          <view class="label">负债类型</view>
-          <picker mode="selector" range="{{liabTypeLabels}}" value="{{liabTypeIndex}}" bindchange="onLiabTypeChange">
-            <view class="picker">{{liabTypeLabels[liabTypeIndex]}}</view>
-          </picker>
-        </view>
-        <view class="field">
-          <view class="label">本金（元）</view>
-          <input class="input" type="digit" placeholder="例如：1000000" value="{{liabForm.principal}}" data-key="principal" bindinput="onLiabFormInput" />
-        </view>
-        <view class="field">
-          <view class="label">登记方式</view>
-          <picker mode="selector" range="{{liabModeLabels}}" value="{{liabModeIndex}}" bindchange="onLiabModeChange">
-            <view class="picker">{{liabModeLabels[liabModeIndex]}}</view>
-          </picker>
-        </view>
-        <view class="field">
-          <view class="label">{{liabModeIndex === 1 ? '放款入账账户（必选）' : '展示关联账户（可选）'}}</view>
-          <picker mode="selector" range="{{accountLabels}}" value="{{liabAccountIndex}}" bindchange="onLiabAccountChange">
-            <view class="picker">{{accountLabels[liabAccountIndex]}}</view>
-          </picker>
-        </view>
-        <view class="row">
-          <view class="field" style="flex: 1; margin-right: 12rpx;">
-            <view class="label">开始日（可选）</view>
-            <picker mode="date" value="{{liabForm.startDate || today}}" bindchange="onLiabStartDate">
-              <view class="picker">{{liabForm.startDate || '未设置'}}</view>
-            </picker>
-          </view>
-          <view class="field" style="flex: 1;">
-            <view class="label">结束日（可选）</view>
-            <picker mode="date" value="{{liabForm.endDate || today}}" bindchange="onLiabEndDate">
-              <view class="picker">{{liabForm.endDate || '未设置'}}</view>
-            </picker>
-          </view>
-        </view>
-        <view class="field">
-          <view class="label">备注（可选）</view>
-          <input class="input" maxlength="200" value="{{liabForm.remark}}" data-key="remark" bindinput="onLiabFormInput" />
-        </view>
-        <view class="btn" bindtap="submitLiabCreate" disabled="{{liabBusy}}">{{liabBusy ? '登记中…' : '登记负债'}}</view>
-      </view>
-      <view class="error" wx:if="{{liabError && !liabEdit.liabilityId}}">{{liabError}}</view>
+    <view wx:if="{{liabRows.length === 0}}">
+      <empty-state
+        title="还没有负债"
+        sub="登记房贷 / 车贷 / 信用贷后，可查看剩余本金进度并记录还款"
+        actionText="{{canLiability && !archived ? '登记负债' : ''}}"
+        bind:action="liabToggleCreate"
+      />
     </view>
 
-    <view class="card" wx:if="{{liabEdit.liabilityId}}">
-      <view class="section-title">编辑负债</view>
-      <view class="muted" style="margin-top: 8rpx;">本金、登记方式、状态由流水与还款投影决定，不可在此修改。</view>
-      <view class="field" style="margin-top: 16rpx;">
-        <view class="label">负债名称（≤32 字）</view>
-        <input class="input" maxlength="32" value="{{liabEdit.name}}" data-key="name" bindinput="onLiabEditInput" />
-      </view>
-      <view class="field">
-        <view class="label">负债类型</view>
-        <picker mode="selector" range="{{liabTypeLabels}}" value="{{liabEdit.typeIndex}}" data-key="typeIndex" bindchange="onLiabEditInput">
-          <view class="picker">{{liabTypeLabels[liabEdit.typeIndex]}}</view>
-        </picker>
-      </view>
-      <view class="field">
-        <view class="label">展示关联账户（可选）</view>
-        <picker mode="selector" range="{{accountLabels}}" value="{{liabEdit.accountIndex}}" data-key="accountIndex" bindchange="onLiabEditInput">
-          <view class="picker">{{accountLabels[liabEdit.accountIndex]}}</view>
-        </picker>
-      </view>
-      <view class="field">
-        <view class="label">归属人（可选）</view>
-        <picker mode="selector" range="{{liabOwnerLabels}}" value="{{liabEdit.ownerIndex}}" data-key="ownerIndex" bindchange="onLiabEditInput">
-          <view class="picker">{{liabOwnerLabels[liabEdit.ownerIndex]}}</view>
-        </picker>
-      </view>
-      <view class="row">
-        <view class="field" style="flex: 1; margin-right: 12rpx;">
-          <view class="label">开始日（YYYY-MM-DD）</view>
-          <input class="input" maxlength="10" placeholder="留空清除" value="{{liabEdit.startDate}}" data-key="startDate" bindinput="onLiabEditInput" />
-        </view>
-        <view class="field" style="flex: 1;">
-          <view class="label">结束日（YYYY-MM-DD）</view>
-          <input class="input" maxlength="10" placeholder="留空清除" value="{{liabEdit.endDate}}" data-key="endDate" bindinput="onLiabEditInput" />
-        </view>
-      </view>
-      <view class="field">
-        <view class="label">备注（≤200 字，留空清除）</view>
-        <input class="input" maxlength="200" value="{{liabEdit.remark}}" data-key="remark" bindinput="onLiabEditInput" />
-      </view>
-      <view class="grid">
-        <view class="btn" style="margin-top: 0;" bindtap="saveLiabEdit" disabled="{{liabBusy}}">{{liabBusy ? '保存中…' : '保存修改'}}</view>
-        <view class="btn ghost" style="margin-top: 0;" bindtap="cancelLiabEdit">取消</view>
-      </view>
-      <view class="error" wx:if="{{liabError}}">{{liabError}}</view>
-    </view>
-
-    <view class="card">
-      <view class="section-title">负债列表</view>
-      <view class="muted" wx:if="{{liabRows.length === 0}}" style="margin-top: 12rpx;">暂无负债</view>
-      <view wx:for="{{liabRows}}" wx:key="id" class="list-item">
-        <view class="row">
-          <view class="item-main">
-            <view>
-              <text style="font-weight: 600;">{{item.name}}</text>
-              <text class="tag-pill" style="margin-left: 10rpx;">{{item.typeText}} · {{item.statusText}}</text>
+    <view class="group-card" wx:if="{{liabRows.length > 0}}">
+      <view
+        wx:for="{{liabRows}}"
+        wx:key="id"
+        class="ac-row liab-row"
+        data-id="{{item.id}}"
+        bindtap="openLiabSheet"
+      >
+        <view class="ac-row-main">
+          <view class="ac-row-title">
+            <text class="ac-name">{{item.name}}</text>
+            <text class="pill gray">{{item.typeText}}</text>
+            <text class="pill {{item.status === 'active' ? 'warn' : 'ok'}}">{{item.statusText}}</text>
+            <text class="pill {{item.dueClass}}" wx:if="{{item.dueWarn}}">{{item.dueWarn}}</text>
+          </view>
+          <view class="ac-row-sub">
+            初始 ¥{{item.initialText}} · 剩余 ¥{{item.remainingText}}
+            <text wx:if="{{item.startDate || item.endDate}}"> · {{item.startDate || '—'}} ~ {{item.endDate || '—'}}</text>
+          </view>
+          <view class="liab-progress">
+            <view class="progress">
+              <view class="progress-fill {{item.repaidPercent >= 100 ? 'ok' : ''}}" style="width: {{item.repaidPercent}}%;"></view>
             </view>
-            <view class="muted" style="margin-top: 8rpx;">
-              登记本金 {{item.initialText}} · 剩余本金 {{item.remainingText}}
-            </view>
-            <view class="muted" wx:if="{{item.startDate || item.endDate}}">{{item.startDate || '—'}} ~ {{item.endDate || '—'}}</view>
-            <view class="muted" wx:if="{{item.remark}}">{{item.remark}}</view>
+            <text class="liab-pct">已还 {{item.repaidPercent}}%</text>
           </view>
         </view>
-        <view class="chips" wx:if="{{canLiability && !archived}}">
-          <view class="chip" wx:if="{{item.status === 'active'}}" data-id="{{item.id}}" bindtap="goLiabRepay">记一笔还款</view>
-          <view class="chip" data-id="{{item.id}}" bindtap="startLiabEdit">编辑</view>
+        <view class="ac-row-right">
+          <text class="num ac-balance">¥{{item.remainingText}}</text>
+          <text class="ac-chev">›</text>
         </view>
       </view>
     </view>
   </block>
+
+  <!-- ===================== 账户相关 sheet ===================== -->
+  <sheet show="{{showAccountSheet}}" title="{{sheetAccount.name}}" bind:close="closeAccountSheet">
+    <view class="sh-list">
+      <view class="sh-item" bindtap="sheetAccountRecords">
+        <text class="sh-item-t">查看该账户流水</text>
+        <text class="sh-item-sub">按月份查看收入 / 支出 / 调拨</text>
+      </view>
+      <view class="sh-item" wx:if="{{canAccount && !archived && !sheetAccount.hasOpening}}" bindtap="sheetAccountOpening">
+        <text class="sh-item-t">补录期初</text>
+        <text class="sh-item-sub">每个账户只能录一次有效 opening</text>
+      </view>
+      <view class="sh-item" wx:if="{{canAccount && !archived}}" bindtap="sheetAccountEdit">
+        <text class="sh-item-t">编辑账户</text>
+        <text class="sh-item-sub">名称 / 尾号 / 额度 / 备注</text>
+      </view>
+      <view class="sh-item" wx:if="{{canAccount && !archived}}" bindtap="sheetAccountToggleStatus">
+        <text class="sh-item-t">{{sheetAccount.status === 'active' ? '禁用账户' : '恢复账户'}}</text>
+        <text class="sh-item-sub">禁用后记一笔时不再显示该账户</text>
+      </view>
+      <view class="sh-item danger" wx:if="{{canAccount && !archived}}" bindtap="sheetAccountRemove">
+        <text class="sh-item-t">删除账户</text>
+        <text class="sh-item-sub">余额须为 0；信用卡有欠款需先还清</text>
+      </view>
+    </view>
+    <view class="sh-foot" bindtap="closeAccountSheet">取消</view>
+  </sheet>
+
+  <sheet show="{{showCreate}}" title="新增账户" bind:close="closeCreate">
+    <view class="field">
+      <view class="label">账户名称（≤32 字）</view>
+      <input class="input" maxlength="32" placeholder="例如：招行储蓄卡" value="{{form.name}}" data-key="name" bindinput="onFormInput" />
+    </view>
+    <view class="field">
+      <view class="label">类型</view>
+      <picker mode="selector" range="{{typeLabels}}" value="{{typeIndex}}" bindchange="onTypeChange">
+        <view class="picker">{{typeLabels[typeIndex]}}</view>
+      </picker>
+    </view>
+    <view class="field">
+      <view class="label">尾号（4 位数字，可选）</view>
+      <input class="input" maxlength="4" placeholder="1234" value="{{form.tailNo}}" data-key="tailNo" bindinput="onFormInput" />
+    </view>
+    <view class="field" wx:if="{{typeIndex === 1}}">
+      <view class="label">信用额度（元，信用卡可填）</view>
+      <input class="input" type="digit" placeholder="例如：50000" value="{{form.creditLimit}}" bindinput="onFormInput" data-key="creditLimit" />
+    </view>
+    <view class="field">
+      <view class="label">期初余额（元，可为负表示信用卡欠款，留空不录期初）</view>
+      <input class="input" type="digit" placeholder="例如：1000 或 -500" value="{{form.openingAmount}}" bindinput="onOpeningAmount" />
+    </view>
+    <view class="field">
+      <view class="label">期初日期（可选，默认今天）</view>
+      <picker mode="date" value="{{form.openingDate || today}}" bindchange="onOpeningDate">
+        <view class="picker">{{form.openingDate || '今天'}}</view>
+      </picker>
+    </view>
+    <view class="field">
+      <view class="label">备注（可选）</view>
+      <input class="input" maxlength="200" value="{{form.remark}}" bindinput="onRemark" />
+    </view>
+    <view class="error" wx:if="{{error}}">{{error}}</view>
+    <view class="sheet-actions">
+      <view class="btn" bindtap="submitCreate" disabled="{{busy}}">{{busy ? '创建中…' : '创建账户'}}</view>
+      <view class="btn ghost" bindtap="closeCreate">取消</view>
+    </view>
+  </sheet>
+
+  <sheet show="{{showOpeningSheet}}" title="补录期初 · {{opening.accountName}}" bind:close="cancelOpening">
+    <view class="ac-hint">正数为余额，负数为欠款（信用卡）；每个账户只能录一次有效 opening。</view>
+    <view class="field">
+      <view class="label">期初金额（元，可为负）</view>
+      <input class="input" type="digit" placeholder="例如：5000 或 -2000" value="{{opening.amount}}" bindinput="onOpeningValue" />
+    </view>
+    <view class="field">
+      <view class="label">业务日期</view>
+      <picker mode="date" value="{{opening.businessDate}}" bindchange="onOpeningBizDate">
+        <view class="picker">{{opening.businessDate}}</view>
+      </picker>
+    </view>
+    <view class="error" wx:if="{{error}}">{{error}}</view>
+    <view class="sheet-actions">
+      <view class="btn" bindtap="submitOpening">保存期初</view>
+      <view class="btn ghost" bindtap="cancelOpening">取消</view>
+    </view>
+  </sheet>
+
+  <sheet show="{{editing.accountId !== ''}}" title="编辑账户" bind:close="cancelEdit">
+    <view class="ac-hint">类型与币种创建后不可修改；尾号 / 备注 / 额度留空保存即清除。</view>
+    <view class="field">
+      <view class="label">账户名称（≤32 字）</view>
+      <input class="input" maxlength="32" value="{{editing.name}}" data-key="name" bindinput="onEditInput" />
+    </view>
+    <view class="field">
+      <view class="label">尾号（4 位数字，可留空）</view>
+      <input class="input" maxlength="4" value="{{editing.tailNo}}" data-key="tailNo" bindinput="onEditInput" />
+    </view>
+    <view class="field" wx:if="{{editing.isCredit}}">
+      <view class="label">信用额度（元，留空=不设）</view>
+      <input class="input" type="digit" value="{{editing.creditLimit}}" data-key="creditLimit" bindinput="onEditInput" />
+    </view>
+    <view class="field">
+      <view class="label">备注（≤200 字，可留空）</view>
+      <input class="input" maxlength="200" value="{{editing.remark}}" data-key="remark" bindinput="onEditInput" />
+    </view>
+    <view class="error" wx:if="{{error}}">{{error}}</view>
+    <view class="sheet-actions">
+      <view class="btn" bindtap="saveEdit" disabled="{{busy}}">{{busy ? '保存中…' : '保存修改'}}</view>
+      <view class="btn ghost" bindtap="cancelEdit">取消</view>
+    </view>
+  </sheet>
+
+  <!-- ===================== 资产相关 sheet ===================== -->
+  <sheet show="{{showAssetSheet}}" title="{{sheetAsset.name}}" bind:close="closeAssetSheet">
+    <view class="sh-list">
+      <view class="sh-item" wx:if="{{canAsset && !archived && sheetAsset.status === 'holding' && sheetAsset.remainingUnits > 0}}" bindtap="sheetAssetExtract">
+        <text class="sh-item-t">提取（卖出）</text>
+        <text class="sh-item-sub">剩余 {{sheetAsset.remainingUnits}} {{sheetAsset.unitLabel}} · 剩余成本 ¥{{sheetAsset.remainingCostText}}</text>
+      </view>
+      <view class="sh-item" wx:if="{{canAsset && !archived}}" bindtap="sheetAssetEdit">
+        <text class="sh-item-t">编辑资产</text>
+        <text class="sh-item-sub">名称 / 代码 / 日期 / 预期收益 / 备注</text>
+      </view>
+      <view class="sh-item" wx:if="{{canAsset && !archived}}" bindtap="sheetAssetExclude">
+        <text class="sh-item-t">{{sheetAsset.excludeFromNetWorth ? '计入首页总资产' : '从首页总资产排除'}}</text>
+        <text class="sh-item-sub">统计页仍按完整口径展示</text>
+      </view>
+      <view class="sh-item" wx:if="{{canAsset && !archived && sheetAsset.status === 'holding'}}" data-status="matured" bindtap="sheetAssetStatus">
+        <text class="sh-item-t">标记到期</text>
+      </view>
+      <view class="sh-item" wx:if="{{canAsset && !archived && (sheetAsset.status === 'holding' || sheetAsset.status === 'matured')}}" data-status="disposed" bindtap="sheetAssetStatus">
+        <text class="sh-item-t danger">处置</text>
+      </view>
+    </view>
+    <view class="sh-foot" bindtap="closeAssetSheet">取消</view>
+  </sheet>
+
+  <sheet show="{{assetShowCreate}}" title="新增买入" bind:close="cancelAssetCreate">
+    <view class="ac-hint">一个资产只能买入一次；加仓同一产品请新建资产。买入从付款账户流出，生成调拨流水。</view>
+    <view class="field">
+      <view class="label">资产名称（≤40 字）</view>
+      <input class="input" maxlength="40" placeholder="例如：稳健理财A" value="{{assetForm.name}}" data-key="name" bindinput="onAssetFormInput" />
+    </view>
+    <view class="field">
+      <view class="label">资产类型</view>
+      <picker mode="selector" range="{{assetTypeLabels}}" value="{{assetTypeIndex}}" bindchange="onAssetTypeChange">
+        <view class="picker">{{assetTypeLabels[assetTypeIndex]}}</view>
+      </picker>
+    </view>
+    <view class="field">
+      <view class="label">代码（可选：股票代码等）</view>
+      <input class="input" maxlength="20" value="{{assetForm.code}}" data-key="code" bindinput="onAssetFormInput" />
+    </view>
+    <view class="field">
+      <view class="label">买入成本（元）</view>
+      <input class="input" type="digit" placeholder="例如：10000" value="{{assetForm.costAmount}}" data-key="costAmount" bindinput="onAssetFormInput" />
+    </view>
+    <view class="row">
+      <view class="field" style="flex: 1; margin-right: 12rpx;">
+        <view class="label">总份数（正整数）</view>
+        <input class="input" type="number" placeholder="例如：100" value="{{assetForm.totalUnits}}" data-key="totalUnits" bindinput="onAssetFormInput" />
+      </view>
+      <view class="field" style="flex: 1;">
+        <view class="label">单位（默认 份）</view>
+        <input class="input" maxlength="8" value="{{assetForm.unitLabel}}" data-key="unitLabel" bindinput="onAssetFormInput" />
+      </view>
+    </view>
+    <view class="field">
+      <view class="label">付款账户（必选，买入从该账户流出）</view>
+      <picker mode="selector" range="{{accountLabels}}" value="{{assetCreateAccountIndex}}" bindchange="onAssetCreateAccountChange">
+        <view class="picker">{{accountLabels[assetCreateAccountIndex] || '请先在账户页新增账户'}}</view>
+      </picker>
+    </view>
+    <view class="row">
+      <view class="field" style="flex: 1; margin-right: 12rpx;">
+        <view class="label">开始日（可选）</view>
+        <picker mode="date" value="{{assetForm.startDate || today}}" bindchange="onAssetStartDate">
+          <view class="picker">{{assetForm.startDate || '未设置'}}</view>
+        </picker>
+      </view>
+      <view class="field" style="flex: 1;">
+        <view class="label">结束日（可选）</view>
+        <picker mode="date" value="{{assetForm.endDate || today}}" bindchange="onAssetEndDate">
+          <view class="picker">{{assetForm.endDate || '未设置'}}</view>
+        </picker>
+      </view>
+    </view>
+    <view class="field">
+      <view class="label">预期收益（元，可选，仅展示）</view>
+      <input class="input" type="digit" placeholder="例如：500" value="{{assetForm.expectedReturn}}" data-key="expectedReturn" bindinput="onAssetFormInput" />
+    </view>
+    <view class="switch-row">
+      <view class="label" style="margin: 0;">从首页总资产中排除该资产（不进统计页财产视图）</view>
+      <switch checked="{{assetExcludeFromNetWorth}}" bindchange="onAssetExcludeChange" />
+    </view>
+    <view class="field">
+      <view class="label">备注（可选）</view>
+      <input class="input" maxlength="200" value="{{assetForm.remark}}" data-key="remark" bindinput="onAssetFormInput" />
+    </view>
+    <view class="error" wx:if="{{assetError}}">{{assetError}}</view>
+    <view class="sheet-actions">
+      <view class="btn" bindtap="submitAssetCreate" disabled="{{assetBusy}}">{{assetBusy ? '买入中…' : '确认买入并入账'}}</view>
+      <view class="btn ghost" bindtap="cancelAssetCreate">取消</view>
+    </view>
+  </sheet>
+
+  <sheet show="{{assetExtract.assetId !== ''}}" title="分批提取（卖出）· {{assetExtract.assetName}}" bind:close="cancelAssetExtract">
+    <view class="ac-hint">
+      剩余 {{assetExtract.remainingUnits}} 份 / 剩余成本 {{assetExtract.remainingCostText}} 元；提取会自动生成「成本调拨 + 差额收支」两笔流水（差额记投资亏损 / 投资收益）。
+    </view>
+    <view class="field">
+      <view class="label">提取份数（1–{{assetExtract.remainingUnits}}）</view>
+      <input class="input" type="number" value="{{assetExtract.units}}" data-key="units" bindinput="onAssetExtractInput" />
+    </view>
+    <view class="field">
+      <view class="label">实际到账金额（元）</view>
+      <input class="input" type="digit" value="{{assetExtract.receivedAmount}}" data-key="receivedAmount" bindinput="onAssetExtractInput" />
+    </view>
+    <view class="field">
+      <view class="label">到账账户（默认卖出资产时的收款账户）</view>
+      <picker mode="selector" range="{{accountLabels}}" value="{{assetExtract.accountIndex}}" bindchange="onAssetExtractAccount">
+        <view class="picker">{{accountLabels[assetExtract.accountIndex] || '无'}}</view>
+      </picker>
+    </view>
+    <view class="field">
+      <view class="label">差额收益/亏损类别（可选）</view>
+      <picker mode="selector" range="{{diffCategoryLabels}}" value="{{assetExtract.diffIndex}}" bindchange="onAssetExtractDiff">
+        <view class="picker">{{diffCategoryLabels[assetExtract.diffIndex]}}</view>
+      </picker>
+    </view>
+    <view class="field">
+      <view class="label">提取日期</view>
+      <picker mode="date" value="{{assetExtract.businessDate}}" bindchange="onAssetExtractDate">
+        <view class="picker">{{assetExtract.businessDate}}</view>
+      </picker>
+    </view>
+    <view class="field">
+      <view class="label">备注（可选，写入调拨记录）</view>
+      <input class="input" maxlength="200" value="{{assetExtract.remark}}" data-key="remark" bindinput="onAssetExtractInput" />
+    </view>
+    <view class="error" wx:if="{{assetError}}">{{assetError}}</view>
+    <view class="sheet-actions">
+      <view class="btn" bindtap="submitAssetExtract" disabled="{{assetBusy}}">{{assetBusy ? '提交中…' : '确认提取'}}</view>
+      <view class="btn ghost" bindtap="cancelAssetExtract">取消</view>
+    </view>
+  </sheet>
+
+  <sheet show="{{assetEdit.assetId !== ''}}" title="编辑资产" bind:close="cancelAssetEdit">
+    <view class="ac-hint">成本、总份数、付款账户创建后不可修改；日期留空表示清除（结束日仅在持有中用于到期提醒）。</view>
+    <view class="field">
+      <view class="label">资产名称（≤40 字）</view>
+      <input class="input" maxlength="40" value="{{assetEdit.name}}" data-key="name" bindinput="onAssetEditInput" />
+    </view>
+    <view class="field">
+      <view class="label">代码（可留空）</view>
+      <input class="input" maxlength="20" value="{{assetEdit.code}}" data-key="code" bindinput="onAssetEditInput" />
+    </view>
+    <view class="row">
+      <view class="field" style="flex: 1; margin-right: 12rpx;">
+        <view class="label">开始日（YYYY-MM-DD）</view>
+        <input class="input" maxlength="10" placeholder="留空清除" value="{{assetEdit.startDate}}" data-key="startDate" bindinput="onAssetEditInput" />
+      </view>
+      <view class="field" style="flex: 1;">
+        <view class="label">结束日（YYYY-MM-DD）</view>
+        <input class="input" maxlength="10" placeholder="留空清除" value="{{assetEdit.endDate}}" data-key="endDate" bindinput="onAssetEditInput" />
+      </view>
+    </view>
+    <view class="field">
+      <view class="label">预期收益（元，留空清除）</view>
+      <input class="input" type="digit" value="{{assetEdit.expectedReturn}}" data-key="expectedReturn" bindinput="onAssetEditInput" />
+    </view>
+    <view class="field">
+      <view class="label">备注（≤200 字，留空清除）</view>
+      <input class="input" maxlength="200" value="{{assetEdit.remark}}" data-key="remark" bindinput="onAssetEditInput" />
+    </view>
+    <view class="error" wx:if="{{assetError}}">{{assetError}}</view>
+    <view class="sheet-actions">
+      <view class="btn" bindtap="saveAssetEdit" disabled="{{assetBusy}}">{{assetBusy ? '保存中…' : '保存修改'}}</view>
+      <view class="btn ghost" bindtap="cancelAssetEdit">取消</view>
+    </view>
+  </sheet>
+
+  <!-- ===================== 负债相关 sheet ===================== -->
+  <sheet show="{{showLiabSheet}}" title="{{sheetLiab.name}}" bind:close="closeLiabSheet">
+    <view class="liab-sheet-info" wx:if="{{sheetLiab}}">
+      <view class="liab-sheet-row"><text class="k">登记本金</text><text class="v">¥{{sheetLiab.initialText}}</text></view>
+      <view class="liab-sheet-row"><text class="k">剩余本金</text><text class="v">¥{{sheetLiab.remainingText}}</text></view>
+      <view class="liab-sheet-row"><text class="k">已还进度</text><text class="v">已还 {{sheetLiab.repaidPercent}}%</text></view>
+      <view class="liab-sheet-row" wx:if="{{sheetLiab.startDate || sheetLiab.endDate}}">
+        <text class="k">期限</text><text class="v">{{sheetLiab.startDate || '—'}} ~ {{sheetLiab.endDate || '—'}}</text>
+      </view>
+      <view class="liab-sheet-row" wx:if="{{sheetLiab.remark}}"><text class="k">备注</text><text class="v">{{sheetLiab.remark}}</text></view>
+    </view>
+    <view class="sh-list">
+      <view class="sh-item" wx:if="{{canLiability && !archived && sheetLiab.status === 'active'}}" bindtap="sheetLiabRepay">
+        <text class="sh-item-t">记一笔还款</text>
+        <text class="sh-item-sub">支出关联该负债，可填本金 / 利息</text>
+      </view>
+      <view class="sh-item" wx:if="{{canLiability && !archived && sheetLiab.status === 'active'}}" bindtap="sheetLiabBorrow">
+        <text class="sh-item-t">再借入一笔</text>
+        <text class="sh-item-sub">调拨 · 外部转入（借入），放款打进账户</text>
+      </view>
+      <view class="sh-item" wx:if="{{canLiability && !archived}}" bindtap="sheetLiabEdit">
+        <text class="sh-item-t">编辑负债</text>
+        <text class="sh-item-sub">名称 / 类型 / 账户 / 归属人 / 日期 / 备注</text>
+      </view>
+    </view>
+    <view class="sh-foot" bindtap="closeLiabSheet">取消</view>
+  </sheet>
+
+  <sheet show="{{liabShowCreate}}" title="登记负债" bind:close="cancelLiabCreate">
+    <view class="ac-hint">存量贷款登记期初负债（不涉及账户）；新借入会把放款打进所选账户。还款请用「记一笔支出」并选择负债。</view>
+    <view class="field">
+      <view class="label">负债名称（≤32 字）</view>
+      <input class="input" maxlength="32" placeholder="例如：房贷" value="{{liabForm.name}}" data-key="name" bindinput="onLiabFormInput" />
+    </view>
+    <view class="field">
+      <view class="label">负债类型</view>
+      <picker mode="selector" range="{{liabTypeLabels}}" value="{{liabTypeIndex}}" bindchange="onLiabTypeChange">
+        <view class="picker">{{liabTypeLabels[liabTypeIndex]}}</view>
+      </picker>
+    </view>
+    <view class="field">
+      <view class="label">本金（元）</view>
+      <input class="input" type="digit" placeholder="例如：1000000" value="{{liabForm.principal}}" data-key="principal" bindinput="onLiabFormInput" />
+    </view>
+    <view class="field">
+      <view class="label">登记方式</view>
+      <picker mode="selector" range="{{liabModeLabels}}" value="{{liabModeIndex}}" bindchange="onLiabModeChange">
+        <view class="picker">{{liabModeLabels[liabModeIndex]}}</view>
+      </picker>
+    </view>
+    <view class="field">
+      <view class="label">{{liabModeIndex === 1 ? '放款入账账户（必选）' : '展示关联账户（可选）'}}</view>
+      <picker mode="selector" range="{{accountLabels}}" value="{{liabAccountIndex}}" bindchange="onLiabAccountChange">
+        <view class="picker">{{accountLabels[liabAccountIndex] === undefined ? '无可用账户' : accountLabels[liabAccountIndex]}}</view>
+      </picker>
+    </view>
+    <view class="row">
+      <view class="field" style="flex: 1; margin-right: 12rpx;">
+        <view class="label">开始日（可选）</view>
+        <picker mode="date" value="{{liabForm.startDate || today}}" bindchange="onLiabStartDate">
+          <view class="picker">{{liabForm.startDate || '未设置'}}</view>
+        </picker>
+      </view>
+      <view class="field" style="flex: 1;">
+        <view class="label">结束日（可选）</view>
+        <picker mode="date" value="{{liabForm.endDate || today}}" bindchange="onLiabEndDate">
+          <view class="picker">{{liabForm.endDate || '未设置'}}</view>
+        </picker>
+      </view>
+    </view>
+    <view class="field">
+      <view class="label">备注（可选）</view>
+      <input class="input" maxlength="200" value="{{liabForm.remark}}" data-key="remark" bindinput="onLiabFormInput" />
+    </view>
+    <view class="error" wx:if="{{liabError}}">{{liabError}}</view>
+    <view class="sheet-actions">
+      <view class="btn" bindtap="submitLiabCreate" disabled="{{liabBusy}}">{{liabBusy ? '登记中…' : '登记负债'}}</view>
+      <view class="btn ghost" bindtap="cancelLiabCreate">取消</view>
+    </view>
+  </sheet>
+
+  <sheet show="{{liabEdit.liabilityId !== ''}}" title="编辑负债" bind:close="cancelLiabEdit">
+    <view class="ac-hint">本金、登记方式、状态由流水与还款投影决定，不可在此修改。</view>
+    <view class="field">
+      <view class="label">负债名称（≤32 字）</view>
+      <input class="input" maxlength="32" value="{{liabEdit.name}}" data-key="name" bindinput="onLiabEditInput" />
+    </view>
+    <view class="field">
+      <view class="label">负债类型</view>
+      <picker mode="selector" range="{{liabTypeLabels}}" value="{{liabEdit.typeIndex}}" data-key="typeIndex" bindchange="onLiabEditInput">
+        <view class="picker">{{liabTypeLabels[liabEdit.typeIndex]}}</view>
+      </picker>
+    </view>
+    <view class="field">
+      <view class="label">展示关联账户（可选）</view>
+      <picker mode="selector" range="{{accountLabels}}" value="{{liabEdit.accountIndex}}" data-key="accountIndex" bindchange="onLiabEditInput">
+        <view class="picker">{{accountLabels[liabEdit.accountIndex] === undefined ? '无可用账户' : accountLabels[liabEdit.accountIndex]}}</view>
+      </picker>
+    </view>
+    <view class="field">
+      <view class="label">归属人（可选）</view>
+      <picker mode="selector" range="{{liabOwnerLabels}}" value="{{liabEdit.ownerIndex}}" data-key="ownerIndex" bindchange="onLiabEditInput">
+        <view class="picker">{{liabOwnerLabels[liabEdit.ownerIndex]}}</view>
+      </picker>
+    </view>
+    <view class="row">
+      <view class="field" style="flex: 1; margin-right: 12rpx;">
+        <view class="label">开始日（YYYY-MM-DD）</view>
+        <input class="input" maxlength="10" placeholder="留空清除" value="{{liabEdit.startDate}}" data-key="startDate" bindinput="onLiabEditInput" />
+      </view>
+      <view class="field" style="flex: 1;">
+        <view class="label">结束日（YYYY-MM-DD）</view>
+        <input class="input" maxlength="10" placeholder="留空清除" value="{{liabEdit.endDate}}" data-key="endDate" bindinput="onLiabEditInput" />
+      </view>
+    </view>
+    <view class="field">
+      <view class="label">备注（≤200 字，留空清除）</view>
+      <input class="input" maxlength="200" value="{{liabEdit.remark}}" data-key="remark" bindinput="onLiabEditInput" />
+    </view>
+    <view class="error" wx:if="{{liabError}}">{{liabError}}</view>
+    <view class="sheet-actions">
+      <view class="btn" bindtap="saveLiabEdit" disabled="{{liabBusy}}">{{liabBusy ? '保存中…' : '保存修改'}}</view>
+      <view class="btn ghost" bindtap="cancelLiabEdit">取消</view>
+    </view>
+  </sheet>
 </view>

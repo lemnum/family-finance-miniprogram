@@ -1,109 +1,254 @@
 <view class="page">
   <view class="banner" wx:if="{{archived}}">账本已归档，仅可查看。</view>
 
-  <view class="card" wx:if="{{canWrite && !archived}}">
-    <view class="row">
-      <view class="section-title">长期收支计划（滚动）</view>
-      <view class="btn sm ghost" bindtap="toggleCreate">{{showCreate ? '收起' : '新建计划'}}</view>
+  <!-- 顶部：标题 + 新建 -->
+  <view class="section-head">
+    <view>
+      <text class="section-title">长期收支计划（滚动）</text>
+      <view class="pl-note">任一时刻最多一条活跃待办；确认 / 跳过后生成下一条，该期有预设则覆盖，否则从上一笔继承。</view>
     </view>
-    <view class="muted" style="margin-top: 8rpx;">
-      每个计划任一时刻最多一条活跃待办；确认/跳过后才生成下一条，该期有预设则覆盖，否则从上一笔继承（含金额）。
-    </view>
-
-    <view style="margin-top: 20rpx;" wx:if="{{showCreate}}">
-      <view class="field">
-        <view class="label">计划名称（≤32 字）</view>
-        <input class="input" maxlength="32" placeholder="例如：房贷、工资" value="{{form.name}}" data-key="name" bindinput="onFormInput" />
-      </view>
-      <view class="row">
-        <view class="field" style="flex: 1; margin-right: 12rpx;">
-          <view class="label">方向</view>
-          <picker mode="selector" range="{{directionLabels}}" value="{{directionIndex}}" bindchange="onDirectionChange">
-            <view class="picker">{{directionLabels[directionIndex]}}</view>
-          </picker>
-        </view>
-        <view class="field" style="flex: 1;">
-          <view class="label">周期</view>
-          <picker mode="selector" range="{{periodLabels}}" value="{{periodIndex}}" bindchange="onPeriodChange">
-            <view class="picker">{{periodLabels[periodIndex]}}</view>
-          </picker>
-        </view>
-      </view>
-      <view class="row">
-        <view class="field" style="flex: 1; margin-right: 12rpx;">
-          <view class="label">起始期号（可空=无期号）</view>
-          <input class="input" type="number" placeholder="例如：1" value="{{form.periodNo}}" data-key="periodNo" bindinput="onFormInput" />
-        </view>
-        <view class="field" style="flex: 1;">
-          <view class="label">总期数（可空=无限期）</view>
-          <input class="input" type="number" placeholder="例如：360" value="{{form.totalPeriods}}" data-key="totalPeriods" bindinput="onFormInput" />
-        </view>
-      </view>
-      <view class="divider"></view>
-      <view class="label">首期内容（必填，之后各期从上一笔继承）</view>
-      <view class="field">
-        <view class="label">首期金额（元）</view>
-        <input class="input" type="digit" value="{{form.firstAmount}}" data-key="firstAmount" bindinput="onFormInput" />
-      </view>
-      <view class="field">
-        <view class="label">首期到期日</view>
-        <picker mode="date" value="{{form.firstDate || today}}" bindchange="onFirstDate">
-          <view class="picker">{{form.firstDate || today}}</view>
-        </picker>
-      </view>
-      <view class="field">
-        <view class="label">首期类别（{{directionIndex === 0 ? '支出' : '收入'}}类别树）</view>
-        <picker mode="selector" range="{{categoryLabels}}" value="{{categoryIndex}}" bindchange="onCategoryChange">
-          <view class="picker">{{categoryLabels[categoryIndex]}}</view>
-        </picker>
-      </view>
-      <view class="field">
-        <view class="label">账户（可选）</view>
-        <picker mode="selector" range="{{accountLabels}}" value="{{accountIndex}}" bindchange="onAccountChange">
-          <view class="picker">{{accountLabels[accountIndex]}}</view>
-        </picker>
-      </view>
-      <view class="field">
-        <view class="label">归属人</view>
-        <picker mode="selector" range="{{ownerLabels}}" value="{{ownerIndex}}" bindchange="onOwnerChange">
-          <view class="picker">{{ownerLabels[ownerIndex]}}</view>
-        </picker>
-      </view>
-      <block wx:if="{{directionIndex === 0}}">
-        <view class="field">
-          <view class="label">关联负债（可选）</view>
-          <picker mode="selector" range="{{liabilityLabels}}" value="{{liabilityIndex}}" bindchange="onLiabilityChange">
-            <view class="picker">{{liabilityLabels[liabilityIndex]}}</view>
-          </picker>
-        </view>
-        <view class="row" wx:if="{{liabilityIndex > 0}}">
-          <view class="field" style="flex: 1; margin-right: 12rpx;">
-            <view class="label">本金（元，可空）</view>
-            <input class="input" type="digit" value="{{form.principal}}" data-key="principal" bindinput="onFormInput" />
-          </view>
-          <view class="field" style="flex: 1;">
-            <view class="label">利息（元，可空）</view>
-            <input class="input" type="digit" value="{{form.interest}}" data-key="interest" bindinput="onFormInput" />
-          </view>
-        </view>
-      </block>
-      <view class="field">
-        <view class="label">备注（可选）</view>
-        <input class="input" maxlength="200" value="{{form.remark}}" data-key="remark" bindinput="onFormInput" />
-      </view>
-      <view class="switch-row">
-        <view class="label" style="margin: 0;">开启到期提醒</view>
-        <switch checked="{{remindEnabled}}" bindchange="onRemindChange" />
-      </view>
-      <view class="btn" bindtap="submitCreate" disabled="{{busy}}">{{busy ? '创建中…' : '创建计划并生成首期待办'}}</view>
-    </view>
-    <view class="error" wx:if="{{error && !presetPanel.planId}}">{{error}}</view>
+    <text class="section-link strong" wx:if="{{canWrite && !archived}}" bindtap="toggleCreate">+ 新建计划</text>
   </view>
 
-  <view class="card" wx:if="{{pendingEdit.pendingId}}">
-    <view class="section-title">修改待办 · {{pendingEdit.label}}</view>
-    <view class="muted" style="margin-top: 8rpx;">只影响这一条待办，不改计划、不改历史流水。</view>
-    <view class="field" style="margin-top: 16rpx;">
+  <!-- 状态分段 -->
+  <view class="seg-pill pl-tabs">
+    <view
+      wx:for="{{statusTabs}}"
+      wx:key="value"
+      class="seg-pill-item {{statusFilter === item.value ? 'active' : ''}}"
+      data-status="{{item.value}}"
+      bindtap="switchStatus"
+    >{{item.label}}</view>
+  </view>
+
+  <view wx:if="{{visiblePlans.length === 0}}">
+    <empty-state
+      title="{{statusFilter === 'active' ? '暂无进行中的计划' : '暂无计划'}}"
+      sub="房贷、房租、工资、定投等定期收支都可以建成计划，到期自动进入首页待办"
+      actionText="{{canWrite && !archived ? '新建计划' : ''}}"
+      bind:action="toggleCreate"
+    />
+  </view>
+
+  <!-- 计划卡片 -->
+  <view class="pl-card" wx:for="{{visiblePlans}}" wx:key="id">
+    <view class="pl-card-head" data-id="{{item.id}}" bindtap="openPlanDetail">
+      <view class="pl-card-title">
+        <text class="pl-name">{{item.name}}</text>
+        <text class="pill {{item.direction === 'income' ? 'ok' : 'gray'}}">{{item.directionText}} · {{item.periodText}}</text>
+        <text class="pill {{item.status === 'active' ? 'ok' : (item.status === 'paused' ? 'warn' : 'gray')}}">{{item.statusText}}</text>
+      </view>
+      <text class="pl-chev">›</text>
+    </view>
+    <view class="pl-cursor">{{item.periodNoText}} · 发生序号 {{item.occurrenceNo}} · 总期数 {{item.totalPeriodsText}}</view>
+
+    <!-- 当前待办 -->
+    <view class="pl-pending" wx:if="{{item.pending}}">
+      <view class="pl-pending-head">
+        <text class="pl-pending-title">当前待办 · {{item.pending.periodText}} · {{item.pending.directionText}}</text>
+        <text class="pill {{item.pending.status === 'pending' ? 'warn' : 'gray'}}">{{item.pending.statusText}}</text>
+      </view>
+      <view class="pl-pending-main">
+        <view class="pl-pending-left">
+          <text class="pl-pending-amount num">¥{{item.pending.amountText}}</text>
+          <text class="pl-pending-sub">{{item.pending.businessDate}} · {{item.pending.categoryName}}{{item.pending.accountName ? ' · ' + item.pending.accountName : ''}}</text>
+          <text class="pl-pending-sub" wx:if="{{item.pending.principalText || item.pending.interestText}}">
+            本金 {{item.pending.principalText || '0.00'}} · 利息 {{item.pending.interestText || '0.00'}}
+          </text>
+          <text class="pl-pending-sub" wx:if="{{item.pending.remark}}">备注：{{item.pending.remark}}</text>
+          <text class="pl-pending-sub" wx:if="{{item.pending.sourceText && item.pending.status === 'pending'}}">取值来源：{{item.pending.sourceText}}</text>
+        </view>
+      </view>
+      <view class="pl-pending-actions" wx:if="{{canWrite && !archived && item.pending.status === 'pending'}}">
+        <view class="pl-btn primary" data-id="{{item.pending.id}}" bindtap="confirmPending">确认入账</view>
+        <view class="pl-btn" data-id="{{item.pending.id}}" data-amount="{{item.pending.amount}}" data-date="{{item.pending.businessDate}}" data-label="{{item.name}} {{item.pending.periodText}}" bindtap="editPending">修改</view>
+        <view class="pl-btn" data-id="{{item.pending.id}}" bindtap="skipPending">跳过</view>
+      </view>
+      <view class="pl-pending-tip" wx:if="{{item.pending.status === 'frozen'}}">计划已暂停，待办冻结，不提醒不推进；恢复后按最小期数顺延。</view>
+      <view class="pl-pending-tip" wx:if="{{item.pending.status === 'confirmed'}}">该待办已确认并生成流水。</view>
+    </view>
+    <view class="pl-pending-empty" wx:if="{{!item.pending}}">当前没有活跃待办（已结束或已入账到末期）。</view>
+  </view>
+
+  <!-- 待办记录 -->
+  <view class="section-head pl-history-head" wx:if="{{pendingHistory.length > 0}}">
+    <text class="section-title">待办记录</text>
+  </view>
+  <view class="pl-filter-row" wx:if="{{pendingHistory.length > 0}}">
+    <view class="filter-chip {{pendingFilter === 'all' ? 'active' : ''}}" data-filter="all" bindtap="filterPendings">全部</view>
+    <view class="filter-chip {{pendingFilter === 'active' ? 'active' : ''}}" data-filter="active" bindtap="filterPendings">活跃</view>
+    <view class="filter-chip {{pendingFilter === 'pending' ? 'active' : ''}}" data-filter="pending" bindtap="filterPendings">待确认</view>
+    <view class="filter-chip {{pendingFilter === 'frozen' ? 'active' : ''}}" data-filter="frozen" bindtap="filterPendings">冻结</view>
+  </view>
+  <view class="pl-history-card" wx:if="{{pendingHistory.length > 0}}">
+    <view class="pl-history-row" wx:for="{{pendingHistory}}" wx:key="id">
+      <view class="pl-history-main">
+        <view class="pl-history-title">
+          <text class="pl-history-name">{{item.planName}}</text>
+          <text class="pill gray">{{item.periodText}} · {{item.directionText}} · {{item.statusText}}</text>
+        </view>
+        <view class="pl-history-sub">
+          到期 {{item.businessDate}} · {{item.categoryName}} · 金额 ¥{{item.amountText}}{{item.accountName ? ' · ' + item.accountName : ''}}
+        </view>
+        <view class="pl-history-sub" wx:if="{{item.remark}}">备注：{{item.remark}}</view>
+        <view class="pl-history-sub" wx:if="{{item.sourceText && item.status === 'pending'}}">取值来源：{{item.sourceText}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- ===================== 计划详情 sheet ===================== -->
+  <sheet show="{{planDetail !== null}}" title="计划详情 · {{planDetail.name}}" bind:close="closePlanDetail">
+    <block wx:if="{{planDetail}}">
+      <view class="pl-detail-top">
+        <text class="pill gray">{{planDetail.directionText}} · {{planDetail.periodText}}</text>
+        <text class="pill {{planDetail.status === 'active' ? 'ok' : (planDetail.status === 'paused' ? 'warn' : 'gray')}}">{{planDetail.statusText}}</text>
+        <text class="pill gray">提醒{{planDetail.remindText}}</text>
+      </view>
+      <view class="pl-detail-info">
+        <view class="pl-info-row"><text class="k">当前游标</text><text class="v">{{planDetail.periodNoText}}</text></view>
+        <view class="pl-info-row"><text class="k">发生序号</text><text class="v">{{planDetail.occurrenceText}}</text></view>
+        <view class="pl-info-row"><text class="k">总期数</text><text class="v">{{planDetail.totalText}}</text></view>
+        <view class="pl-info-row"><text class="k">创建 / 更新</text><text class="v">{{planDetail.createdAtText}} / {{planDetail.updatedAtText}}</text></view>
+        <view class="pl-info-row" wx:if="{{planDetail.pausedText}}"><text class="k">暂停于</text><text class="v">{{planDetail.pausedText}}（恢复按最小期数顺延）</text></view>
+      </view>
+
+      <view class="pl-detail-pending" wx:if="{{planDetail.pending}}">
+        <view class="pl-pending-head">
+          <text class="pl-pending-title">当前待办 · {{planDetail.pending.periodText}}</text>
+          <text class="pill {{planDetail.pending.status === 'pending' ? 'warn' : 'gray'}}">{{planDetail.pending.statusText}}</text>
+        </view>
+        <view class="pl-pending-sub">{{planDetail.pending.businessDate}} · {{planDetail.pending.categoryName}} · ¥{{planDetail.pending.amountText}}{{planDetail.pending.accountName ? ' · ' + planDetail.pending.accountName : ''}}</view>
+        <view class="pl-pending-sub" wx:if="{{planDetail.pending.remark}}">备注：{{planDetail.pending.remark}}</view>
+        <view class="pl-pending-actions" wx:if="{{canWrite && !archived && planDetail.pending.status === 'pending'}}">
+          <view class="pl-btn primary" bindtap="detailConfirmPending">确认入账</view>
+          <view class="pl-btn" bindtap="detailEditPending">修改待办</view>
+          <view class="pl-btn" bindtap="detailSkipPending">跳过本期</view>
+        </view>
+      </view>
+      <view class="pl-pending-empty" wx:else>当前无活跃待办</view>
+
+      <view class="sh-list" wx:if="{{canWrite && !archived}}">
+        <view class="sh-item" wx:if="{{planDetail.canPause}}" bindtap="detailPause">
+          <text class="sh-item-t">暂停计划</text>
+          <text class="sh-item-sub">暂停后当前待办冻结，不提醒不推进</text>
+        </view>
+        <view class="sh-item" wx:if="{{planDetail.canResume}}" bindtap="detailResume">
+          <text class="sh-item-t">恢复计划</text>
+          <text class="sh-item-sub">恢复后按最小期数顺延</text>
+        </view>
+        <view class="sh-item" bindtap="detailOpenPresets">
+          <text class="sh-item-t">按期预设</text>
+          <text class="sh-item-sub">覆盖指定期号的金额 / 备注等字段</text>
+        </view>
+        <view class="sh-item" bindtap="detailCorrectCursor">
+          <text class="sh-item-t">校正游标</text>
+          <text class="sh-item-sub">修正当前待办的{{planDetail.hasPeriodNo ? '期号' : '发生序号'}}</text>
+        </view>
+        <view class="sh-item" wx:if="{{planDetail.canEnd}}" bindtap="detailEnd">
+          <text class="sh-item-t danger">结束计划</text>
+          <text class="sh-item-sub">不可恢复，当前待办将被跳过</text>
+        </view>
+      </view>
+      <view class="sh-foot" bindtap="closePlanDetail">关闭</view>
+    </block>
+  </sheet>
+
+  <!-- ===================== 新建计划 sheet ===================== -->
+  <sheet show="{{showCreate}}" title="新建长期计划" bind:close="closeCreate">
+    <view class="field">
+      <view class="label">计划名称（≤32 字）</view>
+      <input class="input" maxlength="32" placeholder="例如：房贷、工资" value="{{form.name}}" data-key="name" bindinput="onFormInput" />
+    </view>
+    <view class="row">
+      <view class="field" style="flex: 1; margin-right: 12rpx;">
+        <view class="label">方向</view>
+        <picker mode="selector" range="{{directionLabels}}" value="{{directionIndex}}" bindchange="onDirectionChange">
+          <view class="picker">{{directionLabels[directionIndex]}}</view>
+        </picker>
+      </view>
+      <view class="field" style="flex: 1;">
+        <view class="label">周期</view>
+        <picker mode="selector" range="{{periodLabels}}" value="{{periodIndex}}" bindchange="onPeriodChange">
+          <view class="picker">{{periodLabels[periodIndex]}}</view>
+        </picker>
+      </view>
+    </view>
+    <view class="row">
+      <view class="field" style="flex: 1; margin-right: 12rpx;">
+        <view class="label">起始期号（可空=无期号）</view>
+        <input class="input" type="number" placeholder="例如：1" value="{{form.periodNo}}" data-key="periodNo" bindinput="onFormInput" />
+      </view>
+      <view class="field" style="flex: 1;">
+        <view class="label">总期数（可空=无限期）</view>
+        <input class="input" type="number" placeholder="例如：360" value="{{form.totalPeriods}}" data-key="totalPeriods" bindinput="onFormInput" />
+      </view>
+    </view>
+    <view class="form-hint">首期内容（必填，之后各期从上一笔继承）</view>
+    <view class="field">
+      <view class="label">首期金额（元）</view>
+      <input class="input" type="digit" value="{{form.firstAmount}}" data-key="firstAmount" bindinput="onFormInput" />
+    </view>
+    <view class="field">
+      <view class="label">首期到期日</view>
+      <picker mode="date" value="{{form.firstDate || today}}" bindchange="onFirstDate">
+        <view class="picker">{{form.firstDate || today}}</view>
+      </picker>
+    </view>
+    <view class="field">
+      <view class="label">首期类别（{{directionIndex === 0 ? '支出' : '收入'}}类别树）</view>
+      <picker mode="selector" range="{{categoryLabels}}" value="{{categoryIndex}}" bindchange="onCategoryChange">
+        <view class="picker">{{categoryLabels[categoryIndex]}}</view>
+      </picker>
+    </view>
+    <view class="field">
+      <view class="label">账户（可选）</view>
+      <picker mode="selector" range="{{accountLabels}}" value="{{accountIndex}}" bindchange="onAccountChange">
+        <view class="picker">{{accountLabels[accountIndex]}}</view>
+      </picker>
+    </view>
+    <view class="field">
+      <view class="label">归属人</view>
+      <picker mode="selector" range="{{ownerLabels}}" value="{{ownerIndex}}" bindchange="onOwnerChange">
+        <view class="picker">{{ownerLabels[ownerIndex]}}</view>
+      </picker>
+    </view>
+    <block wx:if="{{directionIndex === 0}}">
+      <view class="field">
+        <view class="label">关联负债（可选）</view>
+        <picker mode="selector" range="{{liabilityLabels}}" value="{{liabilityIndex}}" bindchange="onLiabilityChange">
+          <view class="picker">{{liabilityLabels[liabilityIndex]}}</view>
+        </picker>
+      </view>
+      <view class="row" wx:if="{{liabilityIndex > 0}}">
+        <view class="field" style="flex: 1; margin-right: 12rpx;">
+          <view class="label">本金（元，可空）</view>
+          <input class="input" type="digit" value="{{form.principal}}" data-key="principal" bindinput="onFormInput" />
+        </view>
+        <view class="field" style="flex: 1;">
+          <view class="label">利息（元，可空）</view>
+          <input class="input" type="digit" value="{{form.interest}}" data-key="interest" bindinput="onFormInput" />
+        </view>
+      </view>
+    </block>
+    <view class="field">
+      <view class="label">备注（可选）</view>
+      <input class="input" maxlength="200" value="{{form.remark}}" data-key="remark" bindinput="onFormInput" />
+    </view>
+    <view class="switch-row">
+      <view class="label" style="margin: 0;">开启到期提醒</view>
+      <switch checked="{{remindEnabled}}" bindchange="onRemindChange" />
+    </view>
+    <view class="error" wx:if="{{error}}">{{error}}</view>
+    <view class="sheet-actions">
+      <view class="btn" bindtap="submitCreate" disabled="{{busy}}">{{busy ? '创建中…' : '创建计划并生成首期待办'}}</view>
+      <view class="btn ghost" bindtap="closeCreate">取消</view>
+    </view>
+  </sheet>
+
+  <!-- ===================== 修改待办 sheet ===================== -->
+  <sheet show="{{pendingEdit.pendingId !== ''}}" title="修改待办 · {{pendingEdit.label}}" bind:close="cancelPendingEdit">
+    <view class="ac-hint">只影响这一条待办，不改计划、不改历史流水。</view>
+    <view class="field">
       <view class="label">金额（元）</view>
       <input class="input" type="digit" value="{{pendingEdit.amount}}" bindinput="onPendingAmount" />
     </view>
@@ -124,136 +269,36 @@
           <input class="input" type="digit" value="{{pendingEdit.interest}}" bindinput="onPendingInterest" />
         </view>
       </view>
-      <view class="muted" style="margin-bottom: 14rpx;">两项都填时本金 + 利息需等于待办金额；只填一项由系统推导另一项。</view>
+      <view class="form-hint">两项都填时本金 + 利息需等于待办金额；只填一项由系统推导另一项。</view>
     </block>
-    <view class="grid">
-      <view class="btn" style="margin-top: 0;" bindtap="savePendingEdit">保存待办</view>
-      <view class="btn ghost" style="margin-top: 0;" bindtap="cancelPendingEdit">取消</view>
+    <view class="error" wx:if="{{error}}">{{error}}</view>
+    <view class="sheet-actions">
+      <view class="btn" bindtap="savePendingEdit">保存待办</view>
+      <view class="btn ghost" bindtap="cancelPendingEdit">取消</view>
     </view>
-  </view>
+  </sheet>
 
-  <view class="card">
-    <view class="section-title">我的计划</view>
-    <view class="muted" wx:if="{{plans.length === 0}}">暂无长期计划</view>
-    <view wx:for="{{plans}}" wx:key="id" class="list-item">
-      <view class="row">
-        <view>
-          <view>
-            <text style="font-weight: 600;">{{item.name}}</text>
-            <text class="tag-pill" style="margin-left: 10rpx;">{{item.directionText}} · {{item.periodText}} · {{item.statusText}}</text>
-          </view>
-          <view class="muted" style="margin-top: 6rpx;">
-            {{item.periodNoText}}（当前游标） · 发生序号 {{item.occurrenceNo}} · 总期数 {{item.totalPeriodsText}}
-          </view>
-        </view>
-        <view class="chips" style="margin: 0;" wx:if="{{canWrite && !archived}}">
-          <view class="chip" data-id="{{item.id}}" bindtap="openPlanDetail">详情</view>
-          <view class="chip" wx:if="{{item.canPause}}" data-id="{{item.id}}" bindtap="pausePlan">暂停</view>
-          <view class="chip" wx:if="{{item.canResume}}" data-id="{{item.id}}" bindtap="resumePlan">恢复</view>
-          <view class="chip" data-id="{{item.id}}" data-name="{{item.name}}" data-has-periodno="{{item.hasPeriodNo}}" bindtap="openPresets">预设</view>
-          <view class="chip" data-id="{{item.id}}" data-value="{{item.hasPeriodNo ? item.periodNo : item.occurrenceNo}}" data-has-periodno="{{item.hasPeriodNo}}" bindtap="correctCursor">校正游标</view>
-          <view class="chip danger-text" wx:if="{{item.canEnd}}" data-id="{{item.id}}" bindtap="endPlan">结束</view>
-        </view>
-      </view>
-
-      <view style="background: #f8f9fc; border-radius: 12rpx; padding: 16rpx; margin-top: 14rpx;" wx:if="{{item.pending}}">
-        <view class="row">
-          <view style="font-weight: 600;">当前待办 · {{item.pending.periodText}} · {{item.pending.directionText}}</view>
-          <view class="tag-pill">{{item.pending.statusText}}</view>
-        </view>
-        <view class="muted" style="margin-top: 8rpx;">
-          {{item.pending.businessDate}} · {{item.pending.categoryName}} · 金额 {{item.pending.amountText}}
-          <text wx:if="{{item.pending.accountName}}"> · {{item.pending.accountName}}</text>
-        </view>
-        <view class="muted" wx:if="{{item.pending.principalText || item.pending.interestText}}">
-          本金 {{item.pending.principalText || '0.00'}} · 利息 {{item.pending.interestText || '0.00'}}
-        </view>
-        <view class="muted" wx:if="{{item.pending.remark}}">备注：{{item.pending.remark}}</view>
-        <view class="muted" style="margin-top: 4rpx;">取值来源：{{item.pending.sourceText}}</view>
-        <view class="chips" wx:if="{{canWrite && !archived}}">
-          <view class="chip" wx:if="{{item.pending.status === 'pending'}}" data-id="{{item.pending.id}}" data-amount="{{item.pending.amount}}" data-date="{{item.pending.businessDate}}" data-label="{{item.name}} {{item.pending.periodText}}" bindtap="editPending">修改待办</view>
-          <view class="chip" wx:if="{{item.pending.status === 'pending'}}" data-id="{{item.pending.id}}" bindtap="confirmPending">确认入账</view>
-          <view class="chip" wx:if="{{item.pending.status === 'pending'}}" data-id="{{item.pending.id}}" bindtap="skipPending">跳过</view>
-        </view>
-        <view class="muted" wx:if="{{item.pending.status === 'frozen'}}">计划已暂停，待办冻结，不提醒不推进；恢复后按最小期数顺延。</view>
-        <view class="muted" wx:if="{{item.pending.status === 'confirmed'}}">该待办已确认并生成流水。</view>
-      </view>
-      <view class="muted" style="margin-top: 10rpx;" wx:if="{{!item.pending}}">当前没有活跃待办（已结束或已入账到末期）。</view>
-    </view>
-  </view>
-
-  <view class="card" wx:if="{{planDetail}}">
-    <view class="row">
-      <view class="section-title">计划详情 · {{planDetail.name}}</view>
-      <view class="btn sm ghost" bindtap="closePlanDetail">关闭</view>
-    </view>
-    <view class="muted" style="margin-top: 8rpx;">
-      {{planDetail.directionText}} · {{planDetail.periodText}} · {{planDetail.statusText}} · 提醒{{planDetail.remindText}}
-    </view>
-    <view class="muted" style="margin-top: 6rpx;">
-      当前游标 {{planDetail.periodNoText}} · 发生序号 {{planDetail.occurrenceText}} · 总期数 {{planDetail.totalText}}
-    </view>
-    <view class="muted" style="margin-top: 6rpx;">创建 {{planDetail.createdAtText}} · 更新 {{planDetail.updatedAtText}}</view>
-    <view class="muted" wx:if="{{planDetail.pausedText}}" style="margin-top: 6rpx;">暂停于 {{planDetail.pausedText}}（恢复时按最小期数顺延）</view>
-    <view style="background: #f8f9fc; border-radius: 12rpx; padding: 14rpx; margin-top: 12rpx;">
-      <view class="muted">当前待办：{{planDetail.pendingText}}</view>
-    </view>
-  </view>
-
-  <view class="card">
-    <view class="row">
-      <view class="section-title">待办记录</view>
-      <view class="chips" style="margin: 0;">
-        <view class="chip {{pendingFilter === 'all' ? 'active' : ''}}" data-filter="all" bindtap="filterPendings">全部</view>
-        <view class="chip {{pendingFilter === 'active' ? 'active' : ''}}" data-filter="active" bindtap="filterPendings">活跃</view>
-        <view class="chip {{pendingFilter === 'pending' ? 'active' : ''}}" data-filter="pending" bindtap="filterPendings">待确认</view>
-        <view class="chip {{pendingFilter === 'frozen' ? 'active' : ''}}" data-filter="frozen" bindtap="filterPendings">冻结</view>
-      </view>
-    </view>
-    <view class="muted" wx:if="{{pendingHistory.length === 0}}">暂无待办记录</view>
-    <view wx:for="{{pendingHistory}}" wx:key="id" class="list-item">
-      <view class="row">
-        <view>
-          <view>
-            <text style="font-weight: 600;">{{item.planName}}</text>
-            <text class="tag-pill" style="margin-left: 8rpx;">{{item.periodText}} · {{item.directionText}} · {{item.statusText}}</text>
-          </view>
-          <view class="muted" style="margin-top: 6rpx;">
-            到期 {{item.businessDate}} · {{item.categoryName}} · 金额 {{item.amountText}}
-            <text wx:if="{{item.accountName}}"> · {{item.accountName}}</text>
-          </view>
-          <view class="muted" wx:if="{{item.remark}}">备注：{{item.remark}}</view>
-          <view class="muted" wx:if="{{item.sourceText && item.status === 'pending'}}">取值来源：{{item.sourceText}}</view>
-        </view>
-      </view>
-    </view>
-  </view>
-
-  <view class="card" wx:if="{{presetPanel.planId}}">
-    <view class="row">
-      <view class="section-title">按期预设 · {{presetPanel.planName}}</view>
-      <view class="btn sm ghost" bindtap="closePresets">关闭</view>
-    </view>
-    <view class="muted" style="margin-top: 8rpx;">
+  <!-- ===================== 按期预设 sheet ===================== -->
+  <sheet show="{{presetPanel.planId !== ''}}" title="按期预设 · {{presetPanel.planName}}" bind:close="closePresets">
+    <view class="ac-hint">
       预设只覆盖列出的字段；未填的字段从上一笔继承。目标按{{presetPanel.hasPeriodNo ? '期号 periodNo' : '发生序号 occurrenceNo'}}关联，可提前维护未来任意期。
     </view>
-    <view class="list-item" wx:for="{{presetPanel.rows}}" wx:key="id">
-      <view class="row">
-        <view>
-          <view style="font-weight: 600;">{{item.targetText}} · 金额 {{item.amountText}}</view>
-          <view class="muted" wx:if="{{item.remark}}">备注：{{item.remark}}</view>
-          <view class="muted" wx:if="{{item.clearedText}}">清空字段：{{item.clearedText}}</view>
-        </view>
-        <view class="chips" style="margin: 0;" wx:if="{{canWrite && !archived}}">
-          <view class="chip" data-id="{{item.id}}" bindtap="startEditPreset">编辑</view>
-          <view class="chip danger-text" data-id="{{item.id}}" bindtap="deletePreset">删除</view>
-        </view>
+    <view class="pl-preset-row" wx:for="{{presetPanel.rows}}" wx:key="id">
+      <view class="pl-preset-main">
+        <text class="pl-preset-title">{{item.targetText}} · 金额 {{item.amountText}}</text>
+        <text class="pl-preset-sub" wx:if="{{item.remark}}">备注：{{item.remark}}</text>
+        <text class="pl-preset-sub" wx:if="{{item.clearedText}}">清空字段：{{item.clearedText}}</text>
+      </view>
+      <view class="pl-preset-ops" wx:if="{{canWrite && !archived}}">
+        <text class="pl-op-link" data-id="{{item.id}}" bindtap="startEditPreset">编辑</text>
+        <text class="pl-op-link danger" data-id="{{item.id}}" bindtap="deletePreset">删除</text>
       </view>
     </view>
-    <view class="muted" wx:if="{{presetPanel.rows.length === 0}}">该计划暂无预设</view>
-    <view wx:if="{{presetEdit.presetId}}" style="background: #f8f9fc; border-radius: 12rpx; padding: 16rpx; margin-top: 14rpx;">
-      <view style="font-weight: 600; margin-bottom: 10rpx;">编辑预设 · {{presetEdit.targetText}}</view>
-      <view class="muted" style="margin-bottom: 10rpx;">目标期不可修改；金额留空恢复为「继承上一笔」；备注留空恢复继承。</view>
+    <view class="sh-empty" wx:if="{{presetPanel.rows.length === 0}}">该计划暂无预设</view>
+
+    <view class="pl-preset-edit" wx:if="{{presetEdit.presetId}}">
+      <view class="pl-preset-edit-title">编辑预设 · {{presetEdit.targetText}}</view>
+      <view class="ac-hint">目标期不可修改；金额留空恢复为「继承上一笔」；备注留空恢复继承。</view>
       <view class="field">
         <view class="label">覆盖金额（元，留空=继承）</view>
         <input class="input" type="digit" value="{{presetEdit.amount}}" data-key="amount" bindinput="onPresetEditInput" />
@@ -262,14 +307,16 @@
         <view class="label">备注（留空=继承）</view>
         <input class="input" maxlength="200" value="{{presetEdit.remark}}" data-key="remark" bindinput="onPresetEditInput" />
       </view>
-      <view class="grid">
-        <view class="btn" style="margin-top: 0;" bindtap="saveEditPreset">保存预设</view>
-        <view class="btn ghost" style="margin-top: 0;" bindtap="cancelEditPreset">取消</view>
+      <view class="sheet-actions">
+        <view class="btn" bindtap="saveEditPreset">保存预设</view>
+        <view class="btn ghost" bindtap="cancelEditPreset">取消</view>
       </view>
       <view class="error" wx:if="{{error}}">{{error}}</view>
     </view>
-    <block wx:if="{{canWrite && !archived}}">
-      <view class="field" style="margin-top: 18rpx;">
+
+    <block wx:if="{{canWrite && !archived && !presetEdit.presetId}}">
+      <view class="form-hint">新增预设</view>
+      <view class="field">
         <view class="label">{{presetPanel.hasPeriodNo ? '目标期号（periodNo）' : '目标发生序号（occurrenceNo）'}}</view>
         <input class="input" type="number" value="{{presetPanel.targetNo}}" data-key="targetNo" bindinput="onPresetInput" />
       </view>
@@ -281,8 +328,10 @@
         <view class="label">备注（留空=继承）</view>
         <input class="input" maxlength="200" value="{{presetPanel.remark}}" data-key="remark" bindinput="onPresetInput" />
       </view>
-      <view class="btn ghost" bindtap="addPreset">保存预设</view>
       <view class="error" wx:if="{{error}}">{{error}}</view>
+      <view class="sheet-actions">
+        <view class="btn ghost" bindtap="addPreset">保存预设</view>
+      </view>
     </block>
-  </view>
+  </sheet>
 </view>

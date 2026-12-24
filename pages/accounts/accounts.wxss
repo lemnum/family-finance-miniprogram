@@ -1,6 +1,277 @@
-/* 资产账户页共用 app.wxss 样式 */
-.item-main {
+/* 顶部净资产总览 */
+.ov-card {
+  background: linear-gradient(135deg, #3366ff, #5b8cff);
+  border-radius: 28rpx;
+  padding: 30rpx 30rpx 24rpx;
+  color: #ffffff;
+  margin-bottom: 24rpx;
+  box-shadow: 0 12rpx 28rpx rgba(51, 102, 255, 0.22);
+}
+
+.ov-label {
+  font-size: 24rpx;
+  opacity: 0.85;
+}
+
+.ov-num {
+  margin-top: 10rpx;
+  font-size: 64rpx;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 1rpx;
+}
+
+.ov-num.neg {
+  color: #ffe1e1;
+}
+
+.ov-grid {
+  display: flex;
+  margin-top: 26rpx;
+  padding-top: 20rpx;
+  border-top: 1rpx solid rgba(255, 255, 255, 0.22);
+}
+
+.ov-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.ov-k {
+  font-size: 22rpx;
+  opacity: 0.8;
+}
+
+.ov-v {
+  margin-top: 6rpx;
+  font-size: 28rpx;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.ac-tabs {
+  margin-bottom: 20rpx;
+  background: #ffffff;
+}
+
+.ac-summary {
+  margin-top: 6rpx;
+  font-size: 22rpx;
+  color: #8a94a6;
+}
+
+.ac-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 24rpx;
+}
+
+.ac-head-actions .section-link.strong {
+  font-weight: 600;
+}
+
+.ac-hint {
+  font-size: 22rpx;
+  color: #8a94a6;
+  line-height: 1.6;
+  margin: 0 4rpx 18rpx;
+}
+
+/* 分组卡 */
+.group-card {
+  background: #ffffff;
+  border-radius: 26rpx;
+  padding: 8rpx 26rpx;
+  margin-bottom: 22rpx;
+}
+
+.group-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20rpx 0 12rpx;
+  border-bottom: 1rpx solid #f2f3f7;
+}
+
+.group-name {
+  font-size: 24rpx;
+  color: #8a94a6;
+}
+
+.group-total {
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #1f2329;
+  font-variant-numeric: tabular-nums;
+}
+
+.ac-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24rpx 0;
+  border-bottom: 1rpx solid #f2f3f7;
+}
+
+.ac-row:last-child {
+  border-bottom: none;
+}
+
+.ac-row-main {
   flex: 1;
   min-width: 0;
-  margin-right: 16rpx;
+}
+
+.ac-row-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10rpx;
+}
+
+.ac-name {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #1f2329;
+}
+
+.ac-name.disabled {
+  color: #98a1ad;
+  text-decoration: line-through;
+}
+
+.ac-row-sub {
+  margin-top: 8rpx;
+  font-size: 22rpx;
+  color: #8a94a6;
+  line-height: 1.5;
+  word-break: break-all;
+}
+
+.ac-row-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  margin-left: 18rpx;
+  flex-shrink: 0;
+}
+
+.ac-balance {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #1f2329;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.ac-balance.neg {
+  color: #e5484d;
+}
+
+.ac-percent {
+  margin-top: 6rpx;
+  font-size: 20rpx;
+  color: #98a1ad;
+}
+
+.ac-chev {
+  margin-top: 6rpx;
+  font-size: 30rpx;
+  color: #c2c8d2;
+  line-height: 1;
+}
+
+/* 负债进度 */
+.liab-progress {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+  margin-top: 14rpx;
+}
+
+.liab-progress .progress {
+  flex: 1;
+  margin: 0;
+}
+
+.liab-pct {
+  font-size: 20rpx;
+  color: #8a94a6;
+  white-space: nowrap;
+}
+
+/* sheet 内操作列表 */
+.sh-list {
+  margin: 0 -8rpx;
+}
+
+.sh-item {
+  display: flex;
+  flex-direction: column;
+  padding: 24rpx 16rpx;
+  border-radius: 18rpx;
+  margin-bottom: 6rpx;
+  background: #f7f8fc;
+}
+
+.sh-item:active {
+  background: #eef2ff;
+}
+
+.sh-item-t {
+  font-size: 28rpx;
+  font-weight: 500;
+  color: #1f2329;
+}
+
+.sh-item-t.danger {
+  color: #e5484d;
+}
+
+.sh-item-sub {
+  margin-top: 6rpx;
+  font-size: 22rpx;
+  color: #8a94a6;
+  line-height: 1.5;
+}
+
+.sh-foot {
+  margin-top: 16rpx;
+  text-align: center;
+  font-size: 28rpx;
+  color: #64748b;
+  padding: 20rpx 0 6rpx;
+}
+
+/* 负债 sheet 信息区 */
+.liab-sheet-info {
+  background: #f7f8fc;
+  border-radius: 20rpx;
+  padding: 8rpx 22rpx;
+  margin-bottom: 16rpx;
+}
+
+.liab-sheet-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 16rpx 0;
+  font-size: 26rpx;
+  border-bottom: 1rpx solid #eef0f5;
+}
+
+.liab-sheet-row:last-child {
+  border-bottom: none;
+}
+
+.liab-sheet-row .k {
+  color: #8a94a6;
+}
+
+.liab-sheet-row .v {
+  color: #1f2329;
+  font-weight: 500;
+  max-width: 70%;
+  text-align: right;
+  word-break: break-all;
 }

@@ -186,6 +186,161 @@ function recordRow(r) {
   })
 }
 
+// ------------------------------------------------------------------ 金额 / 月份 / 类别色（V2 交互）
+
+const PALETTE = ['#3366ff', '#12a150', '#f59e0b', '#e5484d', '#a855f7', '#0ea5e9', '#ec4899', '#94a3b8']
+
+// 千分位金额（分 → '12,345.67'）
+function money(fen) {
+  const n = Number(fen || 0)
+  const neg = n < 0
+  const s = (Math.abs(n) / 100).toFixed(2)
+  const parts = s.split('.')
+  parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',')
+  return (neg ? '-' : '') + parts.join('.')
+}
+
+function yuan(fen) {
+  const n = Number(fen || 0)
+  return (n < 0 ? '-¥' : '¥') + money(Math.abs(n))
+}
+
+function pickColor(seed) {
+  const s = String(seed || '')
+  let h = 0
+  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 100000
+  return PALETTE[h % PALETTE.length]
+}
+
+// 类别树 → id→color 映射（流水行数据只有 categoryId，颜色由前端补齐）
+function buildCategoryMap(cats) {
+  const map = {}
+  const walk = (nodes) => {
+    ;(nodes || []).forEach((n) => {
+      if (n && n.id && n.color) map[n.id] = n.color
+      if (n && n.children && n.children.length) walk(n.children)
+    })
+  }
+  if (cats) {
+    walk(cats.income)
+    walk(cats.expense)
+  }
+  return map
+}
+
+function catColor(categoryId, categoryName, colorMap) {
+  if (colorMap && categoryId && colorMap[categoryId]) return colorMap[categoryId]
+  return pickColor(categoryName || categoryId || 'other')
+}
+
+// 流水展示行：统一给首页 / 流水 / 详情用（不改变 recordRow 的旧口径）
+function recordItem(r, colorMap) {
+  if (!r) return null
+  const bt = r.businessType
+  const isReversal = r.recordRole === 'reversal'
+  const from = r.fromAccount
+  const to = r.toAccount
+  let accountText = ''
+  if (from && to) accountText = from.name + ' → ' + to.name
+  else if (from) accountText = from.name + (from.tailNo ? '（尾号' + from.tailNo + '）' : '')
+  else if (to) accountText = to.name + (to.tailNo ? '（尾号' + to.tailNo + '）' : '')
+  else if (r.assetName) accountText = r.assetName
+  else if (r.liabilityName) accountText = r.liabilityName
+  let amountText = yuan(r.amount)
+  let signClass = 'gray'
+  if (isReversal) {
+    signClass = 'gray'
+    amountText = '− ' + yuan(Math.abs(r.amount)) + '（冲红）'
+  } else if (bt === 'expense') {
+    signClass = 'out'
+    amountText = '−' + yuan(r.amount)
+  } else if (bt === 'income') {
+    signClass = 'in'
+    amountText = '+' + yuan(r.amount)
+  } else if (bt === 'refund') {
+    signClass = 'refund'
+    amountText = '+' + yuan(r.amount)
+  }
+  let title = ''
+  if (bt === 'expense' || bt === 'income' || bt === 'refund') {
+    title = r.categoryName || '未分类'
+  } else if (bt === 'transfer') {
+    title = r.transferKind === 'external_in' ? '借入 / 外部转入' : '调拨'
+  } else if (bt === 'opening') {
+    title = '期初建账'
+  } else if (bt === 'adjustment') {
+    title = '余额调整'
+  } else {
+    title = TYPE_LABEL[bt] || bt
+  }
+  if (bt === 'refund' && title !== '未分类') title += ' · 退款'
+  const ownerName = r.ownerName || '公共支出'
+  const subParts = []
+  if (accountText) subParts.push(accountText)
+  if (ownerName && ownerName !== '公共支出') subParts.push(ownerName)
+  if (r.actorName && r.actorName !== ownerName) subParts.push(r.actorName)
+  const color = bt === 'transfer' || bt === 'opening' || bt === 'adjustment'
+    ? '#94a3b8'
+    : catColor(r.categoryId, title, colorMap)
+  return Object.assign({}, r, {
+    kind: bt,
+    isReversal,
+    color,
+    title,
+    subText: subParts.join(' · '),
+    amountDisplay: amountText,
+    signClass,
+    ownerText: ownerName,
+    accountText,
+    tagText: (r.tags || []).map((t) => t.name).join('、'),
+    flagText: r.specialFlag === 'investment_loss' ? '投资亏损' : '',
+    roleText: r.recordRole === 'reversal' ? '冲红' : (r.recordRole === 'correction' ? '更正' : ''),
+    dateText: r.businessDate || '',
+    remarkText: r.remark || ''
+  })
+}
+
+// ------------------------------------------------------------------ 月份工具
+
+function pad2s(n) { return String(n).padStart(2, '0') }
+
+function parseMonth(m) {
+  const p = String(m || '').split('-')
+  return { y: parseInt(p[0], 10) || 0, m: parseInt(p[1], 10) || 0 }
+}
+
+function monthAdd(m, delta) {
+  const p = parseMonth(m)
+  if (!p.y || !p.m) return m
+  const d = new Date(p.y, p.m - 1 + delta, 1)
+  return d.getFullYear() + '-' + pad2s(d.getMonth() + 1)
+}
+
+function monthLabel(m) {
+  const p = parseMonth(m)
+  if (!p.y || !p.m) return ''
+  return p.y + '年' + p.m + '月'
+}
+
+function monthRange(m) {
+  const p = parseMonth(m)
+  if (!p.y || !p.m) return { dateFrom: '', dateTo: '' }
+  const last = new Date(p.y, p.m, 0).getDate()
+  return { dateFrom: m + '-01', dateTo: m + '-' + pad2s(last) }
+}
+
+function yearRange(y) {
+  return { dateFrom: y + '-01-01', dateTo: y + '-12-31' }
+}
+
+function dayLabel(dateStr) {
+  const p = String(dateStr || '').split('-')
+  if (p.length !== 3) return dateStr || ''
+  const d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]))
+  const wd = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'][d.getDay()] || ''
+  return Number(p[1]) + '月' + Number(p[2]) + '日 ' + wd
+}
+
 module.exports = {
   TYPE_LABEL,
   DIRECTION_LABEL,
@@ -197,6 +352,7 @@ module.exports = {
   LIABILITY_TYPE_LABEL,
   PLAN_STATUS_LABEL,
   PENDING_STATUS_LABEL,
+  PALETTE,
   pad2,
   fenToYuan,
   yuanToFen,
@@ -209,5 +365,17 @@ module.exports = {
   confirmThen,
   flattenLeaves,
   flattenAll,
-  recordRow
+  recordRow,
+  money,
+  yuan,
+  pickColor,
+  buildCategoryMap,
+  catColor,
+  recordItem,
+  parseMonth,
+  monthAdd,
+  monthLabel,
+  monthRange,
+  yearRange,
+  dayLabel
 }

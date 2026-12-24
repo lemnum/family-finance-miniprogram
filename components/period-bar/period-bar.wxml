@@ -1,0 +1,15 @@
+<view class="pb">
+  <view class="pb-left">
+    <view class="pb-side" wx:if="{{leftText}}" bindtap="onLeft">{{leftText}}</view>
+    <view class="pb-nav" wx:else>
+      <view class="pb-arrow" wx:if="{{!hideArrows}}" bindtap="onPrev">‹</view>
+      <picker mode="date" fields="{{pickerFields}}" value="{{pickerValue}}" start="{{pickerStart}}" end="{{pickerEnd}}" bindchange="onPick">
+        <view class="pb-label">{{label}} <text class="pb-caret">▾</text></view>
+      </picker>
+      <view class="pb-arrow" wx:if="{{!hideArrows}}" bindtap="onNext">›</view>
+    </view>
+  </view>
+  <view class="pb-right">
+    <slot></slot>
+  </view>
+</view>

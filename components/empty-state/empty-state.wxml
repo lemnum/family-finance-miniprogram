@@ -1,0 +1,6 @@
+<view class="empty">
+  <view class="ring"></view>
+  <text class="title">{{title}}</text>
+  <text class="sub" wx:if="{{sub}}">{{sub}}</text>
+  <view class="action" wx:if="{{actionText}}" bindtap="onAction">{{actionText}}</view>
+</view>

@@ -1,1 +1,155 @@
-/* 明细页共用 app.wxss 样式 */
+.records-page {
+  padding-top: 18rpx;
+}
+
+.tb-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 56rpx;
+  padding: 0 22rpx;
+  border-radius: 999rpx;
+  background: #ffffff;
+  font-size: 24rpx;
+  color: #4b5563;
+  box-shadow: 0 4rpx 12rpx rgba(17, 24, 39, 0.05);
+}
+
+.tb-btn.on {
+  background: #eef2ff;
+  color: #3366ff;
+  font-weight: 600;
+}
+
+/* 搜索栏 */
+.search-bar {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+  margin-bottom: 16rpx;
+}
+
+.search-input {
+  flex: 1;
+  height: 68rpx;
+  padding: 0 24rpx;
+  border-radius: 999rpx;
+  background: #ffffff;
+  font-size: 25rpx;
+  color: #1f2329;
+  box-shadow: 0 4rpx 12rpx rgba(17, 24, 39, 0.05);
+}
+
+.search-btn {
+  font-size: 26rpx;
+  color: #3366ff;
+  font-weight: 600;
+  padding: 8rpx 6rpx;
+}
+
+.search-cancel {
+  font-size: 25rpx;
+  color: #8a8f99;
+  padding: 8rpx 4rpx;
+}
+
+/* 汇总条 */
+.sum-card {
+  display: flex;
+  justify-content: space-between;
+  background: #ffffff;
+  border-radius: 24rpx;
+  padding: 22rpx 24rpx;
+  box-shadow: 0 8rpx 24rpx rgba(17, 24, 39, 0.05);
+}
+
+.sum-col {
+  display: flex;
+  flex-direction: column;
+}
+
+.sum-label {
+  font-size: 21rpx;
+  color: #8a8f99;
+}
+
+.sum-value {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #1f2329;
+  margin-top: 6rpx;
+}
+
+.sum-value.in {
+  color: #12a150;
+}
+
+.sum-note {
+  font-size: 21rpx;
+  color: #98a1ad;
+  margin: 12rpx 8rpx 0;
+  line-height: 1.5;
+}
+
+.active-chips {
+  margin-top: 16rpx;
+}
+
+.clear-chip {
+  background: transparent;
+  color: #8a8f99;
+}
+
+/* 日分组 */
+.day-block {
+  margin-top: 8rpx;
+}
+
+.day-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 16rpx 8rpx 10rpx;
+}
+
+.day-title {
+  font-size: 25rpx;
+  font-weight: 600;
+  color: #555c66;
+}
+
+.day-sum {
+  font-size: 22rpx;
+  color: #98a1ad;
+}
+
+.rec-card {
+  padding: 4rpx 22rpx;
+  margin-bottom: 12rpx;
+}
+
+.list-footer {
+  text-align: center;
+  padding: 20rpx 0 30rpx;
+  font-size: 23rpx;
+  color: #a7aeb9;
+}
+
+.empty-card {
+  margin-top: 20rpx;
+  padding: 0;
+}
+
+.switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20rpx;
+  padding: 6rpx 0 12rpx;
+}
+
+.switch-label {
+  font-size: 27rpx;
+  color: #1f2329;
+  font-weight: 500;
+}

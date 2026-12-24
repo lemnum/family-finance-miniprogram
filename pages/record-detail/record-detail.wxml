@@ -4,69 +4,90 @@
   </view>
 
   <block wx:if="{{loaded && !error}}">
-    <view class="card">
-      <view class="row">
-        <view class="section-title">当前有效态</view>
-        <view class="chips" style="margin: 0;" wx:if="{{canWrite && !archived && effectiveExists}}">
-          <view class="chip" bindtap="goEdit">修改</view>
-          <view class="chip" wx:if="{{canRefund}}" bindtap="doRefund">退款</view>
-          <view class="chip danger-text" bindtap="doDelete">删除</view>
-        </view>
+    <!-- 有效态头部卡 -->
+    <view class="d-card" wx:if="{{effectiveExists}}">
+      <view class="d-head">
+        <view class="d-cat" style="background: {{item.color}};">{{item.title}}</view>
+        <text class="d-amount d-{{item.signClass}}">{{item.amountDisplay}}</text>
+      </view>
+      <view class="d-sub">{{item.dateText}}{{item.subText ? ' · ' + item.subText : ''}}</view>
+      <view class="d-role-line" wx:if="{{item.roleText && item.roleText !== '正常'}}">
+        <text class="pill warn">{{item.roleText}}</text>
+        <text class="d-role-tip">当前有效态为{{item.roleText}}记录</text>
       </view>
 
-      <block wx:if="{{effectiveExists}}">
-        <view class="kv"><view class="k">类型 / 角色</view><view class="v">{{effective.typeLabel}} · {{effective.roleLabel}}</view></view>
-        <view class="kv"><view class="k">金额</view><view class="v">{{effective.amountText}}</view></view>
-        <view class="kv"><view class="k">业务日期</view><view class="v">{{effective.businessDate}}</view></view>
-        <view class="kv" wx:if="{{effective.categoryText}}"><view class="k">类别</view><view class="v">{{effective.categoryText}}</view></view>
-        <view class="kv" wx:if="{{effective.accountText}}"><view class="k">账户</view><view class="v">{{effective.accountText}}</view></view>
-        <view class="kv"><view class="k">归属人</view><view class="v">{{effective.ownerText}}</view></view>
-        <view class="kv" wx:if="{{effective.tagText}}"><view class="k">标签</view><view class="v">{{effective.tagText}}</view></view>
-        <view class="kv" wx:if="{{effective.principalText || effective.interestText}}">
-          <view class="k">本金 / 利息</view><view class="v">{{effective.principalText || '0.00'}} / {{effective.interestText || '0.00'}}</view>
-        </view>
-        <view class="kv" wx:if="{{effective.remark}}"><view class="k">备注</view><view class="v">{{effective.remark}}</view></view>
-        <view class="kv" wx:if="{{effective.planName || effective.planId}}"><view class="k">长期计划</view><view class="v">{{effective.planId || ''}} {{effective.periodNo ? '第' + effective.periodNo + '期' : ''}}</view></view>
-        <view class="kv"><view class="k">记账人 / 操作时间</view><view class="v">{{effective.actorName}} · {{effective.createdText}}</view></view>
-        <view class="kv"><view class="k">链上序号 seq</view><view class="v">{{effective.seq}}</view></view>
-        <view class="kv"><view class="k">逻辑单号</view><view class="v">{{effective.logicalRecordId}}</view></view>
-        <view class="kv" wx:if="{{effective.businessType === 'expense'}}">
-          <view class="k">已退款 / 可退余额</view>
-          <view class="v">{{refundedText}}{{refundableText !== '' ? ' / ' + refundableText : ''}}</view>
-        </view>
-      </block>
-      <view class="muted" wx:if="{{!effectiveExists}}">该逻辑单当前无有效记录（已冲红删除），仅保留历史链。</view>
+      <view class="d-actions" wx:if="{{canWrite && !archived}}">
+        <view class="d-action" bindtap="goEdit">修改</view>
+        <view class="d-action" wx:if="{{canRefund}}" bindtap="doRefund">退款{{refundableText ? ' · 可退 ¥' + refundableText : ''}}</view>
+        <view class="d-action danger" bindtap="doDelete">删除</view>
+      </view>
+      <view class="d-archived" wx:if="{{archived}}">账本已归档，仅可查看</view>
     </view>
 
-    <view class="card" wx:if="{{refunds.length > 0}}">
-      <view class="section-title">有效退款</view>
-      <view class="list-item" wx:for="{{refunds}}" wx:key="id">
-        <view class="row">
-          <view>{{item.businessDate}} · {{item.categoryText}}</view>
-          <view>{{item.amountText}}</view>
-        </view>
-        <view class="muted">{{item.remark || ''}}</view>
+    <view class="card" wx:else>
+      <view class="state-title">已冲红删除</view>
+      <view class="muted" style="margin-top: 12rpx;">该逻辑单当前没有有效记录，仅保留下面的历史链。</view>
+    </view>
+
+    <!-- 退款进度（仅支出） -->
+    <view class="soft-card d-refund-strip" wx:if="{{effectiveExists && item.businessType === 'expense'}}">
+      <view class="d-refund-col">
+        <text class="d-refund-k">已退款</text>
+        <text class="d-refund-v">¥{{refundedText}}</text>
+      </view>
+      <view class="d-refund-sep"></view>
+      <view class="d-refund-col">
+        <text class="d-refund-k">可退余额</text>
+        <text class="d-refund-v {{refundableText === '0.00' ? 'muted' : ''}}">{{refundableText === '' ? '—' : '¥' + refundableText}}</text>
       </view>
     </view>
 
-    <view class="card">
-      <view class="section-title">冲红 / 更正链（按 operation_id 分组，最新在前）</view>
-      <view class="muted" style="margin-top: 8rpx;">当前有效态看 logical_record_id 归组；逐次还原看下面的批次记录。</view>
-      <view class="list-item" wx:for="{{history}}" wx:key="operationId">
-        <view class="row">
-          <view>
-            <view style="font-weight: 600;">{{item.actorName}} · {{item.createdAtText}}</view>
-            <view class="muted">operationId {{item.operationId}}</view>
+    <!-- 元信息 -->
+    <view class="card d-card" wx:if="{{effectiveExists}}">
+      <view class="section-title">详细信息</view>
+      <view class="d-meta" wx:for="{{metaRows}}" wx:key="k">
+        <text class="d-meta-k">{{item.k}}</text>
+        <text class="d-meta-v">{{item.v}}</text>
+      </view>
+    </view>
+
+    <!-- 有效退款 -->
+    <view class="card d-card" wx:if="{{refunds.length > 0}}">
+      <view class="section-title">有效退款（{{refunds.length}}）</view>
+      <view class="d-refund-row" wx:for="{{refunds}}" wx:key="id">
+        <view class="d-refund-main">
+          <text class="d-refund-title">{{item.dateText}} · {{item.title}}</text>
+          <text class="d-refund-sub">{{item.remarkText || item.accountText || ''}}</text>
+        </view>
+        <text class="d-refund-amt refund">{{item.amountDisplay}}</text>
+      </view>
+    </view>
+
+    <!-- 冲红 / 更正链（折叠） -->
+    <view class="card d-card" wx:if="{{history.length > 0}}">
+      <view class="d-collapse-head" bindtap="toggleHistory">
+        <text class="section-title">冲红 / 更正链</text>
+        <text class="d-toggle">{{showHistory ? '收起 ▴' : '展开 ' + history.length + ' 批 ▾'}}</text>
+      </view>
+      <block wx:if="{{showHistory}}">
+        <view class="d-history-tip">当前有效态看逻辑单归组；逐次还原看下面按操作批次的历史，保留可审计。</view>
+        <view class="d-history-item" wx:for="{{history}}" wx:key="operationId">
+          <view class="d-history-head">
+            <view>
+              <view class="d-history-actor">{{item.actorName || '系统'}} · {{item.createdAtText}}</view>
+              <view class="d-history-op">operationId {{item.operationId}}</view>
+            </view>
+            <text class="pill warn" wx:if="{{item.periodShifted}}">跨期改期</text>
           </view>
-          <view class="tag-pill" wx:if="{{item.periodShifted}}">跨期改期</view>
+          <view class="d-history-line" wx:if="{{item.reversal}}">
+            冲红：{{item.reversal.amountText}} · {{item.reversal.businessDate}}
+          </view>
+          <view class="d-history-line" wx:if="{{item.correction}}">
+            {{item.reversal ? '更正' : '创建'}}：{{item.correction.amountText}} · {{item.correction.businessDate}} · {{item.correction.categoryText}}
+          </view>
         </view>
-        <view class="muted" style="margin-top: 8rpx;" wx:if="{{item.reversal}}">
-          冲红：{{item.reversal.amountText}} · {{item.reversal.businessDate}}
-        </view>
-        <view class="muted" style="margin-top: 4rpx;" wx:if="{{item.correction}}">
-          {{item.reversal ? '更正' : '创建'}}：{{item.correction.amountText}} · {{item.correction.businessDate}} · {{item.correction.categoryText}}
-        </view>
-      </view>
+        <view class="d-audit-link" bindtap="goAudit">查看完整审计日志 ›</view>
+      </block>
     </view>
   </block>
 </view>

@@ -1,0 +1,13 @@
+<view class="rec {{showDivider ? 'divider' : ''}}" bindtap="onTap">
+  <view class="rec-dot" style="background: {{item.color}}"></view>
+  <view class="rec-main">
+    <view class="rec-title">
+      <text class="rec-name">{{item.title}}</text>
+      <text class="rec-remark" wx:if="{{item.remarkText}}"> · {{item.remarkText}}</text>
+      <text class="rec-flag danger" wx:if="{{item.flagText}}">{{item.flagText}}</text>
+      <text class="rec-flag" wx:if="{{item.roleText}}">{{item.roleText}}</text>
+    </view>
+    <view class="rec-sub" wx:if="{{item.subText}}">{{item.subText}}</view>
+  </view>
+  <view class="rec-amt {{item.signClass}}">{{item.amountDisplay}}</view>
+</view>

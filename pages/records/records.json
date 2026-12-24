@@ -1,3 +1,10 @@
 {
-  "navigationBarTitleText": "流水明细"
+  "navigationBarTitleText": "流水",
+  "enablePullDownRefresh": true,
+  "usingComponents": {
+    "period-bar": "/components/period-bar/period-bar",
+    "sheet": "/components/sheet/sheet",
+    "empty-state": "/components/empty-state/empty-state",
+    "record-row": "/components/record-row/record-row"
+  }
 }

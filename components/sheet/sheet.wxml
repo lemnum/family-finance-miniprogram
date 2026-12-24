@@ -1,0 +1,11 @@
+<view class="mask" wx:if="{{show}}" bindtap="onMask" catchtouchmove="noop">
+  <view class="panel" catchtap="noop">
+    <view class="head">
+      <text class="title">{{title}}</text>
+      <text class="close" bindtap="onClose">×</text>
+    </view>
+    <view class="body">
+      <slot></slot>
+    </view>
+  </view>
+</view>

@@ -1,1 +1,193 @@
-/* 预算页共用 app.wxss 样式 */
+.bg-top {
+  margin-bottom: 18rpx;
+}
+
+.bg-mode {
+  background: #ffffff;
+}
+
+.bg-sum-card {
+  background: #ffffff;
+  border-radius: 26rpx;
+  padding: 26rpx 28rpx;
+  margin-bottom: 24rpx;
+}
+
+.bg-sum-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.bg-sum-title {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #1f2329;
+}
+
+.bg-sum-grid {
+  display: flex;
+  margin-top: 22rpx;
+  padding-top: 20rpx;
+  border-top: 1rpx solid #f2f3f7;
+}
+
+.bg-sum-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.bg-sum-k {
+  font-size: 22rpx;
+  color: #8a94a6;
+}
+
+.bg-sum-v {
+  margin-top: 8rpx;
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #1f2329;
+  font-variant-numeric: tabular-nums;
+}
+
+.bg-sum-sep {
+  color: #c2c8d2;
+  font-weight: 400;
+}
+
+.bg-sum-act {
+  color: #3366ff;
+}
+
+.bg-note {
+  margin-top: 8rpx;
+  font-size: 22rpx;
+  color: #8a94a6;
+  line-height: 1.6;
+}
+
+.bg-tools {
+  display: flex;
+  gap: 16rpx;
+  margin: 6rpx 0 18rpx;
+}
+
+.bg-tool-btn {
+  flex: 1;
+  text-align: center;
+  padding: 20rpx 0;
+  border-radius: 999rpx;
+  background: #ffffff;
+  color: #3366ff;
+  font-size: 26rpx;
+  font-weight: 500;
+}
+
+.bg-tool-btn.primary {
+  background: #3366ff;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.bg-edit-tip {
+  background: #fffbeb;
+  color: #b45309;
+  font-size: 24rpx;
+  line-height: 1.5;
+  padding: 16rpx 22rpx;
+  border-radius: 16rpx;
+  margin-bottom: 18rpx;
+}
+
+.bg-list {
+  margin-bottom: 20rpx;
+}
+
+.bg-row {
+  background: #ffffff;
+  border-radius: 24rpx;
+  padding: 24rpx 26rpx;
+  margin-bottom: 18rpx;
+}
+
+.bg-row-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.bg-row-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10rpx;
+  flex: 1;
+  min-width: 0;
+}
+
+.bg-cat {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #1f2329;
+}
+
+.bg-ratio {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #1f2329;
+  font-variant-numeric: tabular-nums;
+  margin-left: 14rpx;
+}
+
+.bg-ratio.warn {
+  color: #d97706;
+}
+
+.bg-ratio.danger {
+  color: #e5484d;
+}
+
+.bg-row-sub {
+  margin-top: 6rpx;
+  font-size: 22rpx;
+  color: #98a1ad;
+}
+
+.bg-progress {
+  margin: 18rpx 0 12rpx;
+}
+
+.bg-row-foot {
+  display: flex;
+  justify-content: space-between;
+  font-size: 22rpx;
+  color: #8a94a6;
+  font-variant-numeric: tabular-nums;
+}
+
+.bg-row-edit {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  margin-top: 18rpx;
+  padding-top: 18rpx;
+  border-top: 1rpx solid #f2f3f7;
+}
+
+.bg-amount-input {
+  flex: 1;
+}
+
+.bg-clear {
+  font-size: 24rpx;
+  color: #e5484d;
+  background: #fff0f0;
+  padding: 16rpx 22rpx;
+  border-radius: 999rpx;
+  white-space: nowrap;
+}
+
+.bg-save {
+  margin-top: 8rpx;
+}

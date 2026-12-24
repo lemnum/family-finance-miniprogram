@@ -1,0 +1,54 @@
+.pb {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6rpx 4rpx 16rpx;
+}
+
+.pb-left {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.pb-nav {
+  display: flex;
+  align-items: center;
+}
+
+.pb-arrow {
+  width: 44rpx;
+  height: 56rpx;
+  line-height: 52rpx;
+  text-align: center;
+  font-size: 38rpx;
+  color: #98a1ad;
+}
+
+.pb-label {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #1f2329;
+  padding: 6rpx 8rpx;
+  white-space: nowrap;
+}
+
+.pb-caret {
+  font-size: 20rpx;
+  color: #9aa1ad;
+  margin-left: 2rpx;
+}
+
+.pb-side {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #1f2329;
+  padding: 6rpx 8rpx 6rpx 0;
+}
+
+.pb-right {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  flex: none;
+}

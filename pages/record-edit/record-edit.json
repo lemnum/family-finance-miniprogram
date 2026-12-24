@@ -1,3 +1,6 @@
 {
-  "navigationBarTitleText": "记一笔"
+  "navigationBarTitleText": "记一笔",
+  "usingComponents": {
+    "sheet": "../../components/sheet/sheet"
+  }
 }

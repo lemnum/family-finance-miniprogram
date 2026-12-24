@@ -1,0 +1,80 @@
+.rec {
+  display: flex;
+  align-items: center;
+  padding: 20rpx 0;
+}
+
+.rec.divider {
+  border-top: 1rpx solid #f3f4f8;
+}
+
+.rec-dot {
+  width: 18rpx;
+  height: 18rpx;
+  border-radius: 50%;
+  margin-right: 18rpx;
+  flex: none;
+}
+
+.rec-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.rec-title {
+  font-size: 28rpx;
+  color: #1f2329;
+  line-height: 1.35;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rec-name {
+  font-weight: 600;
+}
+
+.rec-remark {
+  color: #8a8f99;
+  font-size: 24rpx;
+}
+
+.rec-flag {
+  display: inline-block;
+  font-size: 19rpx;
+  line-height: 1;
+  padding: 5rpx 9rpx;
+  border-radius: 8rpx;
+  margin-left: 8rpx;
+  background: #eef2ff;
+  color: #3366ff;
+  vertical-align: 2rpx;
+}
+
+.rec-flag.danger {
+  background: #fff0f0;
+  color: #e5484d;
+}
+
+.rec-sub {
+  margin-top: 6rpx;
+  font-size: 22rpx;
+  color: #98a1ad;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rec-amt {
+  margin-left: 16rpx;
+  flex: none;
+  font-size: 30rpx;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: #1f2329;
+}
+
+.rec-amt.in { color: #12a150; }
+.rec-amt.out { color: #1f2329; }
+.rec-amt.refund { color: #f59e0b; }
+.rec-amt.gray { color: #8a8f99; font-weight: 500; }
