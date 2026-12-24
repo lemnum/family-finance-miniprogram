@@ -22,7 +22,6 @@ Page({
     ledgerName: '',
     meName: '',
     isOwner: false,
-    isAdmin: false,
     canWriteRecord: false,
     canPlan: false,
     canBudget: false,
@@ -52,14 +51,14 @@ Page({
       return
     }
     const me = app.globalData.me || {}
-    this.setData({ meName: me.nickname || me.username || '', isAdmin: !!me.isAdmin })
+    this.setData({ meName: me.nickname || me.username || '' })
     this.bootstrap()
   },
   bootstrap() {
     const app = getApp()
     api.me().then((me) => {
       app.setLogin(app.globalData.token, me)
-      this.setData({ meName: me.nickname || me.username || '', isAdmin: !!me.isAdmin })
+      this.setData({ meName: me.nickname || me.username || '' })
     }).catch(() => {})
     api.ledgerInvites().then((invites) => this.setData({ invites: invites || [] })).catch(() => {})
     api.ledgers().then((list) => {
@@ -162,16 +161,13 @@ Page({
     wx.navigateTo({ url: '/pages/record-detail/record-detail?logicalRecordId=' + e.currentTarget.dataset.id })
   },
   goStats() { wx.navigateTo({ url: '/pages/stats/stats' }) },
-  goAccounts() { wx.navigateTo({ url: '/pages/accounts/accounts' }) },
-  goAssets() { wx.navigateTo({ url: '/pages/assets/assets' }) },
-  goLiabilities() { wx.navigateTo({ url: '/pages/liabilities/liabilities' }) },
+  goAccounts() { wx.navigateTo({ url: '/pages/accounts/accounts?tab=account' }) },
+  goAssets() { wx.navigateTo({ url: '/pages/accounts/accounts?tab=asset' }) },
+  goLiabilities() { wx.navigateTo({ url: '/pages/accounts/accounts?tab=liability' }) },
   goPlans() { wx.navigateTo({ url: '/pages/plans/plans' }) },
   goBudgets() { wx.navigateTo({ url: '/pages/budgets/budgets' }) },
-  goCategories() { wx.navigateTo({ url: '/pages/categories/categories' }) },
   goAudit() { wx.navigateTo({ url: '/pages/audit/audit' }) },
-  goMembers() { wx.navigateTo({ url: '/pages/members/members' }) },
-  goMe() { wx.navigateTo({ url: '/pages/me/me' }) },
-  goAdmin() { wx.navigateTo({ url: '/pages/admin/admin' }) },
+  goInvites() { wx.navigateTo({ url: '/pages/invites/invites' }) },
   goCreate() {
     wx.navigateTo({ url: '/pages/ledger-create/ledger-create' })
   },
@@ -181,9 +177,5 @@ Page({
       wx.showToast({ title: '已加入账本', icon: 'success' })
       this.bootstrap()
     }).catch(fmt.toastError)
-  },
-  logout() {
-    getApp().clearLogin()
-    wx.reLaunch({ url: '/pages/login/login' })
   }
 })

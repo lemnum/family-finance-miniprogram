@@ -1,93 +1,137 @@
 <view class="page">
-  <view class="card" wx:if="{{me}}">
-    <view class="row">
-      <view>
-        <view class="title">{{displayName}}</view>
-        <view class="muted" style="margin-top: 6rpx;">用户名 {{me.username}} · 角色 {{me.rolesText}} · {{me.statusText}}</view>
-        <view class="muted">密码登录：{{me.hasPassword ? '已设置' : '未设置（请到下方设置新密码）'}}</view>
+  <view wx:if="{{state === 'loading'}}" class="state-box">
+    <text class="state-title">正在加载</text>
+  </view>
+
+  <view wx:elif="{{state === 'error'}}" class="state-box">
+    <text class="state-title">{{errorText}}</text>
+    <view class="state-button" bindtap="onRetry">重试</view>
+  </view>
+
+  <view wx:elif="{{state === 'needLogin'}}" class="state-box">
+    <text class="state-title">还没有登录</text>
+    <text class="state-sub">登录后才能查看自己的家庭账本</text>
+    <view class="state-button" bindtap="onOpenLogin">去登录</view>
+  </view>
+
+  <block wx:else>
+    <!-- 账号卡：点进去修改昵称 / 用户名 / 密码 -->
+    <view class="user-card" bindtap="onOpenProfile">
+      <view class="avatar">{{initial}}</view>
+      <view class="user-main">
+        <text class="user-name">{{me.nickname || me.username}}</text>
+        <text class="user-handle">@{{me.username}}</text>
       </view>
-      <view class="btn sm ghost" bindtap="logout">退出</view>
+      <text class="chev">›</text>
     </view>
-    <view class="chips" style="margin-top: 18rpx;">
-      <view class="chip" bindtap="goCategories">类别与标签</view>
-      <view class="chip" bindtap="goMembers">成员与权限</view>
-      <view class="chip" wx:if="{{me.isAdmin}}" bindtap="goAdmin">平台管理端</view>
-    </view>
-  </view>
 
-  <view class="card" wx:if="{{me}}">
-    <view class="section-title">个人资料</view>
-    <view class="field" style="margin-top: 16rpx;">
-      <view class="label">昵称（≤20 字）</view>
-      <input class="input" maxlength="20" value="{{editNickname}}" bindinput="onNickname" />
-    </view>
-    <view class="field">
-      <view class="label">用户名（4–20 位小写字母/数字/下划线，字母开头；自助只能改 1 次）</view>
-      <input class="input" maxlength="20" value="{{editUsername}}" bindinput="onUsername" />
-    </view>
-    <view class="btn ghost" bindtap="saveProfile">保存资料</view>
-  </view>
+    <!-- 当前账本卡：多个账本时可直接在这里切换 -->
+    <view wx:if="{{current}}" class="card ledger-card">
+      <view class="card-head">
+        <text class="card-title">{{current.name}}</text>
+        <text class="card-action" bindtap="onOpenLedgers">切换 / 管理</text>
+      </view>
+      <text class="card-meta">{{current.memberCount}} 名成员 · {{current.roleText}} · {{current.statusText}}</text>
 
-  <view class="card" wx:if="{{me}}">
-    <view class="section-title">修改 / 设置密码</view>
-    <view class="field" style="margin-top: 16rpx;" wx:if="{{me.hasPassword}}">
-      <view class="label">原密码</view>
-      <input class="input" password value="{{oldPassword}}" bindinput="onOldPwd" />
-    </view>
-    <view class="field">
-      <view class="label">新密码（8–64 位，含字母与数字）</view>
-      <input class="input" password value="{{newPassword}}" bindinput="onNewPwd" />
-    </view>
-    <view class="btn ghost" bindtap="savePassword">{{me.hasPassword ? '修改密码' : '设置密码'}}</view>
-    <view class="muted" style="margin-top: 8rpx;">修改密码不使其他设备已登录的会话失效（与后端约定一致）。</view>
-  </view>
-
-  <view class="card" wx:if="{{me}}">
-    <view class="section-title">偏好</view>
-    <view class="switch-row">
-      <view>点击流水自动展开冲红链</view>
-      <switch checked="{{prefsOpenChain}}" bindchange="togglePref" />
-    </view>
-  </view>
-
-  <view class="card">
-    <view class="row">
-      <view class="section-title">我的账本</view>
-      <view class="btn sm ghost" bindtap="goCreateLedger">新建 / 加入账本</view>
-    </view>
-    <view class="muted" style="margin-top: 6rpx;">切换账本会回到首页；创建者可改名与归档（归档不可恢复）。</view>
-    <view class="list-item" wx:for="{{ledgers}}" wx:key="id">
-      <view class="row">
-        <view>
-          <view>
-            <text style="font-weight: 600;">{{item.name}}</text>
-            <text class="tag-pill" style="margin-left: 8rpx;">{{item.roleText}}</text>
-            <text class="tag-pill" wx:if="{{item.current}}" style="margin-left: 8rpx;">当前</text>
+      <block wx:if="{{ledgers.length > 1}}">
+        <view class="divider family-divider"></view>
+        <view
+          wx:for="{{ledgers}}"
+          wx:key="id"
+          class="ledger-row"
+          data-id="{{item.id}}"
+          bindtap="onSwitchLedger"
+        >
+          <view class="ledger-row-main">
+            <text class="ledger-row-name">{{item.name}}</text>
+            <text class="ledger-row-meta">{{item.memberCount}} 名成员 · {{item.roleText}}{{item.status === 'archived' ? ' · 只读' : ''}}</text>
           </view>
-          <view class="muted" style="margin-top: 4rpx;">{{item.statusText}} · {{item.memberCount}} 名成员</view>
+          <text wx:if="{{item.id === current.id}}" class="current-tag">当前</text>
+          <text wx:else class="chev">›</text>
         </view>
-        <view class="chips" style="margin: 0;">
-          <view class="chip" wx:if="{{!item.current}}" data-id="{{item.id}}" bindtap="switchLedger">切换</view>
-          <view class="chip" wx:if="{{item.isOwner && item.status === 'active'}}" data-id="{{item.id}}" data-name="{{item.name}}" bindtap="renameLedger">改名</view>
-          <view class="chip danger-text" wx:if="{{item.isOwner && item.status === 'active'}}" data-id="{{item.id}}" data-name="{{item.name}}" bindtap="archiveLedger">归档</view>
-        </view>
+      </block>
+    </view>
+
+    <!-- 无账本引导 -->
+    <view wx:else class="card ledger-card">
+      <view class="card-head">
+        <text class="card-title">还没有账本</text>
+      </view>
+      <text class="card-meta">{{pendingCount > 0 ? '你有 ' + pendingCount + ' 条账本邀请待处理' : '创建一个家庭账本，或让家人邀请你加入'}}</text>
+      <view class="card-cta" bindtap="onCreateLedger">创建账本</view>
+      <view class="card-sub-link" bindtap="onOpenInvites">{{pendingCount > 0 ? '查看邀请' : '查看收到的邀请'}}</view>
+    </view>
+
+    <!-- 账本组：有当前账本才显示账本内入口 -->
+    <view wx:if="{{current}}" class="group">
+      <view class="group-row" bindtap="onOpenLedgers">
+        <text class="row-label">账本切换</text>
+        <text class="row-value">{{current.name}}</text>
+        <text class="chev">›</text>
+      </view>
+      <view class="divider"></view>
+      <view class="group-row" bindtap="onOpenMembers">
+        <text class="row-label">成员管理</text>
+        <text class="row-value">{{current.memberCount}} 人</text>
+        <text class="chev">›</text>
+      </view>
+      <view class="divider"></view>
+      <view class="group-row" bindtap="onOpenAccounts">
+        <text class="row-label">资产账户</text>
+        <text class="row-value">账户 · 资产 · 负债</text>
+        <text class="chev">›</text>
+      </view>
+      <view class="divider"></view>
+      <view class="group-row" bindtap="onOpenCategories">
+        <text class="row-label">收支类别</text>
+        <text class="row-value">类别 · 标签</text>
+        <text class="chev">›</text>
       </view>
     </view>
-    <view class="muted" wx:if="{{ledgers.length === 0}}">还没有账本</view>
-  </view>
 
-  <view class="card" wx:if="{{invites.length > 0}}">
-    <view class="section-title">收到的账本邀请</view>
-    <view class="list-item" wx:for="{{invites}}" wx:key="id">
-      <view class="row">
-        <view>
-          <view>{{item.ledgerName}} · {{item.presetRoleName}}</view>
-          <view class="muted">来自 {{item.inviterName}} · 有效期至 {{item.expireText}}</view>
-        </view>
-        <view class="btn sm" data-id="{{item.id}}" bindtap="acceptInvite">接受</view>
+    <!-- 互动与设置 -->
+    <view class="group">
+      <view class="group-row" bindtap="onOpenInvites">
+        <text class="row-label">邀请处理</text>
+        <text wx:if="{{pendingCount > 0}}" class="badge">{{pendingCount}}</text>
+        <text wx:else class="row-value">无</text>
+        <text class="chev">›</text>
+      </view>
+      <view class="divider"></view>
+      <view class="group-row" bindtap="onOpenSettings">
+        <text class="row-label">设置</text>
+        <text class="row-value">偏好 · 关于</text>
+        <text class="chev">›</text>
       </view>
     </view>
-  </view>
 
-  <view class="error" wx:if="{{error}}" style="padding: 0 12rpx;">{{error}}</view>
+    <!-- 协议 -->
+    <view class="group">
+      <view class="group-row" bindtap="onOpenUserAgreement">
+        <text class="row-label">用户协议</text>
+        <text class="chev">›</text>
+      </view>
+      <view class="divider"></view>
+      <view class="group-row" bindtap="onOpenPrivacyPolicy">
+        <text class="row-label">隐私策略</text>
+        <text class="chev">›</text>
+      </view>
+    </view>
+
+    <!-- 管理员专区：仅管理员可见 -->
+    <view wx:if="{{me.isAdmin}}" class="admin-entry" bindtap="onOpenAdmin">
+      <text class="admin-entry-label">管理员专区</text>
+      <text class="admin-entry-value">用户 · 邀请码 · 配置</text>
+      <text class="admin-entry-chev">›</text>
+    </view>
+
+    <view class="group">
+      <view class="group-row" bindtap="onLogout">
+        <text class="row-label danger">退出登录</text>
+        <text class="chev">›</text>
+      </view>
+    </view>
+
+    <view class="footer-note">账号资料点击顶部头像修改</view>
+  </block>
 </view>

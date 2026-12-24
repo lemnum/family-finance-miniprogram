@@ -1,0 +1,31 @@
+<view class="page">
+  <view wx:if="{{state === 'loading'}}" class="state-box">
+    <text class="state-title">正在查看邀请</text>
+  </view>
+
+  <view wx:elif="{{state === 'error'}}" class="state-box">
+    <text class="state-title">{{errorText}}</text>
+    <view class="state-button" bindtap="onRetry">重试</view>
+  </view>
+
+  <view wx:elif="{{items.length === 0}}" class="state-box">
+    <text class="state-title">没有待处理的邀请</text>
+    <text class="state-sub">家人邀请你加入账本时会出现在这里，可以随时从「我的 → 邀请处理」进来查看</text>
+  </view>
+
+  <block wx:else>
+    <view class="tip">
+      <text class="tip-text">接受后即可加入对应账本，并在「我的 → 账本切换」中切换。暂不想加入可直接忽略，邀请会在到期后自动失效。</text>
+    </view>
+
+    <view class="card" wx:for="{{items}}" wx:key="id">
+      <view class="row">
+        <text class="invite-title">{{item.ledgerName}}</text>
+        <text class="tag-pill" style="margin-right: 0;">{{item.presetRoleName}}</text>
+      </view>
+      <view class="muted" style="margin-top: 12rpx;">{{item.inviterName}} 邀请你加入该账本</view>
+      <view class="muted" wx:if="{{item.expireText}}" style="margin-top: 6rpx;">{{item.expireText}}</view>
+      <view class="btn" style="margin-top: 24rpx;" data-id="{{item.id}}" bindtap="onAccept" disabled="{{working}}">{{working ? '处理中…' : '接受邀请'}}</view>
+    </view>
+  </block>
+</view>

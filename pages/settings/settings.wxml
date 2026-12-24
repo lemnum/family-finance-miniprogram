@@ -1,0 +1,33 @@
+<view class="page">
+  <!-- 偏好 -->
+  <view class="card">
+    <view class="section-title">偏好</view>
+    <view class="switch-row" style="margin-top: 12rpx;">
+      <view class="switch-text">
+        <view class="switch-title">点击流水自动展开冲红链</view>
+        <view class="muted" style="margin-top: 6rpx; line-height: 1.6;">开启后，在流水详情里点击某条流水会自动展开对应的冲红 / 更正链</view>
+      </view>
+      <switch checked="{{openChain}}" disabled="{{!loaded || saving}}" color="#3366ff" bindchange="togglePref" />
+    </view>
+    <view class="error" wx:if="{{loadError}}" bindtap="load">{{loadError}}，点此重试</view>
+  </view>
+
+  <!-- 关于与版本 -->
+  <view class="card">
+    <view class="section-title">关于</view>
+    <view class="kv" style="margin-top: 12rpx;">
+      <text class="k">应用名称</text>
+      <text class="v">家庭记账</text>
+    </view>
+    <view class="kv">
+      <text class="k">当前版本</text>
+      <text class="v">{{version}}</text>
+    </view>
+    <view class="about-hint">面向家庭的记账工具：账户、资产、负债、预算与长期计划统一管理，支持多位家庭成员协作。</view>
+  </view>
+
+  <!-- 退出登录 -->
+  <view class="card logout-card" bindtap="logout">
+    <text class="logout-text">退出登录</text>
+  </view>
+</view>

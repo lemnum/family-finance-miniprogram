@@ -1,28 +1,51 @@
 {
   "pages": [
-    "pages/login/login",
     "pages/index/index",
+    "pages/login/login",
+    "pages/me/me",
+    "pages/profile/profile",
+    "pages/ledgers/ledgers",
+    "pages/invites/invites",
+    "pages/settings/settings",
+    "pages/agreement/agreement",
     "pages/ledger-create/ledger-create",
     "pages/records/records",
     "pages/record-edit/record-edit",
     "pages/record-detail/record-detail",
     "pages/stats/stats",
     "pages/accounts/accounts",
-    "pages/assets/assets",
-    "pages/liabilities/liabilities",
     "pages/plans/plans",
     "pages/budgets/budgets",
     "pages/categories/categories",
     "pages/audit/audit",
     "pages/members/members",
-    "pages/me/me",
     "pages/admin/admin"
   ],
   "window": {
     "navigationBarTitleText": "家庭记账",
     "navigationBarBackgroundColor": "#ffffff",
     "navigationBarTextStyle": "black",
-    "backgroundColor": "#f5f6fa"
+    "backgroundColor": "#f7f7f7"
+  },
+  "tabBar": {
+    "color": "#8a8a8a",
+    "selectedColor": "#3366ff",
+    "backgroundColor": "#ffffff",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "首页",
+        "iconPath": "assets/tabbar/home.png",
+        "selectedIconPath": "assets/tabbar/home-active.png"
+      },
+      {
+        "pagePath": "pages/me/me",
+        "text": "我的",
+        "iconPath": "assets/tabbar/me.png",
+        "selectedIconPath": "assets/tabbar/me-active.png"
+      }
+    ]
   },
   "style": "v2",
   "sitemapLocation": "sitemap.json"

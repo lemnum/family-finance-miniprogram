@@ -1,0 +1,25 @@
+/* 邀请处理页共用全局样式 */
+.tip {
+  margin-bottom: 24rpx;
+  padding: 20rpx 24rpx;
+  border-radius: 20rpx;
+  background: #eef2ff;
+}
+
+.tip-text {
+  font-size: 24rpx;
+  line-height: 1.7;
+  color: #3a5bbf;
+}
+
+.invite-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #333333;
+  flex: 1;
+  min-width: 0;
+  margin-right: 16rpx;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}

@@ -1,0 +1,30 @@
+/* 设置页共用全局样式 */
+.switch-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.switch-title {
+  font-size: 29rpx;
+  color: #333333;
+}
+
+.about-hint {
+  margin-top: 16rpx;
+  font-size: 22rpx;
+  line-height: 1.7;
+  color: #999999;
+}
+
+.logout-card {
+  padding: 0;
+  text-align: center;
+}
+
+.logout-text {
+  display: block;
+  height: 100rpx;
+  font-size: 29rpx;
+  line-height: 100rpx;
+  color: #e5484d;
+}

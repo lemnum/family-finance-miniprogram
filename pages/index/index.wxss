@@ -1,1 +1,164 @@
-/* 首页样式复用 app.wxss */
+/* 首页（参考 baby-growth 卡片风格，主色沿用蓝色 #3366ff） */
+
+.empty-card {
+  padding: 48rpx 36rpx;
+  text-align: center;
+}
+
+.empty-title {
+  font-size: 34rpx;
+  font-weight: 600;
+  color: #333;
+}
+
+.empty-sub {
+  margin: 16rpx 0 32rpx;
+  font-size: 26rpx;
+  line-height: 1.6;
+  color: #999;
+}
+
+/* ------------------------------------------------------------------ 账本概览 */
+
+.overview-card {
+  padding: 32rpx 28rpx;
+}
+
+.overview-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16rpx;
+}
+
+.overview-main {
+  flex: 1;
+  overflow: hidden;
+}
+
+.overview-name {
+  font-size: 36rpx;
+  font-weight: 600;
+  color: #333;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.overview-sub {
+  margin-top: 8rpx;
+  font-size: 24rpx;
+  color: #999;
+}
+
+.pill-archived {
+  background: #f2f2f2;
+  color: #999;
+}
+
+.summary {
+  display: flex;
+  margin-top: 32rpx;
+}
+
+.summary-col {
+  flex: 1;
+  min-width: 0;
+}
+
+.summary-center {
+  text-align: center;
+}
+
+.summary-right {
+  text-align: right;
+}
+
+.summary-label {
+  font-size: 24rpx;
+  color: #999;
+}
+
+.summary-value {
+  margin-top: 8rpx;
+  font-size: 38rpx;
+  font-weight: 700;
+  color: #333;
+}
+
+.property-row {
+  display: flex;
+}
+
+.property-item {
+  flex: 1;
+  min-width: 0;
+}
+
+.property-label {
+  font-size: 22rpx;
+  color: #999;
+}
+
+.property-value {
+  margin-top: 6rpx;
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #555;
+}
+
+/* ------------------------------------------------------------------ 记一笔 */
+
+.quick-grid {
+  display: flex;
+  gap: 16rpx;
+  margin-top: 20rpx;
+}
+
+.quick-btn {
+  flex: 1;
+  height: 84rpx;
+  border-radius: 42rpx;
+  background: #eef2ff;
+  color: #3366ff;
+  font-size: 28rpx;
+  font-weight: 500;
+  line-height: 84rpx;
+  text-align: center;
+}
+
+.quick-btn.primary {
+  background: #3366ff;
+  color: #ffffff;
+}
+
+/* ------------------------------------------------------------------ 卡片内列表 */
+
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8rpx;
+}
+
+.section-link {
+  font-size: 24rpx;
+  color: #3366ff;
+}
+
+.item-main {
+  flex: 1;
+  min-width: 0;
+  margin-right: 16rpx;
+}
+
+.item-title {
+  font-size: 28rpx;
+  color: #333;
+  line-height: 1.5;
+}
+
+.chip-primary {
+  background: #eef2ff;
+  color: #3366ff;
+}

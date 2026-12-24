@@ -1,0 +1,36 @@
+/* 账本切换页共用全局样式 */
+.ledger-name {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #333333;
+}
+
+.chip-primary {
+  background: #eef2ff;
+  color: #3366ff;
+}
+
+.empty-ledger {
+  padding: 32rpx 0 8rpx;
+  text-align: center;
+}
+
+.link-card {
+  padding: 0 28rpx;
+}
+
+.link-card .row {
+  height: 100rpx;
+}
+
+.link-label {
+  flex: 1;
+  font-size: 29rpx;
+  color: #333333;
+}
+
+.chev {
+  margin-left: 16rpx;
+  font-size: 32rpx;
+  color: #cccccc;
+}

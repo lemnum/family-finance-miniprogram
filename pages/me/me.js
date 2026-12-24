@@ -1,178 +1,180 @@
 const api = require('../../utils/api')
 const fmt = require('../../utils/format')
 
+function firstChar(text) {
+  const s = String(text || '').trim()
+  return s ? s.charAt(0) : '我'
+}
+
+function roleLabel(ledger) {
+  if (ledger.isOwner) return '创建者'
+  return ledger.myRoleCode === 'auditor' ? '审计者' : '维护者'
+}
+
+/**
+ * 「我的」Tab（参考 baby-growth 的入口页）：
+ * 顶部账号卡 → 当前账本卡+账本快切 → 账本组 → 互动/设置组 → 协议组 → 管理员专区 → 退出登录。
+ * 这一页只做入口集散，表单类操作放到 pages/profile、pages/settings 等独立页。
+ */
 Page({
   data: {
+    /** loading | needLogin | error | ready */
+    state: 'loading',
+    errorText: '',
+
     me: null,
-    displayName: '',
-    editNickname: '',
-    editUsername: '',
-    oldPassword: '',
-    newPassword: '',
-    prefsOpenChain: false,
+    initial: '',
+
     ledgers: [],
-    invites: [],
-    saving: false,
-    error: ''
+    current: null,
+
+    pendingCount: 0
   },
+
   onShow() {
+    this.load()
+  },
+
+  onPullDownRefresh() {
+    this.load().finally(() => wx.stopPullDownRefresh())
+  },
+
+  load() {
     const app = getApp()
-    if (!app.globalData.token) {
-      wx.reLaunch({ url: '/pages/login/login' })
-      return
+    if (!this.data.me || this.data.state === 'loading') {
+      this.setData({ state: 'loading', errorText: '' })
+    } else {
+      this.setData({ errorText: '' })
     }
-    this.reload()
-  },
-  reload() {
-    const app = getApp()
-    api.me().then((me) => {
+    if (!app.globalData.token) {
+      this.setData({ state: 'needLogin' })
+      return Promise.resolve()
+    }
+    return Promise.all([
+      api.me(),
+      api.ledgers(),
+      api.ledgerInvites().catch(() => [])
+    ]).then(([me, list, invites]) => {
       app.setLogin(app.globalData.token, me)
-      this.setData({
-        me: {
-          username: me.username,
-          nickname: me.nickname || '',
-          isAdmin: !!me.isAdmin,
-          hasPassword: !!me.hasPassword,
-          rolesText: (me.roles || []).join('、'),
-          statusText: me.status === 'active' ? '正常' : me.status
-        },
-        displayName: me.nickname || me.username,
-        editNickname: me.nickname || '',
-        editUsername: me.username,
-        prefsOpenChain: !!(me.prefs && me.prefs.openReversalChainOnTap),
-        error: ''
-      })
-      this.loadLedgers()
-      this.loadInvites()
-    }).catch((err) => {
-      if (err.code === 2001 || err.code === 2002 || err.code === 2003) {
-        wx.reLaunch({ url: '/pages/login/login' })
-      } else {
-        this.setData({ error: err.message || '加载失败' })
-      }
-    })
-  },
-  loadLedgers() {
-    const app = getApp()
-    api.ledgers().then((list) => {
+
       const rows = (list || []).map((l) => ({
         id: l.id,
         name: l.name,
         status: l.status,
         statusText: l.status === 'archived' ? '已归档（只读）' : '正常',
         isOwner: !!l.isOwner,
-        roleText: l.isOwner ? '创建者' : (l.myRoleCode === 'auditor' ? '审计者' : '维护者'),
-        memberCount: l.memberCount,
-        current: l.id === app.globalData.ledgerId
+        roleText: roleLabel(l),
+        memberCount: l.memberCount || 0
       }))
-      // 若当前未选账本但有账本，默认选第一个
-      if (!app.globalData.ledgerId && list && list.length > 0) {
-        app.setLedger({ id: list[0].id, name: list[0].name, status: list[0].status, isOwner: list[0].isOwner })
+
+      let currentRow = rows.find((r) => r.id === app.globalData.ledgerId) || rows[0] || null
+      const raw = (list || []).find((l) => currentRow && l.id === currentRow.id) || null
+      if (raw) {
+        app.setLedger(raw)
+        currentRow = Object.assign({}, currentRow, { current: true })
+      } else {
+        app.setLedger(null)
+        currentRow = null
       }
-      this.setData({ ledgers: rows })
-    }).catch(fmt.toastError)
+
+      this.setData({
+        state: 'ready',
+        me,
+        initial: firstChar(me.nickname || me.username || '我'),
+        ledgers: rows,
+        current: currentRow,
+        pendingCount: (invites || []).length
+      })
+    }).catch((err) => {
+      if (err && (err.code === 2001 || err.code === 2002 || err.code === 2003 || err.httpStatus === 401)) {
+        this.setData({ state: 'needLogin' })
+        return
+      }
+      this.setData({ state: 'error', errorText: (err && err.message) || '加载失败' })
+    })
   },
-  loadInvites() {
-    api.ledgerInvites().then((list) => {
-      const rows = (list || []).map((i) => ({
-        id: i.id,
-        ledgerName: i.ledgerName,
-        inviterName: i.inviterName,
-        presetRoleName: i.presetRoleName,
-        expireText: fmt.formatTime(i.expireAt)
-      }))
-      this.setData({ invites: rows })
-    }).catch(() => {})
+
+  onRetry() {
+    this.setData({ state: 'loading', errorText: '' })
+    this.load()
   },
-  onNickname(e) { this.setData({ editNickname: e.detail.value }) },
-  onUsername(e) { this.setData({ editUsername: e.detail.value }) },
-  saveProfile() {
-    const body = {}
-    if (this.data.editNickname !== (this.data.me.nickname || '')) body.nickname = this.data.editNickname.trim()
-    if (this.data.editUsername !== this.data.me.username) body.username = this.data.editUsername.trim()
-    if (Object.keys(body).length === 0) {
-      wx.showToast({ title: '没有修改', icon: 'none' })
-      return
-    }
+
+  onOpenLogin() {
+    wx.navigateTo({ url: '/pages/login/login' })
+  },
+
+  // ------------------------------------------------------------------ 账号
+
+  onOpenProfile() {
+    wx.navigateTo({ url: '/pages/profile/profile' })
+  },
+
+  // ------------------------------------------------------------------ 账本
+
+  onSwitchLedger(e) {
+    const id = e.currentTarget.dataset.id
+    const picked = this.data.ledgers.find((l) => l.id === id)
+    if (!picked) return
+    if (this.data.current && picked.id === this.data.current.id) return
     const app = getApp()
-    api.patchMe(body).then((me) => {
-      app.setLogin(app.globalData.token, me)
-      wx.showToast({ title: '资料已保存', icon: 'success' })
-      this.reload()
-    }).catch(fmt.toastError)
+    app.setLedger({ id: picked.id, name: picked.name, status: picked.status, isOwner: picked.isOwner })
+    this.load()
   },
-  onOldPwd(e) { this.setData({ oldPassword: e.detail.value }) },
-  onNewPwd(e) { this.setData({ newPassword: e.detail.value }) },
-  savePassword() {
-    if (!this.data.newPassword) return wx.showToast({ title: '请输入新密码', icon: 'none' })
-    const body = { newPassword: this.data.newPassword }
-    if (this.data.oldPassword) body.oldPassword = this.data.oldPassword
-    api.putPassword(body).then(() => {
-      wx.showToast({ title: '密码已更新', icon: 'success' })
-      this.setData({ oldPassword: '', newPassword: '' })
-      this.reload()
-    }).catch(fmt.toastError)
-  },
-  togglePref(e) {
-    const value = e.detail.value
-    api.putPrefs({ openReversalChainOnTap: value }).then(() => {
-      this.setData({ prefsOpenChain: value })
-    }).catch(fmt.toastError)
-  },
-  switchLedger(e) {
-    const id = e.currentTarget.dataset.id
-    const row = this.data.ledgers.find((l) => l.id === id)
-    if (!row) return
-    getApp().setLedger({ id: row.id, name: row.name, status: row.status, isOwner: row.isOwner })
-    wx.reLaunch({ url: '/pages/index/index' })
-  },
-  renameLedger(e) {
-    const id = e.currentTarget.dataset.id
-    const name = e.currentTarget.dataset.name
-    wx.showModal({
-      title: '重命名账本',
-      editable: true,
-      content: name,
-      placeholderText: '输入新名称（≤32 字）',
-      success: (r) => {
-        if (!r.confirm) return
-        const nn = (r.content || '').trim()
-        if (!nn || nn === name) return
-        api.patchLedger(id, { name: nn }).then(() => {
-          wx.showToast({ title: '已重命名', icon: 'success' })
-          this.reload()
-        }).catch(fmt.toastError)
-      }
-    })
-  },
-  archiveLedger(e) {
-    const id = e.currentTarget.dataset.id
-    const name = e.currentTarget.dataset.name
-    fmt.confirmThen('归档账本', '归档「' + name + '」后不可恢复，账本变为只读（仍可查看与链校验）。确认归档？', () => {
-      api.archiveLedger(id).then(() => {
-        wx.showToast({ title: '已归档', icon: 'none' })
-        this.reload()
-      }).catch(fmt.toastError)
-    })
-  },
-  acceptInvite(e) {
-    const id = e.currentTarget.dataset.id
-    api.acceptLedgerInvite(id).then((res) => {
-      wx.showToast({ title: '已加入账本', icon: 'success' })
-      if (res && res.ledger) getApp().setLedger({ id: res.ledger.id, name: res.ledger.name, status: res.ledger.status })
-      this.reload()
-    }).catch(fmt.toastError)
-  },
-  goCreateLedger() {
+
+  onCreateLedger() {
     wx.navigateTo({ url: '/pages/ledger-create/ledger-create' })
   },
-  goCategories() { wx.navigateTo({ url: '/pages/categories/categories' }) },
-  goMembers() { wx.navigateTo({ url: '/pages/members/members' }) },
-  goAdmin() { wx.navigateTo({ url: '/pages/admin/admin' }) },
-  logout() {
-    fmt.confirmThen('退出登录', '将清除本地登录态（token）。', () => {
-      getApp().clearLogin()
-      getApp().markManualLogout()
+
+  onOpenLedgers() {
+    wx.navigateTo({ url: '/pages/ledgers/ledgers' })
+  },
+
+  onOpenMembers() {
+    if (!this.data.current) return
+    wx.navigateTo({ url: '/pages/members/members' })
+  },
+
+  onOpenAccounts() {
+    if (!this.data.current) return
+    wx.navigateTo({ url: '/pages/accounts/accounts?tab=account' })
+  },
+
+  onOpenCategories() {
+    if (!this.data.current) return
+    wx.navigateTo({ url: '/pages/categories/categories' })
+  },
+
+  // ------------------------------------------------------------------ 互动 / 设置
+
+  onOpenInvites() {
+    wx.navigateTo({ url: '/pages/invites/invites' })
+  },
+
+  onOpenSettings() {
+    wx.navigateTo({ url: '/pages/settings/settings' })
+  },
+
+  // ------------------------------------------------------------------ 协议
+
+  onOpenUserAgreement() {
+    wx.navigateTo({ url: '/pages/agreement/agreement?type=user' })
+  },
+
+  onOpenPrivacyPolicy() {
+    wx.navigateTo({ url: '/pages/agreement/agreement?type=privacy' })
+  },
+
+  // ------------------------------------------------------------------ 管理员 / 退出
+
+  onOpenAdmin() {
+    wx.navigateTo({ url: '/pages/admin/admin' })
+  },
+
+  onLogout() {
+    fmt.confirmThen('退出登录', '退出后需要重新登录才能查看家庭账本。', () => {
+      const app = getApp()
+      app.clearLogin()
+      app.markManualLogout()
       wx.reLaunch({ url: '/pages/login/login' })
     })
   }

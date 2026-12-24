@@ -1,1 +1,6 @@
-/* 账户页共用 app.wxss 样式 */
+/* 资产账户页共用 app.wxss 样式 */
+.item-main {
+  flex: 1;
+  min-width: 0;
+  margin-right: 16rpx;
+}
