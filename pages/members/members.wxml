@@ -56,6 +56,7 @@
                 <text class="pill {{item.pillClass}}">{{item.statusText}}</text>
               </view>
               <text class="invite-meta">预设 {{item.presetRoleName}} · 有效期至 {{item.expireText}}</text>
+              <text class="invite-remark" wx:if="{{item.remark}}">备注「{{item.remark}}」· 仅你可见</text>
             </view>
             <view wx:if="{{item.canRevoke && !archived}}" class="action-pill danger" data-id="{{item.id}}" bindtap="revokeInvite">撤销</view>
           </view>
@@ -149,6 +150,11 @@
           <view class="form-picker">{{roleNames[presetRoleIndex]}}</view>
         </picker>
         <view class="form-hint">维护者可记账与管理数据；审计者只读查看与校验。</view>
+      </view>
+      <view class="form-field">
+        <view class="form-label">成员备注（选填，仅你可见）</view>
+        <input class="form-input" maxlength="20" type="text" placeholder="例如 二叔 / 孩子爸" value="{{inviteForm.remark}}" bindinput="onInviteRemark" />
+        <view class="form-hint">对方接受邀请后自动写入成员备注，只有创建者能看到。</view>
       </view>
       <view class="form-field">
         <view class="form-label">有效小时数（1–720，默认 168 = 7 天）</view>

@@ -43,7 +43,7 @@ Page({
     invites: [],
     showMatrix: false,
     showInvite: false,
-    inviteForm: { inviteeType: 'phone', inviteeValue: '', ttlHours: '168' },
+    inviteForm: { inviteeType: 'phone', inviteeValue: '', ttlHours: '168', remark: '' },
     inviteError: '',
     busy: false
   },
@@ -113,6 +113,7 @@ Page({
             id: i.id,
             inviteeLabel: (i.inviteeType === 'phone' ? '手机号 ' : '用户名 ') + i.inviteeValue,
             presetRoleName: i.presetRoleName || i.presetRoleCode || '',
+            remark: i.remark || '',
             statusText: s.text,
             pillClass: s.pillClass,
             expireText: fmt.formatTime(i.expireAt),
@@ -300,7 +301,7 @@ Page({
     this.setData({
       showInvite: true,
       inviteError: '',
-      inviteForm: { inviteeType: 'phone', inviteeValue: '', ttlHours: '168' }
+      inviteForm: { inviteeType: 'phone', inviteeValue: '', ttlHours: '168', remark: '' }
     })
   },
 
@@ -316,6 +317,10 @@ Page({
 
   onInviteValue(e) {
     this.setData({ 'inviteForm.inviteeValue': e.detail.value, inviteError: '' })
+  },
+
+  onInviteRemark(e) {
+    this.setData({ 'inviteForm.remark': e.detail.value, inviteError: '' })
   },
 
   onPresetRoleChange(e) {
@@ -347,11 +352,17 @@ Page({
       this.setData({ inviteError: '请选择预设角色' })
       return
     }
+    const remark = (form.remark || '').trim()
+    if (remark.length > 20) {
+      this.setData({ inviteError: '成员备注不能超过 20 字' })
+      return
+    }
     const body = {
       inviteeType: form.inviteeType,
       inviteeValue: form.inviteeType === 'username' ? value.toLowerCase() : value,
       presetRoleCode
     }
+    if (remark) body.remark = remark
     const ttlTxt = (form.ttlHours || '').trim()
     if (ttlTxt !== '') {
       const ttl = parseInt(ttlTxt, 10)

@@ -120,6 +120,13 @@
   color: #8a8f99;
 }
 
+.invite-remark {
+  display: block;
+  margin-top: 4rpx;
+  font-size: 23rpx;
+  color: #555c66;
+}
+
 .soft-tip {
   font-size: 23rpx;
   color: #8a8f99;
