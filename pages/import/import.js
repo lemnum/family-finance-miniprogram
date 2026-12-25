@@ -106,7 +106,9 @@ Page({
         matchKey: r.matchKey,
         targetText: r.ruleType === 'owner'
           ? (r.targetId ? (r.targetName || '未知成员') : '公共')
-          : (r.targetName || '目标已失效')
+          : (r.targetName || '目标已失效'),
+        scope: r.scope === 'private' ? 'private' : 'shared',
+        scopeLabel: r.scope === 'private' ? '仅自己' : '共享'
       }))
       this.setData({ rules, rulesLoading: false })
     }).catch(() => {

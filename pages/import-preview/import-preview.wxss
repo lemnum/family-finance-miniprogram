@@ -463,6 +463,20 @@
   color: #555c66;
 }
 
+.map-scope {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  margin-top: 10rpx;
+}
+
+.map-scope-tip {
+  flex: 1;
+  font-size: 21rpx;
+  color: #98a1ad;
+  line-height: 1.4;
+}
+
 /* 批量抽屉 */
 .batch-block {
   padding: 16rpx 0;

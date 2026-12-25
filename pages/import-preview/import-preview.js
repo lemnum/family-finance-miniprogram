@@ -98,18 +98,18 @@ Page({
     this.selected = new Set()
     this.rowsLimit = PAGE_SIZE
 
-    // 支付方式映射：[key] = { accountId, remember }
+    // 支付方式映射：[key] = { accountId, remember, scope }（scope: 'shared' 账本共享 / 'private' 仅自己）
     this.mapping = {}
     this.pmOrder = []
     ;(draft.payload.payMethods || []).forEach((pm) => {
       const key = pm.key || ''
-      this.mapping[key] = { accountId: pm.accountId || '', remember: false }
+      this.mapping[key] = { accountId: pm.accountId || '', remember: false, scope: 'shared' }
       this.pmOrder.push(key)
     })
     this.items.forEach((it) => {
       const key = it.payMethod || ''
       if (!this.mapping[key]) {
-        this.mapping[key] = { accountId: '', remember: false }
+        this.mapping[key] = { accountId: '', remember: false, scope: 'shared' }
         this.pmOrder.push(key)
       }
     })
@@ -189,7 +189,7 @@ Page({
       counts[key] = (counts[key] || 0) + 1
     })
     const payMethodsView = this.pmOrder.map((key) => {
-      const m = this.mapping[key] || { accountId: '', remember: false }
+      const m = this.mapping[key] || { accountId: '', remember: false, scope: 'shared' }
       const idx = imp.indexOfId(this.mappingOpts, m.accountId)
       return {
         key,
@@ -197,7 +197,8 @@ Page({
         count: counts[key] || 0,
         accountIndex: idx,
         accountLabel: (this.mappingOpts[idx] && this.mappingOpts[idx].label) || '不映射',
-        remember: !!m.remember
+        remember: !!m.remember,
+        privateOnly: m.scope === 'private'
       }
     })
 
@@ -464,7 +465,7 @@ Page({
     const idx = Number(e.detail.value)
     const opt = this.mappingOpts[idx]
     if (!opt) return
-    const m = this.mapping[key] || { accountId: '', remember: false }
+    const m = this.mapping[key] || { accountId: '', remember: false, scope: 'shared' }
     const prev = m.accountId || ''
     m.accountId = opt.id || ''
     this.mapping[key] = m
@@ -475,8 +476,17 @@ Page({
   onMapRemember(e) {
     const key = e.currentTarget.dataset.key || ''
     const checked = !!e.detail.value
-    if (!this.mapping[key]) this.mapping[key] = { accountId: '', remember: false }
+    if (!this.mapping[key]) this.mapping[key] = { accountId: '', remember: false, scope: 'shared' }
     this.mapping[key].remember = checked
+    this.refresh()
+  },
+
+  // 记住的规则是「仅自己」还是「账本共享」
+  onMapPrivate(e) {
+    const key = e.currentTarget.dataset.key || ''
+    const checked = !!e.detail.value
+    if (!this.mapping[key]) this.mapping[key] = { accountId: '', remember: false, scope: 'shared' }
+    this.mapping[key].scope = checked ? 'private' : 'shared'
     this.refresh()
   },
 

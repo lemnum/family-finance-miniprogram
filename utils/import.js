@@ -431,7 +431,8 @@ function batchSetAccount(items, keys, field, ref, targets, today) {
 
 // ------------------------------------------------------------------ 入账载荷 / 记忆规则
 
-// mapping: { [payMethodKey]: { accountId, prevAccountId?, remember } } → remember[]（仅非空 key 且勾选记住）
+// mapping: { [payMethodKey]: { accountId, prevAccountId?, remember, scope? } } → remember[]
+// 仅非空 key 且勾选记住；scope='private' 仅保存人自己可见可用，其余为账本共享（shared）
 function buildRemember(mapping, entryLedgerId) {
   const out = []
   Object.keys(mapping || {}).forEach((key) => {
@@ -442,7 +443,8 @@ function buildRemember(mapping, entryLedgerId) {
       ruleType: 'account',
       matchField: 'pay_method',
       matchKey: key,
-      targetId: m.accountId
+      targetId: m.accountId,
+      scope: m.scope === 'private' ? 'private' : 'shared'
     })
   })
   return out

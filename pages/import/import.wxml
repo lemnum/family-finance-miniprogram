@@ -85,7 +85,7 @@
       <view class="rule-head">
         <view>
           <view class="section-title">已记住的映射规则</view>
-          <view class="rule-sub">下次导入同一支付方式 / 关键词时自动套用</view>
+          <view class="rule-sub">下次导入同一支付方式 / 关键词时自动套用；标「仅自己」的只有你能看到和命中</view>
         </view>
         <text class="link-text rule-refresh" bindtap="onRefreshRules">刷新</text>
       </view>
@@ -100,6 +100,7 @@
             <text class="rule-arrow">→</text>
             <text class="rule-target">{{item.targetText}}</text>
           </view>
+          <text class="rule-scope {{item.scope === 'private' ? 'private' : ''}}">{{item.scopeLabel}}</text>
           <text class="rule-del" data-id="{{item.id}}" data-key="{{item.matchKey}}" bindtap="onDeleteRule">删除</text>
         </view>
       </view>

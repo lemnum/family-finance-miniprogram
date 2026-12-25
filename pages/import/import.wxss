@@ -180,6 +180,20 @@
   color: #3366ff;
 }
 
+.rule-scope {
+  flex: none;
+  padding: 2rpx 12rpx;
+  border-radius: 999rpx;
+  background: #eef4ff;
+  color: #3366ff;
+  font-size: 20rpx;
+}
+
+.rule-scope.private {
+  background: #fff4e5;
+  color: #b25e00;
+}
+
 .rule-del {
   flex: none;
   font-size: 24rpx;

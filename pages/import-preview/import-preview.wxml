@@ -131,7 +131,7 @@
 
   <!-- 支付方式映射 -->
   <sheet show="{{showMapping}}" title="支付方式 → 账户" bind:close="closeMapping">
-    <view class="form-hint">把账单里的支付方式对应到本账本的账户，修改会立即套用到尚未手动改过的支出 / 收入 / 转账行。勾选「记住」后，下次导入自动套用。</view>
+    <view class="form-hint">把账单里的支付方式对应到本账本的账户，修改会立即套用到尚未手动改过的支出 / 收入 / 转账行。勾选「记住」后，下次导入自动套用；打开「仅自己」则只保存在你的私有规则里，不共享给账本其他成员。</view>
     <view wx:if="{{payMethodsView.length === 0}}" class="list-empty">账单里没有识别到支付方式</view>
     <view class="map-row" wx:for="{{payMethodsView}}" wx:key="key">
       <view class="map-head">
@@ -146,6 +146,13 @@
           <switch checked="{{item.remember}}" data-key="{{item.key}}" bindchange="onMapRemember" />
           <text class="map-remember-text">记住</text>
         </view>
+      </view>
+      <view class="map-scope" wx:if="{{item.remember}}">
+        <view class="map-remember">
+          <switch checked="{{item.privateOnly}}" data-key="{{item.key}}" bindchange="onMapPrivate" />
+          <text class="map-remember-text">仅自己</text>
+        </view>
+        <text class="map-scope-tip">{{item.privateOnly ? '只保存在你的私有规则里，其他成员看不到也不会命中' : '保存为账本共享规则，账本所有成员都会命中'}}</text>
       </view>
     </view>
     <view class="sheet-actions">

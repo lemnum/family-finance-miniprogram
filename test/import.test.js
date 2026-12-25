@@ -249,10 +249,12 @@ test('buildRemember / buildCommitPayload：未 included 的行以 skip 提交', 
   const remember = imp.buildRemember({
     '招商银行(1234)': { accountId: 'acc_bank', remember: true },
     '零钱': { accountId: 'acc_cash', remember: false },
+    '零钱通': { accountId: 'acc_cash', remember: true, scope: 'private' },
     '': { accountId: 'acc_cash', remember: true }
   }, 'LA')
   assert.deepEqual(remember, [
-    { ledgerId: 'LA', ruleType: 'account', matchField: 'pay_method', matchKey: '招商银行(1234)', targetId: 'acc_bank' }
+    { ledgerId: 'LA', ruleType: 'account', matchField: 'pay_method', matchKey: '招商银行(1234)', targetId: 'acc_bank', scope: 'shared' },
+    { ledgerId: 'LA', ruleType: 'account', matchField: 'pay_method', matchKey: '零钱通', targetId: 'acc_cash', scope: 'private' }
   ])
   const body = imp.buildCommitPayload('wechat', 'bill.csv', items, remember)
   assert.equal(body.source, 'wechat')
@@ -263,7 +265,8 @@ test('buildRemember / buildCommitPayload：未 included 的行以 skip 提交', 
   assert.equal(body.items[1].action, 'skip')
   assert.equal(body.items[2].action, 'refund')
   assert.equal(body.items[2].refundOfKey, 'no:1:o')
-  assert.equal(body.remember.length, 1)
+  assert.equal(body.remember.length, 2)
+  assert.deepEqual(body.remember.map((r) => r.scope), ['shared', 'private'])
   const noRemember = imp.buildCommitPayload('alipay', null, items, [])
   assert.equal(noRemember.remember, undefined)
   assert.equal(noRemember.fileName, null)
