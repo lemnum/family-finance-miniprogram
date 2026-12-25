@@ -1,0 +1,110 @@
+<view class="page import-page">
+  <view wx:if="{{state === 'loading'}}" class="state-box">
+    <text class="state-title">正在加载</text>
+  </view>
+
+  <view wx:elif="{{state === 'noLogin'}}" class="state-box">
+    <text class="state-title">还没有登录</text>
+    <text class="state-sub">登录后才能导入账单</text>
+    <view class="state-button" bindtap="onOpenLogin">去登录</view>
+  </view>
+
+  <view wx:elif="{{state === 'error'}}" class="state-box">
+    <text class="state-title">{{errorText}}</text>
+    <view class="state-button" bindtap="onRetry">重试</view>
+  </view>
+
+  <block wx:else>
+    <!-- 无权限 / 归档提示 -->
+    <view wx:if="{{archived}}" class="banner">账本「{{ledgerName}}」已归档，只读状态不能导入流水。</view>
+    <view wx:elif="{{!canWrite}}" class="banner">你在账本「{{ledgerName}}」没有记账权限（record.write），无法导入账单。</view>
+
+    <!-- 1. 来源与导出说明 -->
+    <view class="soft-card">
+      <view class="section-title">1. 选择账单来源</view>
+      <view class="seg" style="margin-top: 18rpx;">
+        <view
+          wx:for="{{sources}}"
+          wx:key="value"
+          class="seg-item {{source === item.value ? 'active' : ''}}"
+          data-value="{{item.value}}"
+          bindtap="onPickSource"
+        >{{item.label}}</view>
+      </view>
+      <view class="steps">
+        <view class="step-row" wx:for="{{steps}}" wx:key="*this">
+          <text class="step-no">{{index + 1}}</text>
+          <text class="step-text">{{item}}</text>
+        </view>
+      </view>
+      <view class="form-hint" style="margin-bottom: 0;">支持 CSV、XLSX 与加密 ZIP（微信 / 支付宝导出的压缩包直接上传即可）；单文件不超过 10MB、单次最多 5000 行，请按月导出。</view>
+    </view>
+
+    <!-- 2. 选择文件 -->
+    <view class="soft-card">
+      <view class="section-title">2. 选择账单文件</view>
+
+      <view wx:if="{{!file}}" class="file-empty" bindtap="onChooseFile">
+        <text class="file-empty-icon">＋</text>
+        <text class="file-empty-text">从聊天记录选择文件</text>
+        <text class="file-empty-sub">把邮箱 / 微信里的账单附件转发到「文件传输助手」再选择</text>
+      </view>
+
+      <view wx:else class="file-card">
+        <view class="file-main">
+          <text class="file-name">{{file.name}}</text>
+          <text class="file-meta">{{file.sizeText}}{{file.isZip ? ' · 加密压缩包' : ''}}</text>
+        </view>
+        <text class="file-change" bindtap="onChooseFile">更换</text>
+        <text class="file-clear" bindtap="onClearFile">移除</text>
+      </view>
+
+      <view wx:if="{{zipEncrypted}}" class="form-field" style="margin-top: 20rpx;">
+        <view class="form-label">解压密码</view>
+        <input
+          class="form-input"
+          password
+          placeholder="微信 / 支付宝消息里的 6 位解压密码"
+          maxlength="32"
+          value="{{password}}"
+          bindinput="onPasswordInput"
+        />
+      </view>
+
+      <view wx:if="{{error}}" class="error">{{error}}</view>
+
+      <view
+        class="btn {{(parsing || archived || !canWrite) ? 'disabled' : ''}}"
+        bindtap="onParse"
+      >{{parsing ? '正在解析…' : '解析并预览'}}</view>
+      <view class="form-hint" style="margin: 12rpx 0 0; text-align: center;">解析只读取文件并给出建议，不会直接记账；下一步可以筛选、批量修改后再确认入账。</view>
+    </view>
+
+    <!-- 3. 映射记忆规则 -->
+    <view class="soft-card">
+      <view class="rule-head">
+        <view>
+          <view class="section-title">已记住的映射规则</view>
+          <view class="rule-sub">下次导入同一支付方式 / 关键词时自动套用</view>
+        </view>
+        <text class="link-text rule-refresh" bindtap="onRefreshRules">刷新</text>
+      </view>
+
+      <view wx:if="{{rulesLoading}}" class="list-empty">加载中…</view>
+      <view wx:elif="{{rules.length === 0}}" class="list-empty">暂无规则：在预览页把支付方式映射到账户并勾选「记住」，下次会自动套用</view>
+      <view wx:else>
+        <view class="rule-row" wx:for="{{rules}}" wx:key="id">
+          <view class="rule-main">
+            <text class="rule-type">{{item.ruleTypeLabel}}</text>
+            <text class="rule-key">{{item.matchKey}}</text>
+            <text class="rule-arrow">→</text>
+            <text class="rule-target">{{item.targetText}}</text>
+          </view>
+          <text class="rule-del" data-id="{{item.id}}" data-key="{{item.matchKey}}" bindtap="onDeleteRule">删除</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="footer-note" bindtap="onOpenRecords">导入完成后可在「流水」中查看与修改 · 去流水页 ›</view>
+  </block>
+</view>

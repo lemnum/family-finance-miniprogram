@@ -1,6 +1,6 @@
 # 小程序接入说明（V1）
 
-> 服务端接口契约的唯一来源：`family-finance` 仓库 `docs/api/`（总则 `README.md` + 分域 `auth.md` / `admin.md` / `ledger.md` / `master.md` / `records.md` / `plan-budget.md` / `stats.md`）。
+> 服务端接口契约的唯一来源：`family-finance` 仓库 `docs/api/`（总则 `README.md` + 分域 `auth.md` / `admin.md` / `ledger.md` / `master.md` / `records.md` / `plan-budget.md` / `stats.md` / `import.md`）。
 > 本文件只写小程序端的接入约定，不复制契约字段。
 > **阶段说明**：V1 前端只有本小程序仓库；Kuikly 客户端本期不实现，后续按同一契约迁移。
 
@@ -66,5 +66,7 @@
 | 成员权限 `pages/members/members` | `GET /members`、`PATCH/DELETE /members/{id}`、`GET /roles`、`PUT /roles/{roleCode}/permissions/{permCode}`、`GET/POST /invites`、`POST /invites/{id}/revoke` |
 | 我的 `pages/me/me` | `GET/PATCH /me`、`PUT /me/password`、`PUT /me/prefs`、`GET /ledgers`、`PATCH /ledgers/{id}`、`POST /ledgers/{id}/archive`、`GET /me/ledger-invites`、`POST /me/ledger-invites/{id}/accept` |
 | 平台管理端 `pages/admin/admin` | `GET /admin/users`、`GET /admin/users/{id}`（详情）、`PATCH /admin/users/{id}/status`、`PUT /admin/users/{id}/roles`、`PUT /admin/users/{id}/capabilities`、`GET/PUT /admin/config`、`GET/POST /admin/registration-invites`、`POST .../revoke`、`GET /admin/admin-logs`、`GET /admin/ledger-role-templates`、`PUT .../permissions/...` |
+|账单导入 `pages/import/import` | `POST /imports/preview`（multipart：file + source + password）、`GET /import-rules`、`DELETE /import-rules/{ruleId}`；辅助：`GET /ledgers/{id}`（权限） |
+|账单预览与入账 `pages/import-preview/import-preview` | 本地草稿编辑（筛选、批量改归属 / 账本 / 类别 / 账户、单行编辑）、`POST /imports`（整批一个事务：`items` + `remember`） |
 
-> `utils/api.js` 中 94 个方法均有页面调用（94/94）；页面写按钮按 `GET /ledgers/{id}` 返回的 `permissions` 与 `isOwner` 渲染，后端仍会复核。
+> `utils/api.js` 封装后端 103 个接口（含账单导入 5 个，其中预览走 `wx.uploadFile` 的 multipart）；页面写按钮按 `GET /ledgers/{id}` 返回的 `permissions` 与 `isOwner` 渲染，后端仍会复核。

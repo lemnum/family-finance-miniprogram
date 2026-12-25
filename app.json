@@ -18,6 +18,8 @@
     "pages/budgets/budgets",
     "pages/categories/categories",
     "pages/audit/audit",
+    "pages/import/import",
+    "pages/import-preview/import-preview",
     "pages/members/members",
     "pages/admin/admin",
     "pages/admin-users/admin-users",

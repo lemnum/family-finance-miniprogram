@@ -179,8 +179,8 @@ test('post/put/patch/del 方法与默认请求体', async () => {
   assert.deepEqual(requests[3].data, {})
 })
 
-test('api.js 暴露与后端文档一致的 98 个接口', () => {
-  assert.equal(Object.keys(api).length, 98)
+test('api.js 暴露与后端文档一致的 103 个接口', () => {
+  assert.equal(Object.keys(api).length, 103)
 })
 
 test('api.js 方法与请求封装约定', async () => {

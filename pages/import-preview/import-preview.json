@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "导入预览",
+  "usingComponents": {
+    "sheet": "/components/sheet/sheet",
+    "empty-state": "/components/empty-state/empty-state"
+  }
+}

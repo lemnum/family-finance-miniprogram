@@ -103,6 +103,12 @@
         <text class="row-value">操作记录 · 账链</text>
         <text class="chev">›</text>
       </view>
+      <view class="divider"></view>
+      <view class="group-row" bindtap="onOpenImport">
+        <text class="row-label">账单导入</text>
+        <text class="row-value">微信 / 支付宝账单</text>
+        <text class="chev">›</text>
+      </view>
     </view>
 
     <!-- 互动与设置 -->

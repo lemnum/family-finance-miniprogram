@@ -1,4 +1,4 @@
-// 接口调用集合：路径与 family-finance/docs/api/ 保持一致（共 98 个接口）
+// 接口调用集合：路径与 family-finance/docs/api/ 保持一致（共 103 个接口）
 const http = require('./request')
 
 const L = (ledgerId) => '/api/ledgers/' + ledgerId
@@ -108,6 +108,18 @@ module.exports = {
   budgetVsActual: (ledgerId, params) => http.get(L(ledgerId) + '/stats/budget-vs-actual', params),
   events: (ledgerId, params) => http.get(L(ledgerId) + '/events', params),
   verifyChain: (ledgerId, fromSeq) => http.post(L(ledgerId) + '/audit/verify', { fromSeq }),
+
+  // ---------- import（6） ----------
+  importPreview: (ledgerId, opts) => {
+    const formData = { source: opts.source }
+    const zipCode = opts.password
+    if (zipCode) formData['password'] = zipCode
+    return http.upload(L(ledgerId) + '/imports/preview', opts.filePath, formData)
+  },
+  commitImport: (ledgerId, data) => http.post(L(ledgerId) + '/imports', data),
+  importRules: (ledgerId) => http.get(L(ledgerId) + '/import-rules'),
+  saveImportRule: (ledgerId, data) => http.post(L(ledgerId) + '/import-rules', data),
+  deleteImportRule: (ledgerId, ruleId) => http.del(L(ledgerId) + '/import-rules/' + ruleId),
 
   // ---------- admin（14） ----------
   adminOverview: () => http.get('/api/admin/overview'),

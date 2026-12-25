@@ -158,6 +158,10 @@ Page({
     wx.navigateTo({ url: '/pages/audit/audit' })
   },
 
+  onOpenImport() {
+    wx.navigateTo({ url: '/pages/import/import' })
+  },
+
   // ------------------------------------------------------------------ 互动 / 设置
 
   onOpenInvites() {

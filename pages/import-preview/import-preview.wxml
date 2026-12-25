@@ -1,0 +1,395 @@
+<view class="page preview-page {{ready ? 'has-bar' : ''}}">
+  <view wx:if="{{!ready}}" class="state-box">
+    <text class="state-title">{{errorText}}</text>
+    <view class="state-button" bindtap="onBack">返回</view>
+  </view>
+
+  <block wx:else>
+    <!-- 概览 -->
+    <view class="soft-card head-card">
+      <view class="head-top">
+        <text class="head-file">{{fileName}}</text>
+        <text class="head-sub">{{sourceLabel}} · 导入到「{{ledgerName}}」· {{today}}</text>
+      </view>
+      <view class="stat-grid">
+        <view class="stat-item {{filters.scope === 'all' ? 'on' : ''}}" data-scope="all" bindtap="onScopeTap">
+          <text class="stat-num">{{stats.total}}</text>
+          <text class="stat-label">总行数</text>
+        </view>
+        <view class="stat-item {{filters.scope === 'included' ? 'on' : ''}}" data-scope="included" bindtap="onScopeTap">
+          <text class="stat-num ok">{{stats.included}}</text>
+          <text class="stat-label">可入账</text>
+        </view>
+        <view class="stat-item {{filters.scope === 'blocked' ? 'on' : ''}}" data-scope="blocked" bindtap="onScopeTap">
+          <text class="stat-num warn">{{stats.blocked}}</text>
+          <text class="stat-label">有问题</text>
+        </view>
+        <view class="stat-item {{filters.scope === 'duplicate' ? 'on' : ''}}" data-scope="duplicate" bindtap="onScopeTap">
+          <text class="stat-num muted">{{stats.duplicate}}</text>
+          <text class="stat-label">已入账/重复</text>
+        </view>
+      </view>
+      <view class="stat-sum">可入账金额：{{stats.text.includedSummary}}</view>
+      <view class="stat-sum muted">{{stats.text.restSummary}}</view>
+    </view>
+
+    <!-- 工具行 -->
+    <view class="tool-row">
+      <view class="tb-btn" bindtap="openMapping">支付方式映射 {{payMethodsView.length}}</view>
+      <view class="tb-btn {{activeChips.length > 0 ? 'on' : ''}}" bindtap="openFilter">筛选{{activeChips.length > 0 ? ' ' + activeChips.length : ''}}</view>
+      <view class="tb-btn {{searchOpen ? 'on' : ''}}" bindtap="onToggleSearch">搜索</view>
+    </view>
+
+    <!-- 搜索 -->
+    <view class="search-bar" wx:if="{{searchOpen}}">
+      <input class="search-input" placeholder="搜索交易对方 / 商品 / 支付方式 / 单号" maxlength="40" value="{{keywordDraft}}" confirm-type="search" bindinput="onSearchInput" bindconfirm="onApplySearch" />
+      <text class="search-btn" bindtap="onApplySearch">搜索</text>
+      <text class="search-cancel" bindtap="onCancelSearch">取消</text>
+    </view>
+
+    <!-- 状态筛选 -->
+    <scroll-view scroll-x class="scope-scroll" enable-flex>
+      <view class="chip-line scope-line">
+        <view
+          wx:for="{{scopes}}"
+          wx:key="value"
+          class="filter-chip {{filters.scope === item.value ? 'active' : ''}}"
+          data-scope="{{item.value}}"
+          bindtap="onScopeTap"
+        >{{item.label}}</view>
+      </view>
+    </scroll-view>
+
+    <!-- 已选筛选 -->
+    <view class="chip-line active-chips" wx:if="{{activeChips.length > 0}}">
+      <view class="filter-chip on" wx:for="{{activeChips}}" wx:key="key" data-key="{{item.key}}" bindtap="onRemoveChip">{{item.label}} ✕</view>
+      <view class="filter-chip clear-chip" bindtap="onClearFilters">清空筛选</view>
+    </view>
+
+    <!-- 全选 / 已选 -->
+    <view class="select-row">
+      <view class="select-all" bindtap="onSelectAllFiltered">
+        <view class="row-check {{allFilteredSelected ? 'on' : ''}}">{{allFilteredSelected ? '✓' : ''}}</view>
+        <text class="select-text">{{allFilteredSelected ? '取消全选当前筛选' : '全选当前筛选'}}（{{filteredTotal}} 行）</text>
+      </view>
+      <text wx:if="{{selectedCount > 0}}" class="select-clear" bindtap="onClearSelection">已选 {{selectedCount}} · 清除</text>
+    </view>
+
+    <!-- 行列表 -->
+    <view wx:if="{{rows.length === 0}}" class="soft-card empty-card">
+      <empty-state title="没有符合条件的行" sub="换个筛选条件，或清空筛选查看全部" actionText="清空筛选" bind:action="onClearFilters" />
+    </view>
+
+    <view wx:else class="row-list">
+      <view class="imp-row {{item.stateClass}}" wx:for="{{rows}}" wx:key="key">
+        <view class="row-check {{item.selected ? 'on' : ''}}" data-key="{{item.key}}" catchtap="onToggleSelect">{{item.selected ? '✓' : ''}}</view>
+        <view class="row-main" data-key="{{item.key}}" bindtap="onOpenEdit">
+          <view class="row-line1">
+            <text class="row-title">{{item.title}}</text>
+            <text class="row-amount num {{item.amountSign === '-' ? 'out' : (item.amountSign === '+' ? 'in' : '')}}">{{item.amountText}}</text>
+          </view>
+          <view class="row-line2">
+            <text class="row-date">{{item.dateText}}</text>
+            <text class="row-sub">{{item.sub}}</text>
+            <text class="pill {{item.actionClass === 'muted' ? 'gray' : (item.actionClass === 'out' ? 'danger' : (item.actionClass === 'in' ? 'ok' : 'warn'))}}">{{item.actionLabel}}</text>
+          </view>
+          <view class="row-line3" wx:if="{{item.action !== 'skip'}}">
+            <text class="row-chip">{{item.categoryText}}</text>
+            <text class="row-chip">{{item.accountText}}</text>
+          </view>
+          <view class="row-line3">
+            <text class="row-chip">归属 {{item.ownerText}}</text>
+            <text wx:if="{{item.showLedger}}" class="row-chip ledger">转入账本：{{item.ledgerName}}</text>
+          </view>
+          <view class="row-tags" wx:if="{{item.issueLabels.length > 0}}">
+            <text class="issue-tag" wx:for="{{item.issueLabels}}" wx:for-item="iss" wx:key="*this">{{iss}}</text>
+          </view>
+          <view class="row-tags" wx:if="{{item.flagLabels.length > 0}}">
+            <text class="flag-tag" wx:for="{{item.flagLabels}}" wx:for-item="fl" wx:key="*this">{{fl}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view wx:if="{{rows.length > 0}}" class="list-footer" bindtap="onLoadMoreRows">
+      <text wx:if="{{hasMore}}">已显示 {{displayedCount}} / {{filteredTotal}} 行，点击加载更多</text>
+      <text wx:else>已显示全部 {{filteredTotal}} 行</text>
+    </view>
+  </block>
+
+  <!-- 底部操作栏 -->
+  <view class="bottom-bar" wx:if="{{ready}}">
+    <view class="bar-info">
+      <text class="bar-count">已选 {{selectedCount}} / 共 {{stats.total}} 行</text>
+      <text class="bar-sub">将入账 {{stats.included}} 笔</text>
+    </view>
+    <view class="bar-actions">
+      <view wx:if="{{selectedCount > 0 && !committed}}" class="action-pill primary" bindtap="onOpenBatch">批量操作</view>
+      <view class="btn commit-btn {{(committing || committed || stats.included === 0) ? 'disabled' : ''}}" bindtap="onCommit">{{committed ? '已入账' : (committing ? '入账中…' : '入账 ' + stats.included + ' 笔')}}</view>
+    </view>
+  </view>
+
+  <!-- 支付方式映射 -->
+  <sheet show="{{showMapping}}" title="支付方式 → 账户" bind:close="closeMapping">
+    <view class="form-hint">把账单里的支付方式对应到本账本的账户，修改会立即套用到尚未手动改过的支出 / 收入 / 转账行。勾选「记住」后，下次导入自动套用。</view>
+    <view wx:if="{{payMethodsView.length === 0}}" class="list-empty">账单里没有识别到支付方式</view>
+    <view class="map-row" wx:for="{{payMethodsView}}" wx:key="key">
+      <view class="map-head">
+        <text class="map-name">{{item.label}}</text>
+        <text class="map-count">{{item.count}} 笔</text>
+      </view>
+      <view class="map-ctrl">
+        <picker mode="selector" range="{{mappingLabels}}" value="{{item.accountIndex}}" data-key="{{item.key}}" bindchange="onMapAccount">
+          <view class="form-picker map-picker">{{item.accountLabel}}</view>
+        </picker>
+        <view class="map-remember">
+          <switch checked="{{item.remember}}" data-key="{{item.key}}" bindchange="onMapRemember" />
+          <text class="map-remember-text">记住</text>
+        </view>
+      </view>
+    </view>
+    <view class="sheet-actions">
+      <view class="btn" bindtap="closeMapping">完成</view>
+    </view>
+  </sheet>
+
+  <!-- 筛选抽屉 -->
+  <sheet show="{{showFilter}}" title="筛选账单行" bind:close="closeFilter">
+    <block wx:if="{{d}}">
+      <view class="form-field">
+        <view class="form-label">支付方式</view>
+        <picker mode="selector" range="{{filterPayLabels}}" value="{{d.payIndex}}" bindchange="onDPay">
+          <view class="form-picker">{{filterPayLabels[d.payIndex]}}</view>
+        </picker>
+      </view>
+      <view class="form-field">
+        <view class="form-label">目标账本</view>
+        <picker mode="selector" range="{{filterLedgerLabels}}" value="{{d.ledgerIndex}}" bindchange="onDLedger">
+          <view class="form-picker">{{filterLedgerLabels[d.ledgerIndex]}}</view>
+        </picker>
+      </view>
+      <view class="form-field">
+        <view class="form-label">归属人</view>
+        <picker mode="selector" range="{{filterOwnerLabels}}" value="{{d.ownerIndex}}" bindchange="onDOwner">
+          <view class="form-picker">{{filterOwnerLabels[d.ownerIndex]}}</view>
+        </picker>
+      </view>
+      <view class="form-field">
+        <view class="form-label">入账类型</view>
+        <picker mode="selector" range="{{filterActionLabels}}" value="{{d.actionIndex}}" bindchange="onDAction">
+          <view class="form-picker">{{filterActionLabels[d.actionIndex]}}</view>
+        </picker>
+      </view>
+      <view class="form-field">
+        <view class="form-label">待解决问题</view>
+        <picker mode="selector" range="{{filterIssueLabels}}" value="{{d.issueIndex}}" bindchange="onDIssue">
+          <view class="form-picker">{{filterIssueLabels[d.issueIndex]}}</view>
+        </picker>
+      </view>
+      <view class="form-field">
+        <view class="form-label">备注 / 商品关键词</view>
+        <input class="form-input" placeholder="匹配交易对方 / 商品 / 支付方式 / 单号" maxlength="40" value="{{d.keyword}}" bindinput="onDKeyword" />
+      </view>
+      <view class="sheet-actions">
+        <view class="btn ghost" bindtap="resetDraft">重置</view>
+        <view class="btn" bindtap="applyFilter">应用筛选</view>
+      </view>
+    </block>
+  </sheet>
+
+  <!-- 批量操作 -->
+  <sheet show="{{showBatch}}" title="批量操作（已选 {{selectedCount}} 行）" bind:close="closeBatch">
+    <block wx:if="{{batch}}">
+      <view class="form-hint">修改立即应用到所有选中行；类别 / 账户选项取自第一行所在账本「{{batch.refLedgerName}}」，其他账本按同名自动映射，匹配不到会标为缺项。</view>
+
+      <view class="batch-block">
+        <view class="form-label">入账状态</view>
+        <view class="inline-actions">
+          <view class="action-pill primary" bindtap="onBatchInclude">设为入账</view>
+          <view class="action-pill" bindtap="onBatchSkip">设为跳过</view>
+        </view>
+        <view class="form-hint" style="margin-bottom: 0;">已入账（重复）的行不能恢复；仍缺账户 / 类别的行即使恢复也不会入账。</view>
+      </view>
+
+      <view class="batch-block">
+        <view class="form-label">归属人</view>
+        <view class="batch-line">
+          <picker class="batch-picker" mode="selector" range="{{batch.ownerLabels}}" value="{{batch.ownerIndex}}" data-field="ownerIndex" bindchange="onBatchPick">
+            <view class="form-picker">{{batch.ownerLabels[batch.ownerIndex]}}</view>
+          </picker>
+          <view class="btn sm" bindtap="onBatchOwner">应用</view>
+        </view>
+      </view>
+
+      <view class="batch-block">
+        <view class="form-label">目标账本（同名重映射类别 / 账户）</view>
+        <view class="batch-line">
+          <picker class="batch-picker" mode="selector" range="{{batch.ledgerLabels}}" value="{{batch.ledgerIndex}}" data-field="ledgerIndex" bindchange="onBatchPick">
+            <view class="form-picker">{{batch.ledgerLabels[batch.ledgerIndex]}}</view>
+          </picker>
+          <view class="btn sm" bindtap="onBatchLedger">应用</view>
+        </view>
+      </view>
+
+      <view class="batch-block">
+        <view class="form-label">类别（仅支出 / 收入行生效）</view>
+        <view class="batch-line">
+          <picker class="batch-picker" mode="selector" range="{{batch.categoryLabels}}" value="{{batch.categoryIndex}}" data-field="categoryIndex" bindchange="onBatchPick">
+            <view class="form-picker">{{batch.categoryLabels[batch.categoryIndex]}}</view>
+          </picker>
+          <view class="btn sm" bindtap="onBatchCategory">应用</view>
+        </view>
+      </view>
+
+      <view class="batch-block">
+        <view class="form-label">付款账户（支出的转出 / 转账的转出）</view>
+        <view class="batch-line">
+          <picker class="batch-picker" mode="selector" range="{{batch.accountLabels}}" value="{{batch.accountIndex}}" data-field="accountIndex" bindchange="onBatchPick">
+            <view class="form-picker">{{batch.accountLabels[batch.accountIndex]}}</view>
+          </picker>
+          <view class="btn sm" bindtap="onBatchFrom">应用</view>
+        </view>
+      </view>
+
+      <view class="batch-block">
+        <view class="form-label">收款账户（收入的转入 / 转账的转入 / 退款入账）</view>
+        <view class="batch-line">
+          <picker class="batch-picker" mode="selector" range="{{batch.accountLabels}}" value="{{batch.accountIndex}}" data-field="accountIndex" bindchange="onBatchPick">
+            <view class="form-picker">{{batch.accountLabels[batch.accountIndex]}}</view>
+          </picker>
+          <view class="btn sm" bindtap="onBatchTo">应用</view>
+        </view>
+      </view>
+
+      <view class="sheet-actions">
+        <view class="btn ghost" bindtap="closeBatch">关闭</view>
+      </view>
+    </block>
+  </sheet>
+
+  <!-- 单行编辑 -->
+  <sheet show="{{showEdit}}" title="编辑账单行" bind:close="closeEdit">
+    <block wx:if="{{edit}}">
+      <view class="edit-head">
+        <text class="edit-title">{{edit.title}}</text>
+        <text class="edit-sub">{{edit.sub}}</text>
+        <text class="edit-meta">支付方式：{{edit.payMethod}}{{edit.goods ? ' · ' + edit.goods : ''}}{{edit.status ? ' · ' + edit.status : ''}}</text>
+      </view>
+
+      <view wx:if="{{edit.hints.text}}" class="banner {{edit.hints.included ? 'info' : ''}}" style="margin-top: 16rpx;">{{edit.hints.text}}</view>
+      <view class="row-tags" wx:if="{{edit.hints.issues.length > 0}}" style="margin-bottom: 16rpx;">
+        <text class="issue-tag" wx:for="{{edit.hints.issues}}" wx:for-item="iss" wx:key="*this">{{iss}}</text>
+      </view>
+      <view class="row-tags" wx:if="{{edit.hints.flags.length > 0}}" style="margin-bottom: 16rpx;">
+        <text class="flag-tag" wx:for="{{edit.hints.flags}}" wx:for-item="fl" wx:key="*this">{{fl}}</text>
+      </view>
+
+      <view class="form-field">
+        <view class="form-label">入账类型</view>
+        <picker mode="selector" range="{{edit.actionLabels}}" value="{{edit.actionIndex}}" bindchange="onEditAction">
+          <view class="form-picker">{{edit.actionLabels[edit.actionIndex]}}</view>
+        </picker>
+      </view>
+
+      <view class="form-field">
+        <view class="form-label">目标账本</view>
+        <picker mode="selector" range="{{edit.ledgerLabels}}" value="{{edit.ledgerIndex}}" bindchange="onEditLedger">
+          <view class="form-picker">{{edit.ledgerLabels[edit.ledgerIndex]}}</view>
+        </picker>
+      </view>
+
+      <view class="form-row">
+        <view class="form-field">
+          <view class="form-label">业务日期</view>
+          <picker mode="date" value="{{edit.date}}" end="{{today}}" bindchange="onEditDate">
+            <view class="form-picker">{{edit.date || '选择日期'}}</view>
+          </picker>
+        </view>
+        <view class="form-field">
+          <view class="form-label">金额（元）</view>
+          <input class="form-input" type="digit" placeholder="如 38.50" value="{{edit.amountText}}" bindinput="onEditAmount" />
+        </view>
+      </view>
+
+      <view class="form-field" wx:if="{{edit.action === 'expense' || edit.action === 'income'}}">
+        <view class="form-label">类别</view>
+        <picker mode="selector" range="{{edit.categoryLabels}}" value="{{edit.categoryIndex}}" bindchange="onEditCategory">
+          <view class="form-picker">{{edit.categoryLabels[edit.categoryIndex]}}</view>
+        </picker>
+      </view>
+
+      <view class="form-field" wx:if="{{edit.action === 'expense' || edit.action === 'transfer'}}">
+        <view class="form-label">{{edit.action === 'transfer' ? '转出账户（付款）' : '付款账户（转出）'}}</view>
+        <picker mode="selector" range="{{edit.fromLabels}}" value="{{edit.fromIndex}}" bindchange="onEditFrom">
+          <view class="form-picker">{{edit.fromLabels[edit.fromIndex]}}</view>
+        </picker>
+      </view>
+
+      <view class="form-field" wx:if="{{edit.action === 'income' || edit.action === 'transfer' || edit.action === 'refund'}}">
+        <view class="form-label">{{edit.action === 'transfer' ? '转入账户（收款）' : '收款账户（转入）'}}</view>
+        <picker mode="selector" range="{{edit.toLabels}}" value="{{edit.toIndex}}" bindchange="onEditTo">
+          <view class="form-picker">{{edit.toLabels[edit.toIndex]}}</view>
+        </picker>
+      </view>
+
+      <view class="form-field" wx:if="{{edit.action === 'refund'}}">
+        <view class="form-label">关联的原支出</view>
+        <picker mode="selector" range="{{edit.refundLabels}}" value="{{edit.refundIndex}}" bindchange="onEditRefund">
+          <view class="form-picker">{{edit.refundLabels[edit.refundIndex]}}</view>
+        </picker>
+        <view class="form-hint">退款会按原支出的类别入账；留空则视为未匹配。</view>
+      </view>
+
+      <view class="form-field">
+        <view class="form-label">归属人</view>
+        <picker mode="selector" range="{{edit.ownerLabels}}" value="{{edit.ownerIndex}}" bindchange="onEditOwner">
+          <view class="form-picker">{{edit.ownerLabels[edit.ownerIndex]}}</view>
+        </picker>
+      </view>
+
+      <view class="form-field">
+        <view class="form-label">备注</view>
+        <input class="form-input" placeholder="最多 200 字" maxlength="200" value="{{edit.remark}}" bindinput="onEditRemark" />
+      </view>
+
+      <view class="sheet-actions">
+        <view class="btn ghost" bindtap="closeEdit">取消</view>
+        <view class="btn" bindtap="onEditSave">保存</view>
+      </view>
+    </block>
+  </sheet>
+
+  <!-- 入账结果 -->
+  <sheet show="{{showResult}}" title="入账结果" maskClosable="{{false}}" bind:close="closeResult">
+    <block wx:if="{{result}}">
+      <view class="result-grid">
+        <view class="result-item">
+          <text class="result-num ok">{{result.imported}}</text>
+          <text class="result-label">已入账</text>
+        </view>
+        <view class="result-item">
+          <text class="result-num">{{result.skipped}}</text>
+          <text class="result-label">跳过</text>
+        </view>
+        <view class="result-item">
+          <text class="result-num warn">{{result.duplicate}}</text>
+          <text class="result-label">重复</text>
+        </view>
+        <view class="result-item">
+          <text class="result-num">{{result.total}}</text>
+          <text class="result-label">总行数</text>
+        </view>
+      </view>
+      <view class="form-hint" style="margin-top: 16rpx;">同一笔已入账的交易再次导入会按重复跳过，不会重复记账。入账后的流水可在「流水」里查看、修改或删除。</view>
+      <view class="divider"></view>
+      <view class="kv" wx:for="{{result.results}}" wx:key="ledgerId">
+        <text class="k">{{item.ledgerName}}</text>
+        <text class="v">入账 {{item.imported}} · 跳过 {{item.skipped}} · 重复 {{item.duplicate}}</text>
+      </view>
+      <view class="sheet-actions">
+        <view class="btn ghost" bindtap="onResultAgain">继续导入</view>
+        <view class="btn" bindtap="onResultRecords">查看流水</view>
+      </view>
+    </block>
+  </sheet>
+</view>

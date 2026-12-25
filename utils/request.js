@@ -57,4 +57,40 @@ function del(url, data) {
   return request({ url, method: 'DELETE', data: data || {} })
 }
 
-module.exports = { request, get, post, put, patch, del }
+// 文件上传（multipart/form-data，字段名固定 file）：账单导入预览用
+function upload(url, filePath, formData) {
+  const app = getApp()
+  const base = app.globalData.apiBase || ''
+  const token = app.globalData.token || wx.getStorageSync('token') || ''
+  const header = {}
+  if (token) header.Authorization = 'Bearer ' + token
+  return new Promise((resolve, reject) => {
+    wx.uploadFile({
+      url: base + url,
+      filePath,
+      name: 'file',
+      formData: formData || {},
+      header,
+      success(res) {
+        let body = res.data
+        if (typeof body === 'string') {
+          try { body = JSON.parse(body) } catch (e) { body = null }
+        }
+        if (res.statusCode >= 200 && res.statusCode < 300 && body && body.code === 0) {
+          resolve(body.data)
+          return
+        }
+        const code = body && typeof body.code === 'number' ? body.code : (res.statusCode === 413 ? 1032 : 9001)
+        const message = (body && body.message) ||
+          (res.statusCode === 413 ? '文件不能超过 10MB' : '上传失败')
+        if ((res.statusCode === 401 || code === 2001 || code === 2002 || code === 2003)) app.clearLogin()
+        reject({ code, message, httpStatus: res.statusCode })
+      },
+      fail(err) {
+        reject({ code: 9001, message: '网络异常，请检查网络连接', httpStatus: 0, raw: err })
+      }
+    })
+  })
+}
+
+module.exports = { request, get, post, put, patch, del, upload }
