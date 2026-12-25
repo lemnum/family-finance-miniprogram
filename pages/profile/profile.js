@@ -12,10 +12,7 @@ Page({
     me: null,
     editNickname: '',
     editUsername: '',
-    oldPassword: '',
-    newPassword: '',
-    savingProfile: false,
-    savingPass: false
+    savingProfile: false
   },
 
   onShow() {
@@ -39,7 +36,6 @@ Page({
           username: me.username,
           nickname: me.nickname || '',
           isAdmin: !!me.isAdmin,
-          hasPass: !!me.hasPassword,
           rolesText: (me.roles || []).join('、') || '普通用户',
           statusText: me.status === 'active' ? '正常' : me.status
         },
@@ -95,40 +91,6 @@ Page({
       this.load()
     }).catch((err) => {
       this.setData({ savingProfile: false })
-      fmt.toastError(err)
-    })
-  },
-
-  // ------------------------------------------------------------------ 密码
-
-  onOldPwd(e) {
-    this.setData({ oldPassword: e.detail.value })
-  },
-
-  onNewPwd(e) {
-    this.setData({ newPassword: e.detail.value })
-  },
-
-  submitPass() {
-    if (this.data.savingPass) return
-    const newPassword = this.data.newPassword || ''
-    if (!newPassword) {
-      wx.showToast({ title: '请输入新密码', icon: 'none' })
-      return
-    }
-    if (newPassword.length < 8 || newPassword.length > 64 || !/[A-Za-z]/.test(newPassword) || !/\d/.test(newPassword)) {
-      wx.showToast({ title: '密码需 8–64 位且包含字母和数字', icon: 'none' })
-      return
-    }
-    const body = { newPassword }
-    if (this.data.oldPassword) body.oldPassword = this.data.oldPassword
-    this.setData({ savingPass: true })
-    api.putPassword(body).then(() => {
-      this.setData({ savingPass: false, oldPassword: '', newPassword: '' })
-      wx.showToast({ title: '密码已更新', icon: 'success' })
-      this.load()
-    }).catch((err) => {
-      this.setData({ savingPass: false })
       fmt.toastError(err)
     })
   }

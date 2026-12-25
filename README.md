@@ -33,7 +33,7 @@
 | 类别标签 | `pages/categories/categories` | 收支类别树（3 级）、新增/编辑（名称/颜色/排序）/停用启用、套用模板（选择时预览收支类别）、标签增删改（含颜色） |
 | 审计 | `pages/audit/audit` | 链完整性校验（fromSeq）、配置事件时间线、全部物理流水入口 |
 | 成员权限 | `pages/members/members` | 成员列表、改角色/移除（owner）、邀请与撤销、角色权限矩阵开关（审计者恒只读） |
-| 我的 | `pages/me/me` | 资料/用户名、改/设密码、偏好开关、我的账本切换/改名/归档、收到的邀请、退出 |
+| 我的 | `pages/me/me` | 资料/用户名、偏好开关、我的账本切换/改名/归档、收到的邀请、退出 |
 | 平台管理端 | `pages/admin/admin` | 用户查询/详情（角色、凭证、能力）/启停/角色/能力覆盖、系统配置、注册邀请生成与撤销、系统审计日志、账本角色模板 |
 
 接口对照与错误处理约定见 [docs/api-integration.md](docs/api-integration.md)；`utils/request.js` 负责 Bearer token、响应壳拆包与错误对象，`utils/api.js` 封装全部 94 个后端接口，`utils/format.js` 提供金额/日期/枚举/视图映射工具。

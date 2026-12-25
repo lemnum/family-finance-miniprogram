@@ -28,10 +28,6 @@
         <text class="k">账号状态</text>
         <text class="v">{{me.statusText}}</text>
       </view>
-      <view class="kv">
-        <text class="k">登录密码</text>
-        <text class="v">{{me.hasPass ? '已设置' : '未设置'}}</text>
-      </view>
     </view>
 
     <!-- 修改资料 -->
@@ -46,21 +42,6 @@
         <input class="form-input" maxlength="20" value="{{editUsername}}" bindinput="onUsername" />
       </view>
       <view class="btn {{savingProfile ? 'disabled' : ''}}" bindtap="saveProfile">{{savingProfile ? '保存中…' : '保存资料'}}</view>
-    </view>
-
-    <!-- 修改 / 设置密码 -->
-    <view class="soft-card">
-      <view class="section-title">修改 / 设置密码</view>
-      <view class="form-field form-top" wx:if="{{me.hasPass}}">
-        <view class="form-label">原密码</view>
-        <input class="form-input" password placeholder="请输入原密码" value="{{oldPassword}}" bindinput="onOldPwd" />
-      </view>
-      <view class="form-field">
-        <view class="form-label">新密码（8–64 位，含字母与数字）</view>
-        <input class="form-input" password placeholder="请输入新密码" value="{{newPassword}}" bindinput="onNewPwd" />
-      </view>
-      <view class="btn ghost {{savingPass ? 'disabled' : ''}}" bindtap="submitPass">{{savingPass ? '提交中…' : (me.hasPass ? '修改密码' : '设置密码')}}</view>
-      <view class="form-hint">修改密码不会使其他设备已登录的会话失效。</view>
     </view>
   </block>
 </view>

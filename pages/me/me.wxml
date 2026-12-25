@@ -15,7 +15,7 @@
   </view>
 
   <block wx:else>
-    <!-- 账号卡：点进去修改昵称 / 用户名 / 密码 -->
+    <!-- 账号卡：点进去修改昵称 / 用户名 -->
     <view class="soft-card user-card" bindtap="onOpenProfile">
       <view class="user-avatar">{{initial}}</view>
       <view class="user-main">
