@@ -26,4 +26,4 @@ block	backend-dirs		deny	^(server|client|common)/	后端 / Kuikly 模块目录�
 block	deps-dir		deny	^(node_modules|miniprogram_npm)/	依赖目录不入库
 
 # ---------- 顶层目录白名单 ----------
-block	unknown-top-dir	topdir	^(pages|utils|config|assets|scripts|docs|components|custom-tab-bar)$	新建顶层目录前先确认归属；后端 / Kuikly 的去 ../family-finance
+block	unknown-top-dir	topdir	^(pages|utils|config|assets|scripts|docs|components|custom-tab-bar|test)$	新建顶层目录前先确认归属；后端 / Kuikly 的去 ../family-finance

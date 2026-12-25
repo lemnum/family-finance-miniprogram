@@ -19,6 +19,7 @@
 - `components/` —— 跨页复用组件（底部弹层 sheet、空态 empty-state、流水行 record-row、期间条 period-bar）
 - `custom-tab-bar/` —— 自定义 5 槽底栏（微信约定的根目录组件，中间凸起「记一笔」）
 - `docs/` —— 随仓库分发的前端说明
+- `test/` —— `node:test` 单元测试（`utils/` 纯函数与请求封装）；**不进小程序包**，运行方式 `node --test`（仓库根执行，Node 22+，无第三方依赖）
 - 其余顶层目录需先在此登记再创建
 
 ## 3. 与后端交互
