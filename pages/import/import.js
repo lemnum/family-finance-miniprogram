@@ -19,7 +19,7 @@ const STEPS = {
   ]
 }
 
-const RULE_TYPE_LABEL = { account: '支付方式→账户', category: '关键词→类别', owner: '支付方式→归属人' }
+const RULE_TYPE_LABEL = { account: '支付方式→账户', category: '关键词→类别', owner: '支付方式→归属人', skip: '支付方式→默认跳过' }
 
 function fileSizeText(size) {
   const n = Number(size) || 0
@@ -106,7 +106,7 @@ Page({
         matchKey: r.matchKey,
         targetText: r.ruleType === 'owner'
           ? (r.targetId ? (r.targetName || '未知成员') : '公共')
-          : (r.targetName || '目标已失效'),
+          : (r.ruleType === 'skip' ? '默认跳过（不入账）' : (r.targetName || '目标已失效')),
         scope: r.scope === 'private' ? 'private' : 'shared',
         scopeLabel: r.scope === 'private' ? '仅自己' : '共享'
       }))

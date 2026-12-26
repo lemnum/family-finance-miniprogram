@@ -85,13 +85,13 @@
       <view class="rule-head">
         <view>
           <view class="section-title">已记住的映射规则</view>
-          <view class="rule-sub">下次导入同一支付方式 / 关键词时自动套用；标「仅自己」的只有你能看到和命中</view>
+          <view class="rule-sub">下次导入同一支付方式 / 关键词时自动套用；标「仅自己」的只有你能看到和命中；「默认跳过」的支付方式预览时默认不入账（可改回）</view>
         </view>
         <text class="link-text rule-refresh" bindtap="onRefreshRules">刷新</text>
       </view>
 
       <view wx:if="{{rulesLoading}}" class="list-empty">加载中…</view>
-      <view wx:elif="{{rules.length === 0}}" class="list-empty">暂无规则：在预览页把支付方式映射到账户并勾选「记住」，下次会自动套用</view>
+      <view wx:elif="{{rules.length === 0}}" class="list-empty">暂无规则：在预览页把支付方式映射到账户并勾选「记住」，或批量设为跳过时勾选「记住这些支付方式」，下次会自动套用</view>
       <view wx:else>
         <view class="rule-row" wx:for="{{rules}}" wx:key="id">
           <view class="rule-main">

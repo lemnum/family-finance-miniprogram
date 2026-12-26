@@ -19,6 +19,7 @@ const FLAG_LABEL = {
   duplicate: '已入账/重复',
   prevSkipped: '上次已忽略',
   closed: '交易已关闭',
+  ruleSkip: '规则跳过',
   refundedHint: '状态含已退款'
 }
 
@@ -56,7 +57,9 @@ function hasCategory(target, direction, id) {
 function computeItem(raw, targetMap, today) {
   const it = cloneItem(raw)
   const issues = []
-  const flags = (it.flags || []).filter((f) => f !== 'closed')
+  const rawFlags = it.flags || []
+  // closed / ruleSkip 属于「跳过」态标记：改回入账后隐藏，改回跳过时恢复
+  const flags = rawFlags.filter((f) => f !== 'closed' && f !== 'ruleSkip')
   const target = targetMap[it.ledgerId] || null
   const action = it.action
   const amt = it.amount
@@ -86,7 +89,8 @@ function computeItem(raw, targetMap, today) {
 
   if (dateOk && target && target.createdDate && it.date < target.createdDate) issues.push('beforeLedger')
   if (dateOk && today && it.date > today) issues.push('future')
-  if (action === 'skip' && (it.flags || []).indexOf('closed') >= 0) flags.push('closed')
+  if (action === 'skip' && rawFlags.indexOf('closed') >= 0) flags.push('closed')
+  if (action === 'skip' && rawFlags.indexOf('ruleSkip') >= 0) flags.push('ruleSkip')
 
   it.issues = issues
   it.flags = flags
@@ -432,12 +436,15 @@ function batchSetAccount(items, keys, field, ref, targets, today) {
 // ------------------------------------------------------------------ 入账载荷 / 记忆规则
 
 // mapping: { [payMethodKey]: { accountId, prevAccountId?, remember, scope? } } → remember[]
+// skipRules: [{ key, scope? }]（设为跳过时勾选记住的支付方式）→ ruleType='skip'，不带 targetId
 // 仅非空 key 且勾选记住；scope='private' 仅保存人自己可见可用，其余为账本共享（shared）
-function buildRemember(mapping, entryLedgerId) {
+function buildRemember(mapping, entryLedgerId, skipRules) {
   const out = []
+  const seen = {}
   Object.keys(mapping || {}).forEach((key) => {
     const m = mapping[key]
     if (!m || !m.remember || !key || !m.accountId) return
+    seen['account|' + key] = true
     out.push({
       ledgerId: entryLedgerId,
       ruleType: 'account',
@@ -446,6 +453,33 @@ function buildRemember(mapping, entryLedgerId) {
       targetId: m.accountId,
       scope: m.scope === 'private' ? 'private' : 'shared'
     })
+  })
+  ;(skipRules || []).forEach((r) => {
+    const key = r && r.key ? String(r.key).trim() : ''
+    if (!key || seen['skip|' + key]) return
+    seen['skip|' + key] = true
+    out.push({
+      ledgerId: entryLedgerId,
+      ruleType: 'skip',
+      matchField: 'pay_method',
+      matchKey: key,
+      scope: r.scope === 'private' ? 'private' : 'shared'
+    })
+  })
+  return out
+}
+
+// 选中行里去重后的非空支付方式（用于「设为跳过并记住」）
+function selectedPayMethods(items, keys) {
+  const keySet = keys instanceof Set ? keys : new Set(keys || [])
+  const seen = {}
+  const out = []
+  ;(items || []).forEach((it) => {
+    if (!keySet.has(it.externalKey)) return
+    const pm = String(it.payMethod || '').trim()
+    if (!pm || seen[pm]) return
+    seen[pm] = true
+    out.push(pm)
   })
   return out
 }
@@ -545,6 +579,7 @@ module.exports = {
   batchSetCategory,
   batchSetAccount,
   buildRemember,
+  selectedPayMethods,
   buildCommitPayload,
   categoryOptions,
   accountOptions,

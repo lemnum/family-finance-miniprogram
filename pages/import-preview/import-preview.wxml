@@ -215,7 +215,18 @@
           <view class="action-pill primary" bindtap="onBatchInclude">设为入账</view>
           <view class="action-pill" bindtap="onBatchSkip">设为跳过</view>
         </view>
-        <view class="form-hint" style="margin-bottom: 0;">已入账（重复）的行不能恢复；仍缺账户 / 类别的行即使恢复也不会入账。</view>
+        <view class="form-hint" style="margin-bottom: 0;">已入账（重复）的行不能恢复；仍缺账户 / 类别的行即使恢复也不会入账。命中「默认跳过」规则的行带「规则跳过」标签，可改回入账。</view>
+        <view class="map-remember" style="margin-top: 16rpx;">
+          <switch checked="{{batch.skipRemember}}" bindchange="onBatchSkipRemember" />
+          <text class="map-remember-text">设为跳过时记住这些支付方式，下次默认跳过（确认入账时保存）</text>
+        </view>
+        <view class="map-scope" wx:if="{{batch.skipRemember}}">
+          <view class="map-remember">
+            <switch checked="{{batch.skipPrivate}}" bindchange="onBatchSkipPrivate" />
+            <text class="map-remember-text">仅自己</text>
+          </view>
+          <text class="map-scope-tip">{{batch.skipPrivate ? '只保存在你的私有规则里，其他成员看不到也不会命中' : '保存为账本共享规则，账本所有成员都会命中'}}</text>
+        </view>
       </view>
 
       <view class="batch-block">

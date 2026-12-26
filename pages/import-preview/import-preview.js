@@ -96,6 +96,8 @@ Page({
     this.today = draft.payload.today || imp.todayStr()
     this.items = imp.normalizeItems(draft.payload.items, this.targets, this.today)
     this.selected = new Set()
+    // 设为跳过时勾选「记住」的支付方式：{ [payMethodKey]: 'shared' | 'private' }（提交时随 remember 保存）
+    this.rememberSkips = {}
     this.rowsLimit = PAGE_SIZE
 
     // 支付方式映射：[key] = { accountId, remember, scope }（scope: 'shared' 账本共享 / 'private' 仅自己）
@@ -374,7 +376,9 @@ Page({
         categoryLabels: optionLabels(catOpts),
         categoryIndex: 0,
         accountLabels: optionLabels(accOpts),
-        accountIndex: 0
+        accountIndex: 0,
+        skipRemember: false,
+        skipPrivate: false
       }
     })
   },
@@ -405,7 +409,28 @@ Page({
   },
 
   onBatchSkip() {
-    this.applyBatch(imp.setInclude(this.items, this.selected, false, this.targets, this.today), '已设为跳过')
+    const nextItems = imp.setInclude(this.items, this.selected, false, this.targets, this.today)
+    let message = '已设为跳过'
+    const batch = this.data.batch || {}
+    if (batch.skipRemember) {
+      const pms = imp.selectedPayMethods(nextItems, this.selected)
+      if (pms.length) {
+        const scope = batch.skipPrivate ? 'private' : 'shared'
+        pms.forEach((k) => { this.rememberSkips[k] = scope })
+        message = '已设为跳过，记住 ' + pms.length + ' 个支付方式'
+      } else {
+        message = '已设为跳过（选中行没有支付方式，未记住规则）'
+      }
+    }
+    this.applyBatch(nextItems, message)
+  },
+
+  onBatchSkipRemember(e) {
+    this.setData({ 'batch.skipRemember': !!e.detail.value })
+  },
+
+  onBatchSkipPrivate(e) {
+    this.setData({ 'batch.skipPrivate': !!e.detail.value })
   },
 
   onBatchOwner() {
@@ -703,7 +728,8 @@ Page({
 
   doCommit() {
     this.setData({ committing: true })
-    const remember = imp.buildRemember(this.mapping, this.data.entryLedgerId)
+    const skipRules = Object.keys(this.rememberSkips || {}).map((key) => ({ key, scope: this.rememberSkips[key] }))
+    const remember = imp.buildRemember(this.mapping, this.data.entryLedgerId, skipRules)
     const body = imp.buildCommitPayload(this.draft.source, this.draft.fileName, this.items, remember)
     api.commitImport(this.draft.ledgerId, body).then((res) => {
       const results = (res.results || []).map((r) => ({
@@ -714,6 +740,7 @@ Page({
         duplicate: r.duplicate
       }))
       this.selected.clear()
+      this.rememberSkips = {}
       wx.removeStorageSync('import_draft')
       this.setData({
         committing: false,

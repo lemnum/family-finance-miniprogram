@@ -272,6 +272,63 @@ test('buildRemember / buildCommitPayload：未 included 的行以 skip 提交', 
   assert.equal(noRemember.fileName, null)
 })
 
+test('ruleSkip：规则跳过可改回入账，重新跳过不保留规则标签', () => {
+  const items = imp.normalizeItems([
+    item({ externalKey: 'r1', action: 'skip', origAction: 'expense', flags: ['ruleSkip'] }),
+    item({ externalKey: 'r2', action: 'skip', origAction: 'expense', flags: ['ruleSkip'], categoryId: null })
+  ], TARGETS, TODAY)
+  assert.equal(items[0].action, 'skip')
+  assert.equal(items[0].included, false)
+  assert.deepEqual(items[0].flags, ['ruleSkip'])
+  assert.deepEqual(items[0].issues, []) // 规则跳过不显示缺类别等拦截问题
+  assert.deepEqual(items[1].issues, [])
+  assert.deepEqual(imp.viewRows(items, TARGETS, 'LA')[0].flagLabels, ['规则跳过'])
+
+  // 改回入账：恢复 origAction，规则标签隐藏；缺类别的行仍被拦截
+  const restored = imp.setInclude(items, ['r1', 'r2'], true, TARGETS, TODAY)
+  assert.equal(restored[0].action, 'expense')
+  assert.equal(restored[0].included, true)
+  assert.deepEqual(restored[0].flags, [])
+  assert.equal(restored[1].action, 'expense')
+  assert.deepEqual(restored[1].issues, ['category'])
+  assert.equal(restored[1].included, false)
+
+  // 再次手动设为跳过：不带规则标签
+  const again = imp.setInclude(restored, ['r1'], false, TARGETS, TODAY)
+  assert.equal(again[0].action, 'skip')
+  assert.equal(again[0].included, false)
+  assert.deepEqual(again[0].flags, [])
+})
+
+test('buildRemember / selectedPayMethods：跳过规则不带 targetId，支付方式去重且忽略空值', () => {
+  const remember = imp.buildRemember({
+    '招商银行(1234)': { accountId: 'acc_bank', remember: true }
+  }, 'LA', [
+    { key: '零钱', scope: 'shared' },
+    { key: ' 零钱 ', scope: 'private' },
+    { key: '', scope: 'shared' },
+    { key: '花呗(9999)' }
+  ])
+  assert.deepEqual(remember, [
+    { ledgerId: 'LA', ruleType: 'account', matchField: 'pay_method', matchKey: '招商银行(1234)', targetId: 'acc_bank', scope: 'shared' },
+    { ledgerId: 'LA', ruleType: 'skip', matchField: 'pay_method', matchKey: '零钱', scope: 'shared' },
+    { ledgerId: 'LA', ruleType: 'skip', matchField: 'pay_method', matchKey: '花呗(9999)', scope: 'shared' }
+  ])
+  const body = imp.buildCommitPayload('wechat', 'bill.csv', imp.normalizeItems([item()], TARGETS, TODAY), remember)
+  assert.equal(body.remember.length, 3)
+  assert.equal(body.remember[1].ruleType, 'skip')
+  assert.equal('targetId' in body.remember[1], false)
+
+  const picked = imp.selectedPayMethods([
+    item({ externalKey: 'a', payMethod: '零钱' }),
+    item({ externalKey: 'b', payMethod: ' 零钱 ' }),
+    item({ externalKey: 'c', payMethod: '招商银行(1234)' }),
+    item({ externalKey: 'd', payMethod: '' }),
+    item({ externalKey: 'e', payMethod: '花呗(9999)' })
+  ], new Set(['a', 'b', 'c', 'd']))
+  assert.deepEqual(picked, ['零钱', '招商银行(1234)'])
+})
+
 test('viewRows：展示文本与状态', () => {
   const items = imp.normalizeItems([
     item(),
