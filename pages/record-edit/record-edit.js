@@ -124,6 +124,7 @@ Page({
     ownerChip: '公共支出',
     tagsChip: '标签',
     moreChip: '更多',
+    noAccount: false,
 
     // 账户
     rawAccounts: [],
@@ -236,10 +237,11 @@ Page({
         income: normCats(categories.income),
         expense: normCats(categories.expense)
       }
-      const rawAccounts = (accounts || []).filter((a) => a.status === 'active').map((a) => ({
+      const rawAccounts = (accounts || []).filter((a) => a.status === 'active' && !a.hidden).map((a) => ({
         id: a.id,
         name: a.name,
         tailNo: a.tailNo || '',
+        hidden: false,
         label: a.name + (a.tailNo ? '（' + a.tailNo + '）' : ''),
         balanceText: fmt.money(a.balance),
         sub: (a.tailNo ? '尾号 ' + a.tailNo + ' · ' : '') + '余额 ¥' + fmt.money(a.balance)
@@ -274,6 +276,7 @@ Page({
       const patch = {
         catTree,
         rawAccounts,
+        noAccount: rawAccounts.length === 0,
         ownerOptions,
         liabilities,
         expenseOptions,
@@ -290,16 +293,14 @@ Page({
           patch.refundOfText = this.expenseTextOf(ex)
         }
       }
-      // 记忆上次使用的账户 / 归属人（仅新建）
+      // 记忆上次使用的归属人（仅新建）；账户不记忆，默认取首个未隐藏账户（系统「余额」天然排第一）
       if (!this.data.editing) {
         let last = null
         try { last = wx.getStorageSync('ff_last:' + id + ':' + this.data.type) || null } catch (e) { last = null }
-        if (last) {
-          if (last.fromAccountId && rawAccounts.some((a) => a.id === last.fromAccountId)) patch.fromAccountId = last.fromAccountId
-          if (last.toAccountId && rawAccounts.some((a) => a.id === last.toAccountId)) patch.toAccountId = last.toAccountId
-          if (last.singleAccountId && rawAccounts.some((a) => a.id === last.singleAccountId)) patch.singleAccountId = last.singleAccountId
-          if (last.ownerUserId && ownerOptions.some((o) => o.id === last.ownerUserId)) patch.ownerUserId = last.ownerUserId
+        if (last && last.ownerUserId && ownerOptions.some((o) => o.id === last.ownerUserId)) {
+          patch.ownerUserId = last.ownerUserId
         }
+        this.fillDefaultAccounts(patch, this.data.type, patch.transferKindIndex === undefined ? this.data.transferKindIndex : patch.transferKindIndex)
       }
       this.setData(patch, () => {
         this.buildCatView()
@@ -412,6 +413,25 @@ Page({
 
   // ------------------------------------------------------------------ 类型切换
 
+  fillDefaultAccounts(patch, type, transferKindIndex) {
+    const list = patch.rawAccounts || this.data.rawAccounts || []
+    const first = list.length ? list[0].id : ''
+    if (!first) return
+    if (type === 'expense') {
+      if (!this.data.fromAccountId) patch.fromAccountId = first
+    } else if (type === 'income') {
+      if (!this.data.toAccountId) patch.toAccountId = first
+    } else if (type === 'transfer') {
+      if (transferKindIndex === 1) {
+        if (!this.data.toAccountId) patch.toAccountId = first
+      } else if (!this.data.fromAccountId) {
+        patch.fromAccountId = first
+      }
+    } else if (type === 'opening' || type === 'adjustment') {
+      if (!this.data.singleAccountId) patch.singleAccountId = first
+    }
+  },
+
   switchType(e) {
     if (this.data.editing) return
     const t = e.currentTarget.dataset.type
@@ -440,6 +460,8 @@ Page({
     if (t === 'transfer' && this.data.transferKindIndex !== 0 && this.data.transferKindIndex !== 1) {
       patch.transferKindIndex = 0
     }
+    const kindIndex = patch.transferKindIndex === undefined ? this.data.transferKindIndex : patch.transferKindIndex
+    this.fillDefaultAccounts(patch, t, kindIndex)
     this.setData(patch, () => {
       this.buildCatView()
       this.applyDerived()
@@ -495,7 +517,10 @@ Page({
   },
 
   setTransferKind(e) {
-    this.setData({ transferKindIndex: Number(e.currentTarget.dataset.index), error: '' }, () => this.applyDerived())
+    const idx = Number(e.currentTarget.dataset.index)
+    const patch = { transferKindIndex: idx, error: '' }
+    this.fillDefaultAccounts(patch, 'transfer', idx)
+    this.setData(patch, () => this.applyDerived())
   },
 
   setOpeningDir(e) {
@@ -507,11 +532,14 @@ Page({
   openAccountSheet(e) {
     const field = e.currentTarget.dataset.field
     const d = this.data
-    const required = field === 'single' || (d.type === 'transfer' && (field === 'from' || field === 'to'))
+    if (!d.rawAccounts || d.rawAccounts.length === 0) {
+      wx.showToast({ title: '没有可用账户，请先到资产账户新增、启用或取消隐藏', icon: 'none' })
+      return
+    }
     const selectedId = field === 'from' ? d.fromAccountId : (field === 'to' ? d.toAccountId : d.singleAccountId)
     const list = []
-    if (!required) list.push({ id: '', label: '不选择', sub: '不关联账户', active: !selectedId })
     ;(d.rawAccounts || []).forEach((a) => {
+      if (a.hidden) return
       list.push({ id: a.id, label: a.label, sub: '余额 ¥' + a.balanceText, active: a.id === selectedId })
     })
     this.setData({ accountField: field, accountPickList: list, showAccountSheet: true })
@@ -778,8 +806,25 @@ Page({
           catColor = leaf.color
         }
       }
+      // 原流水若挂在已隐藏/停用账户上，补一条仅用于展示的账户项（不可在候选里选）
+      const rawAccounts = (this.data.rawAccounts || []).slice()
+      const addDisplayAccount = (acc) => {
+        if (!acc || !acc.id || rawAccounts.some((a) => a.id === acc.id)) return
+        rawAccounts.push({
+          id: acc.id,
+          name: acc.name || '',
+          tailNo: acc.tailNo || '',
+          hidden: true,
+          label: (acc.name || '') + '（不可用）',
+          balanceText: '—',
+          sub: '已隐藏或停用'
+        })
+      }
+      addDisplayAccount(eff.fromAccount)
+      addDisplayAccount(eff.toAccount)
       const patch = {
         type,
+        rawAccounts,
         typeLabel: fmt.TYPE_LABEL[type] || type,
         isBasic,
         amountStr: fmt.fenToYuan(eff.amount),
@@ -849,6 +894,9 @@ Page({
     const d = this.data
     if (d.readonly) return this.fail('当前不可写入')
     if (!d.amountStr) return this.fail('请输入金额')
+    if (!d.editing && (!d.rawAccounts || d.rawAccounts.length === 0)) {
+      return this.fail('当前没有可用账户，请先到「资产账户」新增、启用或取消隐藏账户')
+    }
     // 允许末尾小数点未补零（如「35.」按 35 元处理）
     const amtText = d.amountStr.charAt(d.amountStr.length - 1) === '.'
       ? d.amountStr.slice(0, -1)
@@ -863,8 +911,9 @@ Page({
 
     if (d.type === 'expense') {
       if (!d.selectedCatId) return this.fail('请选择支出类别')
+      if (!d.fromAccountId) return this.fail('请选择付款账户')
       body.categoryId = d.selectedCatId
-      if (d.fromAccountId) body.fromAccountId = d.fromAccountId
+      body.fromAccountId = d.fromAccountId
       if (d.liabilityId) {
         const pHas = (d.principalYuan || '').trim() !== ''
         const iHas = (d.interestYuan || '').trim() !== ''
@@ -887,8 +936,9 @@ Page({
       this.addOwnerAndTags(body)
     } else if (d.type === 'income') {
       if (!d.selectedCatId) return this.fail('请选择收入类别')
+      if (!d.toAccountId) return this.fail('请选择收款账户')
       body.categoryId = d.selectedCatId
-      if (d.toAccountId) body.toAccountId = d.toAccountId
+      body.toAccountId = d.toAccountId
       this.addOwnerAndTags(body)
     } else if (d.type === 'refund') {
       if (!d.refundOfId) return this.fail('请选择要退款的原支出')

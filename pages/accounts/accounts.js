@@ -50,13 +50,14 @@ Page({
     // ---------- 账户 ----------
     accounts: [],
     accountGroups: [],
+    hiddenAccounts: [],
     accountSummaryText: '',
     showCreate: false,
     typeLabels: TYPES.map((t) => fmt.ACCOUNT_TYPE_LABEL[t]),
     typeIndex: 0,
     form: { name: '', tailNo: '', creditLimit: '', openingAmount: '', openingDate: '', remark: '' },
     opening: { accountId: '', accountName: '', amount: '', businessDate: '' },
-    editing: { accountId: '', type: '', isCredit: false, name: '', tailNo: '', creditLimit: '', remark: '' },
+    editing: { accountId: '', type: '', isCredit: false, systemKey: '', name: '', tailNo: '', creditLimit: '', remark: '' },
     busy: false,
     error: '',
 
@@ -170,7 +171,7 @@ Page({
       api.assets(id, {}).catch(() => []),
       api.liabilities(id).catch(() => [])
     ]).then(([accs, asts, liabs]) => {
-      const accTotal = (accs || []).filter((a) => a.status === 'active').reduce((s, a) => s + Number(a.balance || 0), 0)
+      const accTotal = (accs || []).filter((a) => a.status === 'active' && !a.hidden).reduce((s, a) => s + Number(a.balance || 0), 0)
       const astTotal = (asts || [])
         .filter((a) => a.status === 'holding' || a.status === 'matured')
         .reduce((s, a) => s + Number(a.remainingCost || 0), 0)
@@ -192,7 +193,7 @@ Page({
     tasks.push(needCategories ? api.categories(ledgerId) : Promise.resolve(null))
     tasks.push(needMembers ? api.members(ledgerId, 'active') : Promise.resolve(null))
     return Promise.all(tasks).then(([accounts, cats, members]) => {
-      const active = (accounts || []).filter((a) => a.status === 'active')
+      const active = (accounts || []).filter((a) => a.status === 'active' && !a.hidden)
       const patch = {
         activeAccounts: active,
         accountLabels: active.map((a) => a.name + (a.tailNo ? '（' + a.tailNo + '）' : '') + ' · 余额 ' + fmt.fenToYuan(a.balance)),
@@ -232,12 +233,16 @@ Page({
         negative: Number(a.balance) < 0,
         status: a.status,
         statusText: a.status === 'active' ? '启用' : (a.status === 'disabled' ? '已禁用' : '已删除'),
+        hidden: !!a.hidden,
+        systemKey: a.systemKey || '',
         creditLimitText: a.creditLimit === null || a.creditLimit === undefined ? '' : fmt.money(a.creditLimit),
         hasOpening: a.hasOpening,
         remark: a.remark || ''
       })).filter((r) => r.status !== 'deleted')
+      const visibleRows = rows.filter((r) => !r.hidden)
+      const hiddenAccounts = rows.filter((r) => r.hidden)
       const map = {}
-      rows.forEach((r) => {
+      visibleRows.forEach((r) => {
         if (!map[r.typeText]) map[r.typeText] = []
         map[r.typeText].push(r)
       })
@@ -246,13 +251,16 @@ Page({
         totalText: fmt.money(map[k].reduce((s, r) => s + r.balance, 0)),
         items: map[k]
       }))
-      const activeRows = rows.filter((r) => r.status === 'active')
+      const activeRows = visibleRows.filter((r) => r.status === 'active')
+      let summary = activeRows.length > 0
+        ? activeRows.length + ' 个启用账户 · 合计 ¥' + fmt.money(activeRows.reduce((s, r) => s + r.balance, 0))
+        : '暂无启用账户'
+      if (hiddenAccounts.length > 0) summary += ' · 已隐藏 ' + hiddenAccounts.length + ' 个（不计入资产）'
       this.setData({
         accounts: rows,
         accountGroups,
-        accountSummaryText: activeRows.length > 0
-          ? activeRows.length + ' 个启用账户 · 合计 ¥' + fmt.money(activeRows.reduce((s, r) => s + r.balance, 0))
-          : '暂无启用账户',
+        hiddenAccounts,
+        accountSummaryText: summary,
         error: ''
       })
       this.loadOverview()
@@ -303,6 +311,28 @@ Page({
     if (!a) return
     this.setData({ showAccountSheet: false })
     this.toggleStatus({ currentTarget: { dataset: { id: a.id, status: a.status } } })
+  },
+
+  sheetAccountToggleHidden() {
+    const a = this.data.sheetAccount
+    if (!a) return
+    this.setData({ showAccountSheet: false })
+    const next = !a.hidden
+    const run = () => {
+      api.patchAccount(this.data.ledgerId, a.id, { hidden: next }).then(() => {
+        wx.showToast({ title: next ? '已隐藏' : '已取消隐藏', icon: 'none' })
+        this.loadAccounts()
+      }).catch(fmt.toastError)
+    }
+    if (next && Number(a.balance || 0) !== 0) {
+      fmt.confirmThen(
+        '隐藏账户',
+        '隐藏后该账户不计入总资产，也不出现在记一笔的候选账户中；其余额 ¥' + fmt.money(a.balance) + ' 将不再计入资产。确认隐藏「' + a.name + '」？',
+        run
+      )
+      return
+    }
+    run()
   },
 
   sheetAccountRemove() {
@@ -452,6 +482,7 @@ Page({
           accountId: a.id,
           type: a.type,
           isCredit: a.type === 'credit_card',
+          systemKey: a.systemKey || '',
           name: a.name || '',
           tailNo: a.tailNo || '',
           creditLimit: a.creditLimit === null || a.creditLimit === undefined ? '' : fmt.fenToYuan(a.creditLimit),
@@ -463,7 +494,7 @@ Page({
   },
 
   cancelEdit() {
-    this.setData({ editing: { accountId: '', type: '', isCredit: false, name: '', tailNo: '', creditLimit: '', remark: '' } })
+    this.setData({ editing: { accountId: '', type: '', isCredit: false, systemKey: '', name: '', tailNo: '', creditLimit: '', remark: '' } })
   },
 
   onEditInput(e) {

@@ -42,7 +42,7 @@
       </view>
     </view>
 
-    <view wx:if="{{accountGroups.length === 0}}">
+    <view wx:if="{{accountGroups.length === 0 && hiddenAccounts.length === 0}}">
       <empty-state
         title="还没有账户"
         sub="先添加一个储蓄卡 / 信用卡 / 现金账户，记一笔时就能选择账户"
@@ -78,6 +78,35 @@
         </view>
         <view class="ac-row-right">
           <text class="num ac-balance {{acc.negative ? 'neg' : ''}}">{{acc.negative ? '-' : ''}}¥{{acc.balanceAbsText}}</text>
+          <text class="ac-chev">›</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="group-card" wx:if="{{hiddenAccounts.length > 0}}">
+      <view class="group-head">
+        <text class="group-name">已隐藏（不计入资产）</text>
+      </view>
+      <view
+        wx:for="{{hiddenAccounts}}"
+        wx:key="id"
+        wx:for-item="acc"
+        class="ac-row"
+        data-id="{{acc.id}}"
+        bindtap="openAccountSheet"
+      >
+        <view class="ac-row-main">
+          <view class="ac-row-title">
+            <text class="ac-name disabled">{{acc.name}}</text>
+            <text class="pill gray" wx:if="{{acc.tailNo}}">尾号 {{acc.tailNo}}</text>
+            <text class="pill gray">已隐藏</text>
+            <text class="pill gray" wx:if="{{acc.status === 'disabled'}}">已禁用</text>
+          </view>
+          <view class="ac-row-sub">
+            {{acc.typeText}} · 不计入总资产，也不出现在记一笔候选账户中
+          </view>
+        </view>
+        <view class="ac-row-right">
           <text class="ac-chev">›</text>
         </view>
       </view>
@@ -210,9 +239,13 @@
       </view>
       <view class="sh-item" wx:if="{{canAccount && !archived}}" bindtap="sheetAccountToggleStatus">
         <text class="sh-item-t">{{sheetAccount.status === 'active' ? '禁用账户' : '恢复账户'}}</text>
-        <text class="sh-item-sub">禁用后记一笔时不再显示该账户</text>
+        <text class="sh-item-sub">禁用后记一笔时不再显示该账户，但仍计入总资产</text>
       </view>
-      <view class="sh-item danger" wx:if="{{canAccount && !archived}}" bindtap="sheetAccountRemove">
+      <view class="sh-item" wx:if="{{canAccount && !archived}}" bindtap="sheetAccountToggleHidden">
+        <text class="sh-item-t">{{sheetAccount.hidden ? '取消隐藏' : '隐藏账户'}}</text>
+        <text class="sh-item-sub">隐藏后不计入总资产，也不出现在记一笔的候选账户中</text>
+      </view>
+      <view class="sh-item danger" wx:if="{{canAccount && !archived && sheetAccount.systemKey !== 'balance'}}" bindtap="sheetAccountRemove">
         <text class="sh-item-t">删除账户</text>
         <text class="sh-item-sub">余额须为 0；信用卡有欠款需先还清</text>
       </view>
@@ -280,10 +313,10 @@
   </sheet>
 
   <sheet show="{{editing.accountId !== ''}}" title="编辑账户" bind:close="cancelEdit">
-    <view class="ac-hint">类型与币种创建后不可修改；尾号 / 备注 / 额度留空保存即清除。</view>
+    <view class="ac-hint">类型与币种创建后不可修改；尾号 / 备注 / 额度留空保存即清除。{{editing.systemKey === 'balance' ? '系统「余额」账户不可改名、不可删除。' : ''}}</view>
     <view class="field">
       <view class="label">账户名称（≤32 字）</view>
-      <input class="input" maxlength="32" value="{{editing.name}}" data-key="name" bindinput="onEditInput" />
+      <input class="input" maxlength="32" disabled="{{editing.systemKey === 'balance'}}" value="{{editing.name}}" data-key="name" bindinput="onEditInput" />
     </view>
     <view class="field">
       <view class="label">尾号（4 位数字，可留空）</view>

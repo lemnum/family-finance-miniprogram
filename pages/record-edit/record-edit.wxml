@@ -118,6 +118,8 @@
       >{{moreChip}} ▾</view>
     </view>
 
+    <view class="re-hint" wx:if="{{noAccount && !editing}}">当前没有可用账户（账户可能已全部隐藏或停用），请先到「我的 → 资产账户」新增、启用或取消隐藏账户后再记账。</view>
+
     <!-- 备注 -->
     <view class="re-note" wx:if="{{!readonly}}">
       <view class="re-note-label">{{type === 'adjustment' ? '调整原因（必填）' : '备注'}}</view>
@@ -213,7 +215,7 @@
         <text class="opt-check" wx:if="{{item.active}}">✓</text>
       </view>
     </view>
-    <view class="sheet-hint" wx:if="{{accountPickList.length === 0}}">暂无可用账户，可到「我的 → 资产账户」新增</view>
+    <view class="sheet-hint" wx:if="{{accountPickList.length === 0}}">暂无可用账户，请到「我的 → 资产账户」新增、启用或取消隐藏</view>
   </sheet>
 
   <!-- 归属人 -->
