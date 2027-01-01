@@ -194,6 +194,17 @@
         </picker>
       </view>
       <view class="form-field">
+        <view class="form-label">交易日期</view>
+        <view class="form-row date-row">
+          <picker class="date-picker" mode="date" value="{{d.dateFrom}}" bindchange="onDDateFrom">
+            <view class="form-picker">{{d.dateFrom || '起始日期'}}</view>
+          </picker>
+          <picker class="date-picker" mode="date" value="{{d.dateTo}}" bindchange="onDDateTo">
+            <view class="form-picker">{{d.dateTo || '结束日期'}}</view>
+          </picker>
+        </view>
+      </view>
+      <view class="form-field">
         <view class="form-label">备注 / 商品关键词</view>
         <input class="form-input" placeholder="匹配交易对方 / 商品 / 支付方式 / 单号" maxlength="40" value="{{d.keyword}}" bindinput="onDKeyword" />
       </view>

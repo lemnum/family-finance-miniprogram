@@ -18,7 +18,7 @@ const ACTIONS = imp.ACTION_ORDER.map((v) => ({ id: v, label: imp.ACTION_LABEL[v]
 const ISSUES = Object.keys(imp.ISSUE_LABEL).map((k) => ({ id: k, label: imp.ISSUE_LABEL[k] }))
 
 function defaultFilters() {
-  return { scope: 'all', payMethod: '__all__', ledgerId: '', owner: '', action: '', issue: '', keyword: '' }
+  return { scope: 'all', payMethod: '__all__', ledgerId: '', owner: '', action: '', issue: '', dateFrom: '', dateTo: '', keyword: '' }
 }
 
 function parseAmount(text) {
@@ -257,6 +257,8 @@ Page({
         ownerIndex: imp.indexOfId(this.filterOpts.owner, ownerId),
         actionIndex: imp.indexOfId(this.filterOpts.action, f.action),
         issueIndex: imp.indexOfId(this.filterOpts.issue, f.issue),
+        dateFrom: f.dateFrom || '',
+        dateTo: f.dateTo || '',
         keyword: f.keyword || ''
       }
     })
@@ -275,11 +277,13 @@ Page({
   onDOwner(e) { this.onD({ ownerIndex: Number(e.detail.value) }) },
   onDAction(e) { this.onD({ actionIndex: Number(e.detail.value) }) },
   onDIssue(e) { this.onD({ issueIndex: Number(e.detail.value) }) },
+  onDDateFrom(e) { this.onD({ dateFrom: e.detail.value }) },
+  onDDateTo(e) { this.onD({ dateTo: e.detail.value }) },
   onDKeyword(e) { this.onD({ keyword: e.detail.value }) },
 
   resetDraft() {
     this.setData({
-      d: { payIndex: 0, ledgerIndex: 0, ownerIndex: 0, actionIndex: 0, issueIndex: 0, keyword: '' }
+      d: { payIndex: 0, ledgerIndex: 0, ownerIndex: 0, actionIndex: 0, issueIndex: 0, dateFrom: '', dateTo: '', keyword: '' }
     })
   },
 
@@ -299,6 +303,8 @@ Page({
       owner: owner.id || '',
       action: action.id || '',
       issue: issue.id || '',
+      dateFrom: String(d.dateFrom || ''),
+      dateTo: String(d.dateTo || ''),
       keyword: String(d.keyword || '').trim()
     }
     this.rowsLimit = PAGE_SIZE

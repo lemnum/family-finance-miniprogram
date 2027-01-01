@@ -136,7 +136,7 @@ function summarize(items) {
   return s
 }
 
-// 筛选：scope / payMethod（'' 表示未注明；null=全部）/ ledgerId / owner / action / issue / keyword
+// 筛选：scope / payMethod（'' 表示未注明；null=全部）/ ledgerId / owner / action / issue / dateFrom / dateTo / keyword
 function filterItems(items, filters) {
   const f = filters || {}
   const kw = (f.keyword || '').trim().toLowerCase()
@@ -164,6 +164,9 @@ function filterItems(items, filters) {
     }
     if (f.action && it.action !== f.action) return false
     if (f.issue && (it.issues || []).indexOf(f.issue) < 0) return false
+    // 日期范围：date 为 YYYY-MM-DD，直接字典序比较；缺日期 / 非法日期的行不命中
+    if (f.dateFrom && (!it.date || it.date < f.dateFrom)) return false
+    if (f.dateTo && (!it.date || it.date > f.dateTo)) return false
     if (kw) {
       const hay = [it.counterparty, it.goods, it.payMethod, it.externalNo, it.remark,
         it.categoryName, it.status, it.platformType, it.platformCategory].join(' ').toLowerCase()
@@ -193,6 +196,8 @@ function activeChips(filters, targets) {
   }
   if (f.action) out.push({ key: 'action', label: '类型：' + (ACTION_LABEL[f.action] || f.action) })
   if (f.issue) out.push({ key: 'issue', label: '问题：' + (ISSUE_LABEL[f.issue] || f.issue) })
+  if (f.dateFrom) out.push({ key: 'dateFrom', label: '日期：' + f.dateFrom + ' 起' })
+  if (f.dateTo) out.push({ key: 'dateTo', label: '日期：' + f.dateTo + ' 止' })
   if (f.keyword && String(f.keyword).trim()) out.push({ key: 'keyword', label: '关键词：' + String(f.keyword).trim() })
   return out
 }

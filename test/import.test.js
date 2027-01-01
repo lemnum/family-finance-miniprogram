@@ -122,6 +122,26 @@ test('filterItems：scope / 支付方式 / 账本 / 归属人 / 类型 / 问题 
   assert.equal(imp.filterItems(items, { keyword: '美团', ledgerId: 'LB' }).length, 0)
 })
 
+test('filterItems：日期范围过滤（含缺日期行）', () => {
+  const items = imp.normalizeItems([
+    item(), // 2026-12-20
+    item({ externalKey: 'k2', date: '2026-11-30' }),
+    item({ externalKey: 'k3', date: '2027-01-02' }),
+    item({ externalKey: 'k4', date: null }) // 缺日期 → date issue，设了日期条件时不命中
+  ], TARGETS, TODAY)
+  assert.equal(imp.filterItems(items, {}).length, 4)
+  assert.equal(imp.filterItems(items, { dateFrom: '2026-12-01' }).length, 2) // 12-20 与 2027-01-02
+  assert.equal(imp.filterItems(items, { dateTo: '2026-12-20' }).length, 2) // 11-30 与边界 12-20
+  assert.equal(imp.filterItems(items, { dateFrom: '2026-12-01', dateTo: '2026-12-31' }).length, 1)
+  assert.equal(imp.filterItems(items, { dateFrom: '2027-01-01' }).length, 1)
+  assert.equal(imp.filterItems(items, { dateFrom: '2026-12-01', dateTo: '2026-12-31', action: 'expense' }).length, 1)
+
+  const chips = imp.activeChips({ dateFrom: '2026-01-01', dateTo: '2026-01-31' }, TARGETS)
+  assert.deepEqual(chips.map((c) => c.key), ['dateFrom', 'dateTo'])
+  assert.equal(chips[0].label, '日期：2026-01-01 起')
+  assert.equal(chips[1].label, '日期：2026-01-31 止')
+})
+
 test('activeChips 与 ownerIndex / 选项列表', () => {
   const chips = imp.activeChips({
     payMethod: '', ledgerId: 'LB', owner: '__public__', action: 'transfer', issue: 'category', keyword: ' 美团 '

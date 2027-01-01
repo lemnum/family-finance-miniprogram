@@ -563,3 +563,9 @@
   font-size: 22rpx;
   color: #8a8f99;
 }
+
+/* 筛选抽屉：交易日期起止并排 */
+.date-row .date-picker {
+  flex: 1;
+  min-width: 0;
+}
